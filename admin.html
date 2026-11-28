@@ -1440,6 +1440,8 @@
       purchase: "Purchase confirmation", notice: "Change to our emails", offer: "Pro offer", downloads: "Model downloads", community: "Community notice" };
     // Emails with an unsubscribe link in them; the rest are about the account.
     var EM_PRODUCT = { welcome: 1, day2: 1, day9: 1, purchase: 1, license: 1, notice: 1, offer: 1, downloads: 1 };
+    // Emails meant to bring people to a plan: Bought is counted on these.
+    var EM_SALES = { welcome: 1, day2: 1, day9: 1, notice: 1, offer: 1, downloads: 1 };
     var EM_RANGE = [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "12 months"]];
     state.em = { days: 30, kind: "", q: "", data: null, all: false, seq: 0 };
     function emLabel(k) { return EM_KIND[k] || String(k).charAt(0).toUpperCase() + String(k).slice(1); }
@@ -1477,7 +1479,7 @@
       });
     }
     function emSum(rows) {
-      var t = { sent: 0, delivered: 0, opened: 0, clicked: 0, unsubscribed: 0, bounced: 0, complained: 0, tracked: 0 };
+      var t = { sent: 0, delivered: 0, opened: 0, clicked: 0, unsubscribed: 0, bounced: 0, complained: 0, tracked: 0, free: 0, bought: 0 };
       rows.forEach(function (r) { for (var k in t) t[k] += r[k] || 0; });
       return t;
     }
@@ -1485,30 +1487,36 @@
     // A count with its share, or why there is none. Delivered and bounced are out of
     // the emails Resend reported on; opened, clicked and unsubscribed are out of delivered.
     function emCell(r, key) {
-      var d = state.em.data, off = (key === "opened" && !d.opens) || (key === "clicked" && !d.clicks);
+      var d = state.em.data, days = d.bought_days || 30, off = (key === "opened" && !d.opens) || (key === "clicked" && !d.clicks);
       if (off && !r[key]) return '<td class="num off" title="Tracking is off in Resend">Off</td>';
       if ((key === "delivered" || key === "bounced" || key === "complained") && !r[key] && !r.tracked) return '<td class="num off" title="Resend has not reported yet">·</td>';
       if (key === "unsubscribed" && r.kind && !EM_PRODUCT[r.kind]) return '<td class="num off" title="No unsubscribe link in this email">·</td>';
+      // Bought: out of the emails that reached someone without a plan.
+      if (key === "bought" && ((r.kind && !EM_SALES[r.kind]) || (!r.kind && !r.free))) return '<td class="num off" title="Not an email that sells">·</td>';
+      if (key === "bought") return '<td class="num tnum' + (r.bought ? "" : " zero") + '" title="' + num(r.bought) + " of " + num(r.free) + " sent to free accounts bought within " + days + ' days">' +
+        num(r.bought) + (r.free ? '<span class="pct">' + (emPct(r.bought, r.free) || "0%") + "</span>" : "") + "</td>";
       var of = key === "opened" || key === "clicked" ? r.delivered : key === "unsubscribed" ? r.delivered || r.sent : r.tracked;
       return '<td class="num tnum' + (r[key] ? "" : " zero") + '">' + num(r[key]) + (r[key] && of ? '<span class="pct">' + emPct(r[key], of) + "</span>" : "") + "</td>";
     }
-    var EM_COLS = [["delivered", "Delivered"], ["opened", "Opened"], ["clicked", "Clicked"], ["unsubscribed", "Unsubscribed"], ["bounced", "Bounced"], ["complained", "Spam reports"]];
+    var EM_COLS = [["bought", "Bought"], ["delivered", "Delivered"], ["opened", "Opened"], ["clicked", "Clicked"], ["unsubscribed", "Unsubscribed"], ["bounced", "Bounced"], ["complained", "Spam reports"]];
     function emHeads() { return EM_COLS.map(function (c) { return '<th class="num">' + c[1] + "</th>"; }).join(""); }
     function renderEmails() {
       var em = state.em, d = em.data, el = $("emails-view");
       var kinds = d.kinds, t = emSum(kinds), product_ = emSum(kinds.filter(function (k) { return EM_PRODUCT[k.kind]; }));
+      var sales = emSum(kinds.filter(function (k) { return EM_SALES[k.kind]; })); t.free = sales.free; t.bought = sales.bought;
+      var cv = d.conversion || { reached: 0, bought: 0 };
       var codes = emSum(kinds.filter(function (k) { return k.kind === "code"; })).sent;
       var pe = d.product_email || {}, nl = d.newsletter || {};
       var off = "not tracked";
       var cells = [
         { label: "Sent", value: num(t.sent), sub: num(codes) + " sign-in codes, " + num(t.sent - codes) + " others" },
         { label: "Delivered", value: d.events_since ? emPct(t.delivered, t.tracked) : "·", sub: d.events_since ? num(t.delivered) + " of " + num(t.tracked) : "waiting for Resend" },
-        { label: "Opened", value: d.opens || t.opened ? num(t.opened) : "·", sub: d.opens || t.opened ? emPct(t.opened, t.delivered) + " of delivered, estimated" : off },
-        { label: "Clicked", value: d.clicks || t.clicked ? num(t.clicked) : "·", sub: d.clicks || t.clicked ? emPct(t.clicked, t.delivered) + " of delivered" : off },
+        { label: "Converted", value: cv.reached ? emPct(cv.bought, cv.reached) || "0%" : "·", sub: cv.reached ? num(cv.bought) + " of " + num(cv.reached) + " free people bought within " + (d.bought_days || 30) + " days" : "no sales emails yet" },
+        { label: "Opened, clicked", value: d.opens || d.clicks || t.opened || t.clicked ? num(t.opened) + ", " + num(t.clicked) : "·", sub: d.opens || d.clicks || t.opened || t.clicked ? emPct(t.clicked, t.delivered) + " clicked of delivered" : off },
         { label: "Unsubscribed", value: num(t.unsubscribed), sub: product_.sent ? emPct(t.unsubscribed, product_.sent) + " of " + num(product_.sent) + " with the link" : "no emails with the link" },
         { label: "Bounced, spam", value: d.events_since ? num(t.bounced) + ", " + num(t.complained) : "·", sub: d.events_since ? "spam reports under 0.1% keep inboxes open" : "waiting for Resend" }
       ];
-      var notes = [];
+      var notes = ["Bought counts a subscription or lifetime purchase within " + (d.bought_days || 30) + " days after an email to someone without a plan. Every email before the purchase gets the credit, so recent emails can still rise."];
       if (!d.webhook) notes.push("Delivered, bounced and spam reports start once the Resend webhook is set up.");
       else if (!d.events_since) notes.push("The Resend webhook is set up. Delivered and bounced fill in with the next email.");
       if (!d.opens || !d.clicks) notes.push((!d.opens && !d.clicks ? "Opens and clicks are" : !d.opens ? "Opens are" : "Clicks are") + " off in Resend, so they are not counted.");
@@ -1554,12 +1562,14 @@
         '<div class="table-wrap"><table class="em-table day-table"><thead><tr><th>Day</th><th class="num">Sent</th>' + emHeads() + "</tr></thead><tbody>" +
         shown.map(function (day_) {
           var t = emSum(by[day_]); t.kind = em.kind;
+          if (!em.kind) { var s_ = emSum(by[day_].filter(function (r) { return EM_SALES[r.kind]; })); t.free = s_.free; t.bought = s_.bought; }
           return "<tr><td>" + esc(fmtDate(day_, true)) + '</td><td class="num tnum">' + num(t.sent) + "</td>" + EM_COLS.map(function (c) { return emCell(t, c[0]); }).join("") + "</tr>";
         }).join("") + "</tbody></table></div>" +
         (order.length > 10 ? '<div class="em-more"><button type="button" class="btn-sec" id="em-all">' + (em.all ? "Show fewer days" : "Show all " + order.length + " days") + "</button></div>" : "");
     }
     // The last thing that happened to one email.
     function emStatus(e) {
+      if (e.bought) return ["Bought", " ok", e.bought];
       if (e.complained) return ["Marked as spam", " fail", e.complained];
       if (e.unsubscribed) return ["Unsubscribed", "", e.unsubscribed];
       if (e.bounced) return [e.bounce_type === "Transient" ? "Bounced, temporary" : "Bounced", " fail", e.bounced];
