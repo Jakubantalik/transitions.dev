@@ -1569,7 +1569,7 @@
     }
     // The last thing that happened to one email.
     function emStatus(e) {
-      if (e.bought) return ["Bought", " ok", e.bought];
+      if (e.bought && EM_SALES[e.kind]) return ["Bought", " ok", e.bought];
       if (e.complained) return ["Marked as spam", " fail", e.complained];
       if (e.unsubscribed) return ["Unsubscribed", "", e.unsubscribed];
       if (e.bounced) return [e.bounce_type === "Transient" ? "Bounced, temporary" : "Bounced", " fail", e.bounced];
