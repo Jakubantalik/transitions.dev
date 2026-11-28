@@ -1336,9 +1336,10 @@
             if (plan === "free") {
               // The free plan includes the Agent: email its key now, the same
               // thing `npx transitions-agent signup` does from the terminal.
-              apiJSON("/agent/signup", "POST", { email: email }).catch(function () {});
-              showStep("done", email);
-              return;
+              // Then the welcome page.
+              keepBusy = true;
+              cBtn.textContent = "Welcome…";
+              return welcome(apiJSON("/agent/signup", "POST", { email: email }));
             }
             // Already on Pro and picked Pro again: nothing to buy. The card's
             // CTA now reads "Manage subscription".
@@ -1404,10 +1405,18 @@
       if (plan === "solo" && state.pro) return;
       startCheckout(plan);
     } else if (plan === "free" && isNew && state.email) {
-      apiJSON("/agent/signup", "POST", { email: state.email }).catch(function () {});
-      var m = openAuthModal({ mode: "signup", plan: "free", step: "done" });
-      if (m && m.__showStep) m.__showStep("done", state.email);
+      welcome(apiJSON("/agent/signup", "POST", { email: state.email }));
     }
+  }
+
+  // A new free account lands on the welcome page (welcome.html), once the
+  // Agent key request has gone out (or after a second and a half at most).
+  function welcome(pending) {
+    var go = function () { location.href = "/welcome.html"; };
+    return Promise.race([
+      Promise.resolve(pending).catch(function () {}),
+      new Promise(function (res) { setTimeout(res, 1500); }),
+    ]).then(go, go);
   }
 
   var OAUTH_ERRORS = {
