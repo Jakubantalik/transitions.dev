@@ -1444,6 +1444,62 @@
     var EM_SALES = { welcome: 1, day2: 1, day9: 1, notice: 1, offer: 1, downloads: 1 };
     var EM_RANGE = [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "12 months"]];
     state.em = { days: 30, kind: "", q: "", data: null, all: false, seq: 0 };
+    // The product email list (GET /admin/email-list): who may get product email,
+    // who refused, when and how. Read on its own, never from the saved copy.
+    state.el = { status: "", q: "", data: null, seq: 0 };
+    var EL_STATUS = { allowed: ["Allowed", " ok"], refused: ["Refused", " fail"], noticed: ["Notice sent", " hit"], not_asked: ["Not asked", " info"] };
+    var EL_VIA = { signup: "Sign-up box", checkout: "Checkout", account: "Account page", unsubscribe: "Unsubscribe link", one_click: "Mail app's unsubscribe button" };
+    function elFetch(params) {
+      var q = Object.keys(params).filter(function (k) { return params[k]; }).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+      return fetch(PRODUCTS[product].api + "/admin/email-list?" + q, { headers: { Authorization: "Bearer " + loadToken() }, cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+    }
+    function loadEmailPeople(more) {
+      var el = state.el, seq = ++el.seq, forProduct = product;
+      elFetch({ status: el.status, q: el.q, before: more && el.data ? el.data.next : "" }).then(function (d) {
+        if (seq !== el.seq || forProduct !== product) return;
+        if (more && el.data) { el.data.people = el.data.people.concat(d.people); el.data.next = d.next; }
+        else el.data = d;
+        renderEmailPeople();
+      }).catch(function (e) {
+        if (seq !== el.seq || forProduct !== product || !$("em-people")) return;
+        $("em-people").innerHTML = '<div class="em-head">Email list</div><div class="empty">' + (e.message === "404" || e.message === "500"
+          ? "The email list needs the latest API for " + esc(PRODUCTS[product].label) + "." : "Could not load the email list. Try Refresh.") + "</div>";
+      });
+    }
+    // How a choice was made, in words.
+    function elHow(x) {
+      if (x.status === "noticed") return Date.parse(x.may_email_from) <= Date.now() ? "Can get product email now" : "Can get product email from " + new Date(x.may_email_from).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      if (x.status === "not_asked") return "Account email only";
+      if (!x.via) return "Before this was recorded";
+      if (x.via === "unsubscribe" && x.from_email === "notice") return "“Don't email me” in the notice";
+      return EL_VIA[x.via] + (x.via === "unsubscribe" && x.from_email ? " in " + emLabel(x.from_email) : "");
+    }
+    function renderEmailPeople() {
+      var el = state.el, d = el.data, box = $("em-people");
+      if (!box || !d) return;
+      var c = d.counts, all = c.allowed + c.refused + c.noticed + c.not_asked;
+      var chips = [["", "Everyone", all], ["allowed", "Allowed", c.allowed], ["refused", "Refused", c.refused], ["noticed", "Notice sent", c.noticed], ["not_asked", "Not asked", c.not_asked]];
+      var html = '<div class="em-head">Email list <span>who may get product email, updated with every choice; ' + num(c.allowed + c.noticed_due) + " can get it today</span></div>" +
+        '<div class="cx-bar">' + chips.map(function (x) {
+          return '<button type="button" class="err-chip' + (el.status === x[0] ? " is-on" : "") + '" data-el-status="' + x[0] + '">' + esc(x[1]) + " " + num(x[2]) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="toolbar"><label class="field"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
+        '<input type="search" id="el-q" placeholder="Search email address" aria-label="Search the email list" value="' + esc(el.q) + '" /></label></div>';
+      html += !d.people.length ? '<div class="empty">Nobody matches.</div>' :
+        '<div class="table-wrap"><table class="em-list"><thead><tr><th>Person</th><th>Product email</th><th>How</th><th>Since</th></tr></thead><tbody>' +
+        d.people.map(function (x) {
+          var s = EL_STATUS[x.status];
+          return '<tr data-email="' + esc(x.email || "") + '"><td><span class="who-email">' + esc(x.email || "") + "</span></td>" +
+            '<td><div class="err-what"><span class="err-dot' + s[1] + '"></span>' + esc(s[0]) + "</div></td>" +
+            '<td class="muted">' + esc(elHow(x)) + "</td>" +
+            '<td class="when"' + (x.since ? ' title="' + esc(new Date(x.since).toLocaleString()) + '">' + esc(ago(x.since)) : ">·") + "</td></tr>";
+        }).join("") + "</tbody></table></div>" +
+        (d.next ? '<div class="em-more"><button type="button" class="btn-sec" id="el-more">Load more</button></div>' : "");
+      var had = document.activeElement && document.activeElement.id === "el-q";
+      box.innerHTML = html;
+      if (had) { var i = $("el-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    }
     function emLabel(k) { return EM_KIND[k] || String(k).charAt(0).toUpperCase() + String(k).slice(1); }
     function emFetch(params) {
       var q = Object.keys(params).filter(function (k) { return params[k]; }).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
@@ -1529,7 +1585,7 @@
           return '<button type="button" class="err-chip' + (em.days === r[0] ? " is-on" : "") + '" data-days="' + r[0] + '">' + r[1] + "</button>";
         }).join("") + "</div>" +
         '<div class="em-note">' + esc(notes.join(" ")) + "</div>";
-      if (!kinds.length) { el.innerHTML = html + '<div class="empty">No emails in this period.</div>'; return; }
+      if (!kinds.length) { el.innerHTML = html + '<div class="empty">No emails in this period.</div><div id="em-people"></div>'; loadEmailPeople(); return; }
 
       html += '<div class="em-head">By email <span>click one to filter everything below</span></div>' +
         '<div class="table-wrap"><table class="em-table"><thead><tr><th>Email</th><th class="num">Sent</th>' + emHeads() + "<th>Last sent</th></tr></thead><tbody>" +
@@ -1540,6 +1596,7 @@
         (kinds.length > 1 ? '<tr data-kind=""><td>All emails</td><td class="num tnum">' + num(t.sent) + "</td>" + EM_COLS.map(function (c) { return emCell(t, c[0]); }).join("") + "<td></td></tr>" : "") +
         "</tbody></table></div>" +
         '<div id="em-days"></div>' +
+        '<div id="em-people"></div>' +
         '<div class="em-head">Sent emails <span id="em-filter"></span></div>' +
         '<div class="toolbar"><label class="field"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
           '<input type="search" id="em-q" placeholder="Search email address" aria-label="Search sent emails" value="' + esc(em.q) + '" /></label></div>' +
@@ -1547,6 +1604,7 @@
       el.innerHTML = html;
       renderEmailDays();
       renderEmailList();
+      loadEmailPeople();
     }
     function renderEmailDays() {
       var em = state.em, by = {}, order = [];
@@ -1763,7 +1821,14 @@
       if (state.selected !== email) select(email);
     });
     var emT = null;
+    var elT = null;
     $("emails-view").addEventListener("input", function (e) {
+      if (e.target.id === "el-q") {
+        state.el.q = e.target.value.trim();
+        clearTimeout(elT);
+        elT = setTimeout(function () { loadEmailPeople(); }, 250);
+        return;
+      }
       if (e.target.id !== "em-q") return;
       state.em.q = e.target.value.trim();
       clearTimeout(emT);
@@ -1772,6 +1837,10 @@
     $("emails-view").addEventListener("click", function (e) {
       var em = state.em, chip = e.target.closest("[data-days]"), kind = e.target.closest("tr[data-kind]");
       if (chip) { em.days = parseInt(chip.getAttribute("data-days"), 10); em.all = false; loadEmails(); return; }
+      var elChip = e.target.closest("[data-el-status]");
+      if (elChip) { state.el.status = elChip.getAttribute("data-el-status"); loadEmailPeople(); return; }
+      var elMore = e.target.closest("#el-more");
+      if (elMore) { elMore.disabled = true; elMore.textContent = "Loading…"; loadEmailPeople(true); return; }
       if (kind) {
         var k = kind.getAttribute("data-kind");
         em.kind = em.kind === k ? "" : k;
@@ -2026,6 +2095,7 @@
       if ((state.view === "errors" || state.view === "builder") && product === "libraries") setView("people");
       ["stats", "agent-band", "builder-band", "studio-band", "free-band"].forEach(function (id) { $(id).innerHTML = ""; });
       state.em.data = null; state.em.kind = ""; state.em.q = ""; $("emails-view").innerHTML = "";
+      state.el.data = null; state.el.status = ""; state.el.q = "";
       $("inspector").hidden = true;
       $("subtitle").textContent = "Loading…";
       boot();
