@@ -8,6 +8,7 @@ import { tmpdir } from "node:os";
 import { execFileSync, spawnSync } from "node:child_process";
 import readline from "node:readline";
 import { isInteractive, runByAgent, sandboxNoNetwork, NETWORK_HELP } from "./env.mjs";
+import { readUsage, writeUsage, remainingLine } from "./usage.mjs";
 import { scan } from "./scan.mjs";
 import { describeChanges, changesMarkdown, changesText } from "./describe.mjs";
 import { TOKENS } from "./catalog.mjs";
@@ -99,6 +100,36 @@ const POLISH_RULES = new Set([
   "hover-without-transition", "slow-duration", "off-scale", "layout-animation",
 ]);
 
+// What this run was about to buy. A limit people can see the value of is a
+// decision; a bare error is just a wall.
+function previewBlocked(result, findings, paths, mode) {
+  const lines = [];
+  const files = paths.length;
+  lines.push(`This run would have fixed ${findings.length} finding${findings.length === 1 ? "" : "s"} across ${files} file${files === 1 ? "" : "s"}:`);
+  for (const p of paths.slice(0, 3)) {
+    const n = findings.filter((f) => f.path === p).length;
+    if (n) lines.push(`  ${p} (${n} finding${n === 1 ? "" : "s"})`);
+  }
+  if (files > 3) lines.push(`  and ${files - 3} more`);
+  if (mode === "revamp") {
+    const swaps = (result.components || []).filter((x) => x.status !== "matches" && paths.includes(x.path));
+    if (swaps.length) {
+      lines.push(`Revamp would also rebuild ${swaps.length} hand-rolled component${swaps.length === 1 ? "" : "s"} on the library recipe:`);
+      for (const x of swaps.slice(0, 3)) lines.push(`  ${x.path}${x.recipe ? ` as ${x.recipe}` : ""}`);
+    }
+  }
+  return lines;
+}
+
+// In the reader's own day, not in UTC.
+function resetWhen(iso) {
+  if (!iso) return "";
+  const at = new Date(iso);
+  if (Number.isNaN(at.getTime())) return "";
+  const hrs = Math.max(1, Math.round((at - Date.now()) / 36e5));
+  return hrs <= 36 ? `resets in ${hrs} hour${hrs === 1 ? "" : "s"}` : `resets on ${at.toLocaleDateString()}`;
+}
+
 export function findingsForMode(findings, mode) {
   if (mode === "revamp") return findings;
   return findings.filter((f) => POLISH_RULES.has(f.rule));
@@ -157,6 +188,12 @@ export async function runFix(root, result, opts) {
     const inBatch = new Set(batch);
     const sent = findings.filter((f) => f.path === "(project)" || inBatch.has(f.path));
     const later = plan.remaining.length + (plan.paths.length - batch.length);
+    if (attempt === 0) {
+      // From the last answer this key had, so the allowance is a number they
+      // saw rather than the error they ran into.
+      const left = remainingLine(readUsage());
+      if (left) console.log(c.dim(left));
+    }
     console.log(c.dim(`Requesting ${mode} fixes for ${files.length} file${files.length === 1 ? "" : "s"}` + (later ? `, the most important first (${later} more next run)` : "") + "..."));
     try {
       const res = await fetch(api + "/v1/agent/fix", {
@@ -203,11 +240,15 @@ export async function runFix(root, result, opts) {
   }
   if (status === 403 || status === 429) {
     const err = data;
+    const upgradeUrl = err.upgrade || "https://transitions.dev/pro.html";
     if (err.error === "revamp_business" && err.detail) {
-      // The service's offer, as written (plan-aware, with the upgrade link).
+      // The service's offer, as written (plan-aware, with the upgrade link),
+      // under what this run would have done so the offer has a size.
       console.error(c.yellow(err.detail.split("\n")[0]));
+      for (const line of previewBlocked(result, findings, paths, "revamp")) console.error(c.dim(line));
       for (const line of err.detail.split("\n").slice(1)) console.error(line.startsWith("Upgrade:") ? c.bold(line) : line);
-      ciSummary(err.detail.replace(/\n/g, " "));
+      ciSummary("**" + err.detail.split("\n")[0] + "** This run would have fixed " + findings.length +
+        " findings across " + paths.length + " files.\n\n[Upgrade to unlock](" + upgradeUrl + ")");
       return done(1, "revamp-needs-business", "revamp needs the Business plan");
     }
     if (err.error === "revamp requires team") {
@@ -216,10 +257,22 @@ export async function runFix(root, result, opts) {
       ciSummary("Revamp mode needs a Business license. This key covers polish mode; upgrade at https://transitions.dev/pro.html.");
       return done(1, "revamp-needs-business", "revamp needs the Business plan");
     }
-    const msg = (err.detail || "Monthly fix quota reached. Upgrade at transitions.dev/pro.") +
-      (err.error === "daily limit" ? " Business has no daily cap: transitions.dev/pro.html" : "");
-    console.error(c.red("✗ ") + msg);
-    ciSummary("No fixes this run: " + msg);
+    const d = err.daily;
+    const msg = err.detail || "This key has used all of its fixes for this month.";
+    const when = resetWhen((d && d.resets) || err.resets);
+    console.error(c.yellow(msg) + (when ? " " + c.dim("(" + when + ")") : ""));
+    for (const line of previewBlocked(result, findings, paths, mode)) console.error(c.dim(line));
+    // Remember the zero, so the next run opens with it instead of spending a
+    // request to meet the same wall.
+    if (Number.isFinite(err.quota)) {
+      writeUsage(d
+        ? { used: err.used, quota: err.quota, remaining: err.remaining, daily: { ...d, remaining: 0 } }
+        : { used: err.used, quota: err.quota, remaining: 0 });
+    }
+    console.error("Upgrade to unlock: " + c.bold(upgradeUrl));
+    ciSummary("**" + msg + "**" + (when ? " (" + when + ")" : "") +
+      "\n\nThis run would have fixed " + findings.length + " findings across " + paths.length +
+      " files.\n\n[Upgrade to unlock](" + upgradeUrl + ")");
     return done(1, "quota", msg);
   }
   if (status === 503) {
@@ -239,14 +292,31 @@ export async function runFix(root, result, opts) {
   if (status < 200 || status >= 300) { console.error(c.red("✗ ") + `Fix service error (${status}).`); return done(1, "error", `fix service error ${status}`); }
   report.summary = data.summary || "";
   report.usage = data.usage || null;
+  // Cached before the no-changes exit below: the service counts a run the
+  // moment it answers, so leaving this until after the diff loses the spend
+  // whenever a run proposes nothing.
+  writeUsage(data.usage);
+  const usageLine = data.usage
+    ? `Fixes used this month: ${data.usage.used}/${data.usage.quota}` +
+      (remainingLine(data.usage) ? ". " + remainingLine(data.usage) : "")
+    : "";
   const proposed = (data.files || []).filter((f) => f.path && typeof f.content === "string")
     .map((f) => ({ ...f, content: withTokenFallbacks(f.content) }));
-  if (!proposed.length) { console.log(c.yellow("The service proposed no changes.")); return done(0, "no-changes", "the service proposed no changes"); }
+  if (!proposed.length) {
+    console.log(c.yellow("The service proposed no changes."));
+    if (usageLine) console.log(c.dim(usageLine));
+    return done(0, "no-changes", "the service proposed no changes");
+  }
 
   // Show each proposal as a diff. Nothing is written yet.
   for (const p of proposed) showDiff(root, p);
   if (data.summary) console.log("\n" + data.summary + "\n");
-  if (data.usage) console.log(c.dim(`Fixes used this month: ${data.usage.used}/${data.usage.quota}`));
+  if (usageLine) {
+    console.log(c.dim(usageLine));
+    if (data.usage.upgrade && data.usage.daily && data.usage.daily.remaining <= 1) {
+      console.log(c.dim("More in a day: " + data.usage.upgrade));
+    }
+  }
 
   const apply = yes || await confirm(`Apply these changes to ${proposed.length} files? [y/N] `);
   if (!apply) { console.log(c.dim("Nothing changed.")); return done(0, "declined"); }

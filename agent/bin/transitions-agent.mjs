@@ -28,6 +28,7 @@
 import { scan } from "../lib/scan.mjs";
 import { renderTerminal, renderMarkdown } from "../lib/report.mjs";
 import { runFix } from "../lib/fix.mjs";
+import { writeUsage, remainingLine } from "../lib/usage.mjs";
 import { isInteractive, runByAgent, sandboxNoNetwork, NETWORK_HELP } from "../lib/env.mjs";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -349,13 +350,19 @@ async function initCi() {
     })();
     if (autoFixOn) console.log("  " + OK + " Automatic fixes on every pull request: " + autoFixMode + " mode, as a fix pull request into its branch (never main)");
     else if (!needsUpgrade && scoreNow) console.log("  " + TODO + " Automatic fixes on pull requests are off (score only)");
+    // Cache what the service said, so the next fix run can open with the
+    // allowance instead of discovering it as an error.
+    if (info) writeUsage(info);
+    const left = info ? remainingLine(info) : "";
     if (info && info.modes && info.modes.includes("revamp")) {
       console.log("  " + OK + " Your key is on the " + (info.plan === "free" ? "Free" : "Business") + " plan: polish and revamp available (" + info.used + "/" + info.quota + " fixes used this month)");
+      if (left) console.log("      " + left);
       console.log("      Fixes use " + defMode + " by default; a `revamp` label on a pull request switches that one." +
         (defMode !== "revamp" ? " Make revamp the default: npx transitions-agent init-ci --mode revamp" : ""));
       offerRevampDefault = defMode !== "revamp";
     } else if (info) {
       console.log("  " + OK + " Your key is on the Free plan: polish mode (" + info.used + "/" + info.quota + " fixes used this month)");
+      if (left) console.log("      " + left);
       console.log("      Revamp (full recipe rewrites, e.g. a proper dropdown or modal animation) needs Business: transitions.dev/pro.html");
       if (defMode === "revamp") todo.push("Automatic fixes are set to revamp, which needs the Business plan. Switch to polish: npx transitions-agent init-ci --mode polish");
     }

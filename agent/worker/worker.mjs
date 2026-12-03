@@ -24,6 +24,16 @@
 const MODELS = { free: "claude-haiku-4-5-20251001", paid: "claude-sonnet-5" };
 const QUOTAS = { free: 10, paid: 200 };
 const FREE_DAILY_LIMIT = 5;
+// A limit is actionable only if the answer carries the link and the moment it
+// lifts, in fields a client can render rather than prose it has to parse.
+const upgradeUrl = (from) => `https://transitions.dev/pro.html?from=agent-${from}`;
+function resetsAt(kind) {
+  const now = new Date();
+  if (kind === "day") {
+    return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() + 1)).toISOString();
+  }
+  return new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() + 1, 1)).toISOString();
+}
 const DEFAULT_FREE_GLOBAL_MONTHLY = 2000;
 const MAX_BODY_BYTES = 600_000;
 // Output budget per run. Big enough for a full batch of edits; a run that
@@ -74,8 +84,23 @@ async function handleLicense(request, env, ctx) {
   const month = new Date().toISOString().slice(0, 7);
   const used = parseInt((await env.USAGE.get(`${license}:${month}`)) || "0", 10);
   const quota = (record.quota || (isFree ? QUOTAS.free : QUOTAS.paid)) + await monthBonus(env, license, month);
+  const day = new Date().toISOString().slice(0, 10);
+  const dayUsed = isFree ? parseInt((await env.USAGE.get(`${license}:d:${day}`)) || "0", 10) : 0;
   logEvent(env, ctx, { event: "license", record });
-  return json({ plan: record.plan, modes: isFree ? ["polish"] : ["polish", "revamp"], used, quota });
+  return json({
+    plan: record.plan,
+    modes: isFree ? ["polish"] : ["polish", "revamp"],
+    used,
+    quota,
+    remaining: Math.max(0, quota - used),
+    resets: resetsAt("month"),
+    // Free keys meet the daily cap long before the monthly one, so that is
+    // the number worth putting in front of them.
+    daily: isFree
+      ? { used: dayUsed, limit: FREE_DAILY_LIMIT, remaining: Math.max(0, FREE_DAILY_LIMIT - dayUsed), resets: resetsAt("day") }
+      : null,
+    upgrade: isFree ? upgradeUrl("license") : null,
+  });
 }
 
 async function handleFix(request, env, ctx) {
@@ -128,7 +153,7 @@ async function handleFix(request, env, ctx) {
       "Upgrade: " + upgrade,
       "Or run fix without --mode revamp for polish fixes now.",
     ].filter(Boolean).join("\n");
-    return json({ error: "revamp_business", detail, upgrade }, 403);
+    return json({ error: "revamp_business", detail, upgrade, blocked: { mode, findings: findings.length, files: runFiles.length } }, 403);
   }
 
   const month = new Date().toISOString().slice(0, 7);
@@ -141,7 +166,13 @@ async function handleFix(request, env, ctx) {
     const detail = isFree
       ? `You've used the ${quota} fixes in the free plan this month. They reset on the 1st. Business includes 200 a month with revamp: https://transitions.dev/pro.html`
       : `You've used all ${quota} fixes this month. They reset on the 1st. Need more? Enterprise runs the Motion Agent without monthly limits on your own AI keys: ${ENTERPRISE} (or email jakubja@gmail.com).`;
-    return json({ error: "quota exceeded", detail, used, quota }, 429);
+    return json({
+      error: "quota exceeded", detail, used, quota,
+      remaining: 0,
+      resets: resetsAt("month"),
+      blocked: { mode, findings: findings.length, files: runFiles.length },
+      upgrade: upgradeUrl("quota"),
+    }, 429);
   }
 
   // Free-tier valves: per-day rate limit and a global monthly budget fuse.
@@ -152,14 +183,27 @@ async function handleFix(request, env, ctx) {
     dayUsed = parseInt((await env.USAGE.get(dayKey)) || "0", 10);
     if (dayUsed >= FREE_DAILY_LIMIT) {
       logEvent(env, ctx, { event: "fix_blocked", record, ...shape, status: "daily" });
-      return json({ error: "daily limit", detail: `Free plan allows ${FREE_DAILY_LIMIT} fixes per day. Try again tomorrow or upgrade.` }, 429);
+      return json({
+        error: "daily limit",
+        detail: `The free plan allows ${FREE_DAILY_LIMIT} fixes per day. They reset tomorrow; Business has no daily cap.`,
+        daily: { used: dayUsed, limit: FREE_DAILY_LIMIT, remaining: 0, resets: resetsAt("day") },
+        used, quota, remaining: Math.max(0, quota - used),
+        blocked: { mode, findings: findings.length, files: runFiles.length },
+        upgrade: upgradeUrl("daily"),
+      }, 429);
     }
     globalKey = `global:free:${month}`;
     globalUsed = parseInt((await env.USAGE.get(globalKey)) || "0", 10);
     const globalCap = parseInt(env.FREE_GLOBAL_MONTHLY || "", 10) || DEFAULT_FREE_GLOBAL_MONTHLY;
     if (globalUsed >= globalCap) {
       logEvent(env, ctx, { event: "fix_blocked", record, ...shape, status: "capacity" });
-      return json({ error: "free capacity", detail: "Free fix capacity for this month is used up. It resets on the 1st; Team plans are unaffected." }, 429);
+      return json({
+        error: "free capacity",
+        detail: "Free fix capacity for this month is used up. It resets on the 1st; paid plans are unaffected.",
+        resets: resetsAt("month"),
+        blocked: { mode, findings: findings.length, files: runFiles.length },
+        upgrade: upgradeUrl("capacity"),
+      }, 429);
     }
   }
 
@@ -194,7 +238,18 @@ async function handleFix(request, env, ctx) {
     const notes = [fixed.spend || "", fixed.skipped ? "edits skipped: " + fixed.skipped.join(", ") : "", fixed.truncated ? "output limit, partial" : "", deferred ? "deferred " + deferred : ""].filter(Boolean);
     delete fixed.spend;
     logEvent(env, ctx, { event: "fix", record, ...shape, ...(notes.length ? { detail: notes.join("; ") } : {}) });
-    return { status: 200, body: { ...fixed, usage: { used: used + 1, quota, plan: record.plan || "team" } } };
+    const usage = {
+      used: used + 1,
+      quota,
+      remaining: Math.max(0, quota - used - 1),
+      plan: record.plan || "team",
+      resets: resetsAt("month"),
+      daily: isFree
+        ? { used: dayUsed + 1, limit: FREE_DAILY_LIMIT, remaining: Math.max(0, FREE_DAILY_LIMIT - dayUsed - 1), resets: resetsAt("day") }
+        : null,
+      upgrade: isFree ? upgradeUrl("usage") : null,
+    };
+    return { status: 200, body: { ...fixed, usage } };
   };
 
   // Clients that opt in get the answer on a stream that sends a space every
