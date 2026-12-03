@@ -1,7 +1,7 @@
 ---
 name: transitions-ui-generation
 license: Free for personal and commercial use; see LICENSE.txt (no redistribution of the library itself)
-description: Make any UI, headline or image appear as if an AI agent is generating it. Five variants: ui (the default: a dotted wireframe drawn from the element's own structure, outline, boxes, text lines, icon paths, with guides, corner handles and size labels, then the real UI revealed behind a scan line), text (every glyph of a headline traced along its real outline in flowing dots, then fading in one by one), small text (a dotted line through each line of text), image (a frame, a sketch of the photo's tones, a halftone of its own pixels, colour dots, then the photo) auto (text by size and images in one block) and transform (one version of a UI morphing into a new version: every part moves and resizes into its new place under the generation effect, new parts traced in, gone parts dissolving). Two modes, skeleton and skeleton + generation texts (an agent log, the motion CSS being written, and a step line). One dependency-free runtime that works with any framework (vanilla, React, Next.js, Vue, Svelte). Use when the user asks for a "generation animation", "AI generating the UI", "agent building the component", "build-in animation", "wireframe to UI reveal", "skeleton generation", "dotted wireframe", "matrix dots", "make it look generated", "futuristic reveal", "generative UI loading", "headline generation animation", "letters drawn in dots", "glyph outline reveal", "image generation reveal", "halftone image reveal", "regenerate the UI", "morph old UI into new", "UI version transition", "redesign animation", or for an AI product that should show its output being built. Also the commands transitions generate, transitions generate texts and transitions generate preview.
+description: "Make any UI, headline or image appear as if an AI agent is generating it, or show an agent working on UI already on screen. Variants: ui (a dotted wireframe drawn from the element's own structure, then the real UI behind a scan line), generation (the same in finer dots, the UI fading straight in), text (each glyph traced along its outline in flowing dots), small-text, image (sketch, halftone, colour dots, then the photo), auto, transform (an old UI morphing into a new one), scan (a band of dots sweeping over a UI on screen) and analyze (its parts tracked and labelled). Modes: skeleton, and skeleton + generation texts. Any framework. Use for a \"generation animation\", \"AI generating the UI\", \"agent building the component\", \"wireframe to UI reveal\", \"make it look generated\", \"headline generation\", \"image generation reveal\", \"morph old UI into new\", \"agent scanning the UI\", \"analyzing the screen\", or AI output being built. Commands: transitions generate, transitions generate texts, transitions generate preview."
 ---
 
 # Transitions UI generation
@@ -18,6 +18,9 @@ Plays an "agent is generating this" animation over any element on the page, then
 | **`image`** | A dotted frame, a sketch of the photo's tones, a fine halftone of its pixels, a dot matrix in its colours, then the photo. | Hero images, image cards, covers. | [05-image.md](./05-image.md) |
 | **`auto`** | Text and images in one block: text at `display` (32px) or larger as `text`, smaller as `small-text`, every image as `image`. | A hero or editorial block mixing a headline, copy and a photo. | |
 | **`transform`** | One version of a UI morphing into a new one: nothing fades away, every matched part (and the card) moves and resizes into its new place with its content changing over, under the generation effect (dot field, probe, guides, handles, reticle, parts traced in, gone parts dissolving). `transform(oldEl, newEl)` or `generate(oldEl, { variant: "transform", to: newEl })`. | An agent editing or redesigning a component it made: "make it more premium", a regenerated result. | [07-transform.md](./07-transform.md) |
+| **`generation`** (UI generation) | The `ui` variant's wireframe in finer dots, then the real UI fading straight in (no scan line). | The same moments as `ui`, quieter; several cards at once. | [08-generation.md](./08-generation.md) |
+| **`scan`** | A UI on screen being scanned and left as it is: a leaning band of dots, built from its own layout, sweeps over it again and again, with its dotted wireframe, corner brackets and size tags on the parts it crosses, and dust shed off them. `scan(el)` or `generate(el, { variant: "scan" })`; loops until `cancel()`. | An agent reading, reviewing or about to edit a UI that is already there. | [09-scan.md](./09-scan.md) |
+| **`analyze`** | A UI on screen being analyzed: four of its parts tracked at once, each in a thin box with its name, number and coordinates on a leader, the targets tied together, hopping from part to part. `analyze(el)` or `generate(el, { variant: "analyze" })`; loops until `cancel()`. | An agent understanding a screen or picking the parts to change; a vision step. | [10-analyze.md](./10-analyze.md) |
 
 `text`, `small-text`, `image` and `auto` are drawn by [`text-image-generation.js`](./text-image-generation.js), which ships with this skill; `generate(el, { variant })` from `ui-generation.js` hands them over. Those variants generate only their own content; the rest of the element shows as it is.
 
@@ -46,6 +49,8 @@ Every variant takes the same two modes (for the text and image variants, `skelet
 
 - **A headline** → `text`. **Its subtitle or eyebrow** → `small-text`. **A photo** → `image`. **A hero mixing them** → `auto`, or each element with its own variant and a `delay`. **A card or component** → `ui`.
 - **An agent changes a UI that is already on screen** (an edit, a redesign, a regenerated result) → `transform` from the old version to the new one.
+- **An agent is working on a UI that is already on screen, before it changes anything** → `scan` while it reads or reviews, `analyze` while it picks out parts (a vision step); `cancel()` both when it is done.
+- **A generated card where the scan-line reveal feels like too much**, or several at once → `generation`.
 - **An AI feature returns UI** (a generated component, a chart, a summary card, a draft) → `skeleton`, played when the result arrives.
 - **A launch page, demo or video** that should tell the "built by an agent" story → `skeleton-texts`, played when it scrolls into view.
 - **The user asks for "the texts", "the log", "the code streaming", "the futuristic version"** → `skeleton-texts`.
@@ -74,7 +79,7 @@ Same as `transitions generate` with `mode: "skeleton-texts"`. Mention that the t
 
 Serve the folder over http (for example `npx serve` in this directory) and open:
 
-- [`demo.html`](./demo.html): the `ui` variant on three components published on the transitions.dev Community (Heart Rate Monitor, Chart card, Music Player Likes), each in its own shadow root, with a one-card layout that shows the side panels.
+- [`demo.html`](./demo.html): components published on the transitions.dev Community, each in its own shadow root, one per row: the `ui` variant (Skeleton, Skeleton + generation texts), `generation` (UI generation), `scan` and `analyze`, with a settings panel for UI generation and Scan (every option, Copy values for the call) and a one-card layout that shows the side panels.
 - [`demo-text.html`](./demo-text.html): one title ("Generative skill", Saans Medium from the repo's `assets/fonts`, Inter when served on its own) in the `text` and `small-text` variants, with a settings panel (variant, build, delay, fade, delay between characters, sequence easing with a draggable curve, fade by, focus bracket, coordinates, type guides, flying dots) remembered per browser.
 - [`demo-editorial.html`](./demo-editorial.html): an editorial page (hero, two image cards, a quote) in the `auto` variant, the same panel with all variants.
 - [`demo-transform.html`](./demo-transform.html): the `transform` variant: a pricing card regenerated from a typed request ("Make it more premium"), and back.
@@ -271,7 +276,10 @@ Keep the drawing monochrome. Grey dots read as "the agent's working layer"; the 
 - [05-image.md](./05-image.md): the image variant, phase by phase.
 - [06-text-image-texts.md](./06-text-image-texts.md): the agent log and step line of the text and image variants.
 - [07-transform.md](./07-transform.md): the transform variant: phases, matching, options, wiring.
-- [ui-generation.js](./ui-generation.js): the runtime (ES module; also `window.UIGeneration`), with `generate`, `auto`, `timeline` and `transform`.
+- [08-generation.md](./08-generation.md): the generation variant (UI generation) and its defaults.
+- [09-scan.md](./09-scan.md): the scan variant: what it draws, every option.
+- [10-analyze.md](./10-analyze.md): the analyze variant.
+- [ui-generation.js](./ui-generation.js): the runtime (ES module; also `window.UIGeneration`), with `generate`, `auto`, `timeline`, `transform`, `scan` and `analyze`.
 - [text-image-generation.js](./text-image-generation.js): the text and image variants (imported by ui-generation.js; also `window.TextImageGeneration`).
 - [ui-generation.css](./ui-generation.css), [text-image-generation.css](./text-image-generation.css): the overlay styles and variables.
 - [demo.html](./demo.html), [demo-text.html](./demo-text.html), [demo-editorial.html](./demo-editorial.html), [demo-transform.html](./demo-transform.html), [demo-panel.js](./demo-panel.js): the demos and their settings panel.
