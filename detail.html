@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
 
-  <title>Card resize — Transitions.dev</title>
+  <title>Transition details | Transitions.dev</title>
   <meta
     name="description"
     content="Collection of the most essential UI transitions for web apps. Copy and paste them, or use them with your coding agent via the skill."
@@ -24,7 +24,23 @@
   <meta name="apple-mobile-web-app-title" content="Transitions.dev" />
   <meta name="application-name" content="Transitions.dev" />
 
-  <link rel="canonical" href="https://transitions.dev/detail.html" />
+  <!-- Canonical per view: ?t=<slug> points at the static page for that
+       transition (/transitions/<slug>/), ?doc=<name> at itself. Set before
+       first paint so crawlers that render JS see one canonical. -->
+  <script>
+    (function () {
+      try {
+        var q = new URLSearchParams(location.search);
+        var t = q.get("t"), d = q.get("doc");
+        var href = d && /^[a-z0-9-]+$/.test(d)
+          ? "https://transitions.dev/detail.html?doc=" + d
+          : "https://transitions.dev/transitions/" + (t && /^[a-z0-9-]+$/.test(t) ? t : "card-resize") + "/";
+        var l = document.createElement("link");
+        l.rel = "canonical"; l.href = href; l.id = "detail-canonical";
+        document.head.appendChild(l);
+      } catch (e) {}
+    })();
+  </script>
   <link rel="alternate" hreflang="en" href="https://transitions.dev/" />
   <link rel="alternate" hreflang="x-default" href="https://transitions.dev/" />
 
@@ -15489,6 +15505,11 @@ export function Surface({ open, children }) {
             });
           }
 
+          function setCanonical(href) {
+            var l = document.getElementById("detail-canonical");
+            if (l) l.href = href;
+          }
+
           function selectDoc(name, push) {
             var art = null;
             docArticles.forEach(function (a) {
@@ -15510,7 +15531,8 @@ export function Surface({ open, children }) {
                 openFoldFor(l);
               }
             });
-            document.title = (art.getAttribute("data-title") || name) + " — Transitions.dev";
+            document.title = (art.getAttribute("data-title") || name) + " | Transitions.dev";
+            setCanonical("https://transitions.dev/detail.html?doc=" + name);
             try {
               var url = "?doc=" + name;
               if (push) history.pushState({ doc: name }, "", url);
@@ -15738,7 +15760,8 @@ export function Surface({ open, children }) {
             if (prevBtn) prevBtn.disabled = i <= 0;
             if (nextBtn) nextBtn.disabled = i >= items.length - 1;
 
-            document.title = it.title + " — Transitions.dev";
+            document.title = it.title + " | Transitions.dev";
+            setCanonical("https://transitions.dev/transitions/" + it.slug + "/");
             var url = "?t=" + it.slug;
             try {
               if (push) history.pushState({ slug: it.slug }, "", url);
