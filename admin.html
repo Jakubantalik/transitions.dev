@@ -1914,55 +1914,32 @@
       store("tdev:theme", next === "system" ? null : next);
       applyTheme();
     });
-    // Numbers only, no people: each product's groups by plan with what they paid,
-    // and new free and paying accounts per month. One CSV file.
-    var EX_ORDER = ["Business yearly", "Business monthly", "Business (no own subscription)", "Business seat (team member)", "Pro yearly", "Pro monthly",
-      "Lifetime", "Sponsor", "Comp (free access)", "Cancelled (was Business)", "Cancelled (was Pro)", "Cancelled (was paid)", "Free"];
+    // Numbers only, no people: each product's plans, how many people and what
+    // they paid in total, and since when. One small CSV.
+    var EX_ORDER = ["Business", "Pro", "Lifetime", "Sponsor", "Comp", "Cancelled", "Free"];
     function exGroup(p) {
-      var d = p.plan_detail || "";
-      if (p.plan === "business") return /^member/.test(d) ? "Business seat (team member)" : /yearly/.test(d) ? "Business yearly" : /monthly/.test(d) ? "Business monthly" : "Business (no own subscription)";
-      if (p.plan === "pro") return /yearly/.test(d) ? "Pro yearly" : "Pro monthly";
-      if (p.plan === "lifetime") return d === "sponsor" ? "Sponsor" : "Lifetime";
-      if (p.plan === "sponsor") return "Sponsor";
-      if (p.plan === "comp") return "Comp (free access)";
-      if (p.plan === "churned") return "Cancelled (was " + ((d.match(/was (\w+)/) || [])[1] || "paid") + ")";
-      return "Free";
+      if (p.plan === "lifetime" && p.plan_detail === "sponsor") return "Sponsor";
+      return { business: "Business", pro: "Pro", lifetime: "Lifetime", sponsor: "Sponsor", comp: "Comp", churned: "Cancelled" }[p.plan] || "Free";
     }
     function exportSummary(all, keys) {
-      var cur = {};
-      all.forEach(function (d) { d.people.forEach(function (p) { for (var c in p.paid) cur[c] = 1; }); });
-      var CUR = Object.keys(cur).sort(function (a, b) { return a === "usd" ? -1 : b === "usd" ? 1 : a < b ? -1 : 1; });
-      var cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-      var money_ = function (c) { return c ? (c / 100).toFixed(2) : ""; };
-      var paying = function (g) { return /^(Business|Pro|Lifetime|Sponsor)/.test(g) && !/member/.test(g); };
-      var rows = [["product", "section", "group or month", "people", "paying now"].concat(CUR.map(function (c) { return "revenue_" + c; })).concat(["first joined", "last joined"])];
+      var rows = [["product", "group", "people", "revenue_usd", "since"]];
       all.forEach(function (d, i) {
-        var k = keys[i], G = {}, M = {};
+        var G = {}, tot = 0, first = null;
         d.people.forEach(function (p) {
-          var g = exGroup(p), s = G[g] || (G[g] = { n: 0, rev: {}, first: null, last: null }), j = (p.created_at || "").slice(0, 10);
+          var g = exGroup(p), s = G[g] || (G[g] = { n: 0, usd: 0, since: null }), j = (p.created_at || "").slice(0, 10);
           s.n++;
-          for (var c in p.paid) s.rev[c] = (s.rev[c] || 0) + p.paid[c];
-          if (j) { if (!s.first || j < s.first) s.first = j; if (!s.last || j > s.last) s.last = j; }
-          var m = j.slice(0, 7);
-          if (m) { var mm = M[m] || (M[m] = { free: 0, paid: 0 }); if (g === "Free") mm.free++; }
-          var fp = (p.first_paid || "").slice(0, 7);
-          if (fp) (M[fp] || (M[fp] = { free: 0, paid: 0 })).paid++;
+          s.usd += (p.paid && p.paid.usd) || 0;
+          if (j && (!s.since || j < s.since)) s.since = j;
         });
-        var tot = {}, n = 0, pay = 0, first = null;
         EX_ORDER.forEach(function (g) {
           var s = G[g]; if (!s) return;
-          n += s.n; if (paying(g)) pay += s.n;
-          for (var c in s.rev) tot[c] = (tot[c] || 0) + s.rev[c];
-          if (s.first && (!first || s.first < first)) first = s.first;
-          rows.push([k, "plan", g, s.n, paying(g) ? s.n : ""].concat(CUR.map(function (c) { return money_(s.rev[c]); })).concat([s.first, s.last]));
+          tot += s.usd;
+          if (s.since && (!first || s.since < first)) first = s.since;
+          rows.push([keys[i], g, s.n, s.usd ? (s.usd / 100).toFixed(2) : "", s.since]);
         });
-        rows.push([k, "plan", "TOTAL", n, pay].concat(CUR.map(function (c) { return money_(tot[c]); })).concat([first, ""]));
-        Object.keys(M).sort().forEach(function (m) {
-          rows.push([k, "new free accounts", m, M[m].free, ""].concat(CUR.map(function () { return ""; })).concat(["", ""]));
-          rows.push([k, "first payments", m, M[m].paid, ""].concat(CUR.map(function () { return ""; })).concat(["", ""]));
-        });
+        rows.push([keys[i], "Total", d.people.length, (tot / 100).toFixed(2), first]);
       });
-      return rows.map(function (r) { return r.map(cell).join(","); }).join("\n") + "\n";
+      return rows.map(function (r) { return r.join(","); }).join("\n") + "\n";
     }
     function exportAll() {
       toggleMenu(false);
