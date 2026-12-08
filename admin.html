@@ -525,7 +525,7 @@
           <div class="menu" id="menu" role="menu">
             <button type="button" class="menu-item" id="theme-item" role="menuitem">Appearance <span class="menu-value" id="theme-value"></span></button>
             <div class="menu-divider"></div>
-            <button type="button" class="menu-item" id="export-all-item" role="menuitem">Export both products (CSV)</button>
+            <button type="button" class="menu-item" id="export-all-item" role="menuitem">Export numbers, both products (CSV)</button>
             <button type="button" class="menu-item" id="forget-item" role="menuitem">Forget token on this device</button>
           </div>
         </div>
@@ -1914,8 +1914,8 @@
       store("tdev:theme", next === "system" ? null : next);
       applyTheme();
     });
-    // Every person of both products in groups by plan, with what they paid,
-    // plus a summary per group: three CSV files.
+    // Numbers only, no people: each product's groups by plan with what they paid,
+    // and new free and paying accounts per month. One CSV file.
     var EX_ORDER = ["Business yearly", "Business monthly", "Business (no own subscription)", "Business seat (team member)", "Pro yearly", "Pro monthly",
       "Lifetime", "Sponsor", "Comp (free access)", "Cancelled (was Business)", "Cancelled (was Pro)", "Cancelled (was paid)", "Free"];
     function exGroup(p) {
@@ -1928,6 +1928,42 @@
       if (p.plan === "churned") return "Cancelled (was " + ((d.match(/was (\w+)/) || [])[1] || "paid") + ")";
       return "Free";
     }
+    function exportSummary(all, keys) {
+      var cur = {};
+      all.forEach(function (d) { d.people.forEach(function (p) { for (var c in p.paid) cur[c] = 1; }); });
+      var CUR = Object.keys(cur).sort(function (a, b) { return a === "usd" ? -1 : b === "usd" ? 1 : a < b ? -1 : 1; });
+      var cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
+      var money_ = function (c) { return c ? (c / 100).toFixed(2) : ""; };
+      var paying = function (g) { return /^(Business|Pro|Lifetime|Sponsor)/.test(g) && !/member/.test(g); };
+      var rows = [["product", "section", "group or month", "people", "paying now"].concat(CUR.map(function (c) { return "revenue_" + c; })).concat(["first joined", "last joined"])];
+      all.forEach(function (d, i) {
+        var k = keys[i], G = {}, M = {};
+        d.people.forEach(function (p) {
+          var g = exGroup(p), s = G[g] || (G[g] = { n: 0, rev: {}, first: null, last: null }), j = (p.created_at || "").slice(0, 10);
+          s.n++;
+          for (var c in p.paid) s.rev[c] = (s.rev[c] || 0) + p.paid[c];
+          if (j) { if (!s.first || j < s.first) s.first = j; if (!s.last || j > s.last) s.last = j; }
+          var m = j.slice(0, 7);
+          if (m) { var mm = M[m] || (M[m] = { free: 0, paid: 0 }); if (g === "Free") mm.free++; }
+          var fp = (p.first_paid || "").slice(0, 7);
+          if (fp) (M[fp] || (M[fp] = { free: 0, paid: 0 })).paid++;
+        });
+        var tot = {}, n = 0, pay = 0, first = null;
+        EX_ORDER.forEach(function (g) {
+          var s = G[g]; if (!s) return;
+          n += s.n; if (paying(g)) pay += s.n;
+          for (var c in s.rev) tot[c] = (tot[c] || 0) + s.rev[c];
+          if (s.first && (!first || s.first < first)) first = s.first;
+          rows.push([k, "plan", g, s.n, paying(g) ? s.n : ""].concat(CUR.map(function (c) { return money_(s.rev[c]); })).concat([s.first, s.last]));
+        });
+        rows.push([k, "plan", "TOTAL", n, pay].concat(CUR.map(function (c) { return money_(tot[c]); })).concat([first, ""]));
+        Object.keys(M).sort().forEach(function (m) {
+          rows.push([k, "new free accounts", m, M[m].free, ""].concat(CUR.map(function () { return ""; })).concat(["", ""]));
+          rows.push([k, "first payments", m, M[m].paid, ""].concat(CUR.map(function () { return ""; })).concat(["", ""]));
+        });
+      });
+      return rows.map(function (r) { return r.map(cell).join(","); }).join("\n") + "\n";
+    }
     function exportAll() {
       toggleMenu(false);
       var btn = $("export-all-item"), was = btn.textContent;
@@ -1939,50 +1975,11 @@
         return fetch(PRODUCTS[k].api + "/admin/crm?tz=" + tz, { headers: { Authorization: "Bearer " + tokens[k] }, cache: "no-store" })
           .then(function (r) { if (!r.ok) throw new Error(k + " " + r.status); return r.json(); });
       })).then(function (all) {
-        var cur = {};
-        all.forEach(function (d) { d.people.forEach(function (p) { for (var c in p.paid) cur[c] = 1; }); });
-        var CUR = Object.keys(cur).sort(function (a, b) { return a === "usd" ? -1 : b === "usd" ? 1 : a < b ? -1 : 1; });
-        var cell = function (v) { v = v == null ? "" : String(v); return /[",\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
-        var csv = function (rows) { return rows.map(function (r) { return r.map(cell).join(","); }).join("\n") + "\n"; };
-        var money_ = function (c) { return c ? (c / 100).toFixed(2) : ""; };
-        var paying = function (g) { return /^(Business|Pro|Lifetime|Sponsor)/.test(g) && !/member/.test(g); };
-        var stamp = new Date().toISOString().slice(0, 10), files = {};
-        var sum = [["product", "group", "people", "paying now"].concat(CUR.map(function (c) { return "revenue_" + c; })).concat(["first joined", "last joined"])];
-        all.forEach(function (d, i) {
-          var k = keys[i], lib = k === "libraries", G = {};
-          var head = ["group", "email", "name", "company", "country", "joined", "first_paid", "last_paid", "plan_detail", "seats"].concat(CUR.map(function (c) { return "paid_" + c; }))
-            .concat(lib ? ["signup_source", "model_downloads"] : ["agent_fixes_total", "builder_drafts"]);
-          var rows = d.people.map(function (p) {
-            var g = exGroup(p), s = G[g] || (G[g] = { n: 0, rev: {}, first: null, last: null }), j = (p.created_at || "").slice(0, 10);
-            s.n++;
-            for (var c in p.paid) s.rev[c] = (s.rev[c] || 0) + p.paid[c];
-            if (j) { if (!s.first || j < s.first) s.first = j; if (!s.last || j > s.last) s.last = j; }
-            return [g, p.email, p.name, p.company, p.country, j, (p.first_paid || "").slice(0, 10), (p.last_paid || "").slice(0, 10), p.plan_detail, p.seats]
-              .concat(CUR.map(function (c) { return money_(p.paid && p.paid[c]); }))
-              .concat(lib ? [p.signup_source, p.downloads && p.downloads.n] : [p.agent && p.agent.fixes_total, p.community && p.community.drafts]);
-          });
-          rows.sort(function (a, b) { return EX_ORDER.indexOf(a[0]) - EX_ORDER.indexOf(b[0]) || (a[5] < b[5] ? 1 : a[5] > b[5] ? -1 : 0); });
-          files[k + "-people-" + stamp + ".csv"] = csv([head].concat(rows));
-          var tot = {}, n = 0, pay = 0, first = null;
-          EX_ORDER.forEach(function (g) {
-            var s = G[g]; if (!s) return;
-            n += s.n; if (paying(g)) pay += s.n;
-            for (var c in s.rev) tot[c] = (tot[c] || 0) + s.rev[c];
-            if (s.first && (!first || s.first < first)) first = s.first;
-            sum.push([k, g, s.n, paying(g) ? s.n : ""].concat(CUR.map(function (c) { return money_(s.rev[c]); })).concat([s.first, s.last]));
-          });
-          sum.push([k, "TOTAL", n, pay].concat(CUR.map(function (c) { return money_(tot[c]); })).concat([first, ""]));
-        });
-        files["summary-" + stamp + ".csv"] = csv(sum);
-        Object.keys(files).forEach(function (name, i) {
-          setTimeout(function () {
-            var a = document.createElement("a");
-            a.href = URL.createObjectURL(new Blob([files[name]], { type: "text/csv" }));
-            a.download = name;
-            a.click();
-            setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
-          }, i * 400);
-        });
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([exportSummary(all, keys)], { type: "text/csv" }));
+        a.download = "customers-summary-" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
         btn.textContent = was;
       }).catch(function (e) { btn.textContent = "Export failed: " + e.message; setTimeout(function () { btn.textContent = was; }, 4000); });
     }
