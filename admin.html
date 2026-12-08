@@ -1915,8 +1915,8 @@
       applyTheme();
     });
     // Numbers only, no people: each product's plans, how many people and what
-    // they paid in total, and since when. One small CSV.
-    var EX_ORDER = ["Business", "Pro", "Lifetime", "Sponsor", "Comp", "Cancelled", "Free"];
+    // they paid in total, and since when. Cancelled customers are left out. One small CSV.
+    var EX_ORDER = ["Business", "Pro", "Lifetime", "Sponsor", "Comp", "Free"];
     function exGroup(p) {
       if (p.plan === "lifetime" && p.plan_detail === "sponsor") return "Sponsor";
       return { business: "Business", pro: "Pro", lifetime: "Lifetime", sponsor: "Sponsor", comp: "Comp", churned: "Cancelled" }[p.plan] || "Free";
@@ -1924,7 +1924,7 @@
     function exportSummary(all, keys) {
       var rows = [["product", "group", "people", "revenue_usd", "since"]];
       all.forEach(function (d, i) {
-        var G = {}, tot = 0, first = null;
+        var G = {}, tot = 0, n = 0, first = null;
         d.people.forEach(function (p) {
           var g = exGroup(p), s = G[g] || (G[g] = { n: 0, usd: 0, since: null }), j = (p.created_at || "").slice(0, 10);
           s.n++;
@@ -1933,11 +1933,11 @@
         });
         EX_ORDER.forEach(function (g) {
           var s = G[g]; if (!s) return;
-          tot += s.usd;
+          tot += s.usd; n += s.n;
           if (s.since && (!first || s.since < first)) first = s.since;
           rows.push([keys[i], g, s.n, s.usd ? (s.usd / 100).toFixed(2) : "", s.since]);
         });
-        rows.push([keys[i], "Total", d.people.length, (tot / 100).toFixed(2), first]);
+        rows.push([keys[i], "Total", n, (tot / 100).toFixed(2), first]);
       });
       return rows.map(function (r) { return r.join(","); }).join("\n") + "\n";
     }
