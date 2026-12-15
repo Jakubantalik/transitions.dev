@@ -1061,7 +1061,12 @@
     // the person's subscription at once, and a room taken down is gone for good.
     function frCall(url, body) {
       return fetch(url, { method: "POST", headers: { Authorization: "Bearer " + loadToken(), "Content-Type": "application/json" }, body: JSON.stringify(body) })
-        .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || ("HTTP " + r.status)); return d; }); });
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok) { var e = new Error(d.error || ("HTTP " + r.status)); e.status = r.status; e.data = d; throw e; }
+            return d;
+          });
+        });
     }
     function frReload() {
       var token = loadToken(), forProduct = product;
@@ -1163,12 +1168,16 @@
       if (!reason) { $("room-reason").focus(); $("room-reason").placeholder = "Write a reason first"; return; }
       b.disabled = true; b.textContent = "Taking down…";
       frCall(PRODUCTS.friends.relay + "/v1/admin/rooms/" + encodeURIComponent(id) + "/takedown", { reason: reason })
-        .then(function (d) {
-          fr.roomConfirm = null; fr.roomErr = false;
-          fr.roomMsg = d && d.existed === false ? "That room was already gone on the relay; it is marked as taken down." : "Room taken down.";
-          return frReload();
-        })
-        .catch(function (err) { fr.roomErr = true; fr.roomMsg = "Did not work: " + err.message; renderRooms(); });
+        .then(function () { fr.roomConfirm = null; fr.roomErr = false; fr.roomMsg = "Room taken down."; return frReload(); })
+        .catch(function (err) {
+          // The relay answers 404 for a room that is already gone: nothing to do.
+          if (err.status === 404 && err.data && err.data.existed === false) {
+            fr.roomConfirm = null; fr.roomErr = false;
+            fr.roomMsg = err.data.takenDownBefore ? "That room was already taken down." : "That room was already gone.";
+            return frReload();
+          }
+          fr.roomErr = true; fr.roomMsg = "Did not work: " + err.message; renderRooms();
+        });
     });
     function renderStudio() {
       var el = $("studio-band");
