@@ -332,6 +332,10 @@
     .room-name { font-weight: 500; color: var(--c-text); }
     .room-id { font-family: var(--mono); font-size: 11px; color: var(--c-text-faint); }
     .room-state { display: inline-flex; align-items: center; gap: 6px; }
+    /* Requests (Friends.dev invite-only): approve asks on a neutral card, decline on the warning one. */
+    .fr-confirm.is-ok { background: var(--c-field-bg); }
+    .req-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .tab-count { margin-left: 6px; padding: 0 6px; border-radius: 9px; background: var(--c-blue-bg); color: var(--c-blue); font-size: 11px; font-variant-numeric: tabular-nums; }
 
     /* Range picker in the header: the Refine tool's select. */
     .range-select {
@@ -559,6 +563,7 @@
           <button type="button" role="tab" class="seg-btn" data-view="builder" aria-selected="false" id="builder-tab">Builder</button>
           <button type="button" role="tab" class="seg-btn" data-view="errors" aria-selected="false" id="errors-tab">Errors</button>
           <button type="button" role="tab" class="seg-btn" data-view="rooms" aria-selected="false" id="rooms-tab">Rooms</button>
+          <button type="button" role="tab" class="seg-btn" data-view="requests" aria-selected="false" id="requests-tab">Requests</button>
         </div>
         <button type="button" class="btn-sec" id="export-btn" title="Download the current view as CSV">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5 7m3 3 3-3M3 12.5h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -591,6 +596,7 @@
       <div id="builder-view" hidden></div>
       <div id="churn-view" hidden></div>
       <div id="rooms-view" hidden></div>
+      <div id="requests-view" hidden></div>
       <div id="emails-view" hidden></div>
 
       <div class="toolbar" id="people-toolbar">
@@ -1177,6 +1183,74 @@
             return frReload();
           }
           fr.roomErr = true; fr.roomMsg = "Did not work: " + err.message; renderRooms();
+        });
+    });
+    /* ─── Requests (Friends.dev invite-only) ─────────────────────── */
+    // Who asked for access on friends.dev. Approve emails them they're in;
+    // decline sends nothing. Each asks first, in place.
+    var REQ_STATE = { pending: "Waiting", approved: "Approved", declined: "Declined" };
+    state.fr.reqFilter = "pending"; state.fr.reqConfirm = null; state.fr.reqMsg = ""; state.fr.reqErr = false;
+    function paintRequestsTab() {
+      var n = product === "friends" && state.data && state.data.access_summary ? state.data.access_summary.pending : 0;
+      $("requests-tab").innerHTML = "Requests" + (n ? '<span class="tab-count">' + num(n) + "</span>" : "");
+    }
+    function renderRequests() {
+      var el = $("requests-view"), d = state.data, fr = state.fr;
+      var all = (d.access_requests || []).slice();
+      var s = d.access_summary || {};
+      var list = fr.reqFilter === "all" ? all : all.filter(function (x) { return x.status === fr.reqFilter; });
+      var html = '<div class="cx-bar">' + [["pending", "Waiting", s.pending], ["approved", "Approved", s.approved], ["declined", "Declined", s.declined], ["all", "All", all.length]].map(function (c) {
+          return '<button type="button" class="err-chip' + (fr.reqFilter === c[0] ? " is-on" : "") + '" data-req-filter="' + c[0] + '">' + esc(c[1]) + " <b>" + num(c[2] || 0) + "</b></button>";
+        }).join("") + '<span class="grow"></span>' + (fr.reqMsg ? '<span class="fr-msg' + (fr.reqErr ? " is-err" : "") + '">' + esc(fr.reqMsg) + "</span>" : "") + "</div>";
+      if (!d.access_requests) { el.innerHTML = html + '<div class="empty">This API does not list requests yet.</div>'; return; }
+      if (!list.length) { el.innerHTML = html + '<div class="empty">' + (fr.reqFilter === "pending" ? "Nobody is waiting." : "No requests here.") + "</div>"; return; }
+      html += '<div class="table-wrap"><table class="rooms-table"><thead><tr><th>Person</th><th>Use</th><th>Country</th><th>Asked</th><th>Status</th><th></th></tr></thead><tbody>' +
+        list.map(function (x) {
+          var c = fr.reqConfirm && fr.reqConfirm.email === x.email ? fr.reqConfirm.act : "";
+          var act = "";
+          if (c === "approve") {
+            act = '<div class="fr-confirm is-ok"><p>Lets ' + esc(x.name || x.email) + " sign in and host rooms, and emails them that they're in.</p>" +
+              '<div class="row"><button type="button" class="btn-primary" data-req-act="approve-yes">Approve</button><button type="button" class="btn-ghost" data-req-act="cancel">Cancel</button></div></div>';
+          } else if (c === "decline") {
+            act = '<div class="fr-confirm"><p>No email is sent. They stay unable to host; you can still approve them later.</p>' +
+              '<div class="row"><button type="button" class="btn-danger" data-req-act="decline-yes">Decline</button><button type="button" class="btn-ghost" data-req-act="cancel">Cancel</button></div></div>';
+          } else if (x.status === "pending") {
+            act = '<div class="req-actions"><button type="button" class="btn-sec" data-req-act="approve">Approve</button><button type="button" class="btn-danger" data-req-act="decline">Decline</button></div>';
+          } else if (x.status === "declined") {
+            act = '<div class="req-actions"><button type="button" class="btn-sec" data-req-act="approve">Approve</button></div>';
+          }
+          return '<tr data-req="' + esc(x.email) + '"' + (c === "decline" ? ' class="is-confirm"' : "") + '><td><div class="agent-cell"><span class="room-name">' + esc(x.name || "No name") + '</span><span class="who-email">' + esc(x.email) + "</span></div></td>" +
+            "<td>" + esc(x.use === "company" ? "Company" : "Personal") + "</td>" +
+            "<td>" + (x.country ? esc(x.country) : '<span class="muted">Unknown</span>') + "</td>" +
+            '<td class="when" title="' + esc(new Date(x.created_at).toLocaleString()) + '">' + esc(ago(x.created_at)) + "</td>" +
+            '<td><span class="room-state"><span class="err-dot' + (x.status === "approved" ? " ok" : x.status === "declined" ? " fail" : " hit") + '"></span>' + esc(REQ_STATE[x.status] || x.status) +
+              (x.decided_at ? ' <span class="muted">' + esc(ago(x.decided_at)) + "</span>" : "") + "</span></td>" +
+            "<td>" + act + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+      el.innerHTML = html;
+    }
+    $("requests-view").addEventListener("click", function (e) {
+      var fr = state.fr, chip = e.target.closest("[data-req-filter]");
+      if (chip) { fr.reqFilter = chip.getAttribute("data-req-filter"); fr.reqConfirm = null; renderRequests(); return; }
+      var b = e.target.closest("[data-req-act]");
+      if (!b) return;
+      var email = b.closest("tr[data-req]").getAttribute("data-req"), act = b.getAttribute("data-req-act");
+      if (act === "approve" || act === "decline") { fr.reqConfirm = { email: email, act: act }; fr.reqMsg = ""; renderRequests(); return; }
+      if (act === "cancel") { fr.reqConfirm = null; renderRequests(); return; }
+      var yes = act === "approve-yes";
+      b.disabled = true; b.textContent = yes ? "Approving…" : "Declining…";
+      frCall(PRODUCTS.friends.api + "/admin/access/" + (yes ? "approve" : "decline"), { email: email })
+        .then(function (d) {
+          fr.reqConfirm = null; fr.reqErr = false;
+          fr.reqMsg = yes ? (d.alreadyApproved ? email + " already had access." : "Approved " + email + ". They've been emailed.") : "Declined " + email + ".";
+          return frReload();
+        })
+        .catch(function (err) {
+          fr.reqConfirm = null; fr.reqErr = true;
+          fr.reqMsg = err.message === "already_approved" ? email + " already has access. Block the account to take it back."
+            : err.message === "account_blocked" ? email + " is blocked. Unblock first."
+            : "Did not work: " + err.message;
+          renderRequests();
         });
     });
     function renderStudio() {
@@ -1997,8 +2071,9 @@
         b.classList.toggle("is-active", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
-      var daily = v === "daily", errs = v === "errors", bview = v === "builder", cview = v === "churn", eview = v === "emails", rview = v === "rooms", other = daily || errs || bview || cview || eview || rview;
+      var daily = v === "daily", errs = v === "errors", bview = v === "builder", cview = v === "churn", eview = v === "emails", rview = v === "rooms", qview = v === "requests", other = daily || errs || bview || cview || eview || rview || qview;
       $("rooms-view").hidden = !rview;
+      $("requests-view").hidden = !qview;
       $("friends-band").hidden = other;
       $("builder-view").hidden = !bview;
       $("churn-view").hidden = !cview;
@@ -2018,6 +2093,7 @@
       if (cview && state.data) renderChurn();
       if (eview && state.data) openEmails();
       if (rview && state.data) renderRooms();
+      if (qview && state.data) renderRequests();
     }
     function renderDayFilter() {
       var el = $("day-filter");
@@ -2026,7 +2102,7 @@
         '<button type="button" id="day-clear" aria-label="Clear day filter"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></span>';
       $("day-clear").addEventListener("click", function () { state.day = null; renderDayFilter(); renderRows(); });
     }
-    function render() { renderStats(); renderAgent(); renderBuilder(); renderStudio(); renderFree(); renderFriends(); renderFilters(); renderDayFilter(); renderRows(); renderInspector(); if (state.view === "daily") renderDaily(); if (state.view === "errors") renderErrors(); if (state.view === "builder") renderBuilderView(); if (state.view === "churn") renderChurn(); if (state.view === "emails") openEmails(); if (state.view === "rooms") renderRooms(); }
+    function render() { renderStats(); renderAgent(); renderBuilder(); renderStudio(); renderFree(); renderFriends(); renderFilters(); renderDayFilter(); renderRows(); renderInspector(); if (state.view === "daily") renderDaily(); if (state.view === "errors") renderErrors(); if (state.view === "builder") renderBuilderView(); if (state.view === "churn") renderChurn(); if (state.view === "emails") openEmails(); if (state.view === "rooms") renderRooms(); paintRequestsTab(); if (state.view === "requests") renderRequests(); }
     function select(email) {
       state.selected = state.selected === email ? null : email;
       state.fr.confirm = null; state.fr.msg = "";
@@ -2417,6 +2493,7 @@
       $("builder-tab").classList.toggle("is-off", product !== "transitions");
       $("emails-tab").classList.toggle("is-off", product === "friends");
       $("rooms-tab").classList.toggle("is-off", product !== "friends");
+      $("requests-tab").classList.toggle("is-off", product !== "friends");
       var mod = document.querySelector(".mod-panel");
       if (mod) mod.hidden = product !== "transitions";
     }
@@ -2437,10 +2514,10 @@
       try { localStorage.setItem("tdev:crm-product", product); } catch (err) {}
       clearTimeout(pollT);
       state.data = null; state.selected = null; state.filter = "all"; state.day = null;
-      var has = { errors: product === "transitions", builder: product === "transitions", emails: product !== "friends", rooms: product === "friends" };
+      var has = { errors: product === "transitions", builder: product === "transitions", emails: product !== "friends", rooms: product === "friends", requests: product === "friends" };
       if (state.view in has && !has[state.view]) setView("people");
-      ["stats", "agent-band", "builder-band", "studio-band", "free-band", "friends-band", "rooms-view"].forEach(function (id) { $(id).innerHTML = ""; });
-      state.fr.confirm = null; state.fr.msg = ""; state.fr.roomConfirm = null; state.fr.roomMsg = "";
+      ["stats", "agent-band", "builder-band", "studio-band", "free-band", "friends-band", "rooms-view", "requests-view"].forEach(function (id) { $(id).innerHTML = ""; });
+      state.fr.confirm = null; state.fr.msg = ""; state.fr.roomConfirm = null; state.fr.roomMsg = ""; state.fr.reqConfirm = null; state.fr.reqMsg = "";
       state.em.data = null; state.em.kind = ""; state.em.q = ""; $("emails-view").innerHTML = "";
       state.el.data = null; state.el.status = ""; state.el.q = "";
       $("inspector").hidden = true;
