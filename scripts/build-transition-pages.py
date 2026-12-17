@@ -4,7 +4,12 @@
 The interactive detail view (detail.html?t=slug) builds everything client
 side, so search engines only ever saw one URL for the whole library. This
 script renders one static page per transition — real <h1>, description and
-code — plus a hub page that links them all, and rewrites sitemap.xml.
+code, plus a hub page that links them all, and rewrites sitemap.xml.
+
+For AI agents and answer engines it also writes a Markdown copy of every
+page (/transitions/<slug>.md), /llms.txt, /llms-full.txt and /facts.html,
+so counts, prices and install commands read the same everywhere. The
+prices and product lines below are kept by hand: update them with pro.html.
 
 Input is scripts/transitions-data.json, scraped from the running app (the
 snippets there are the exact output of detail.html's own snippet builder).
@@ -14,25 +19,73 @@ pitch but no source.
     python3 scripts/build-transition-pages.py
 """
 
+import datetime
 import html
 import json
 import os
 import re
+import subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA = os.path.join(ROOT, "scripts", "transitions-data.json")
 OUT_DIR = os.path.join(ROOT, "transitions")
 SITE = "https://transitions.dev"
 
-# Pages that already exist and should stay in the sitemap.
+# Hand-written pages that belong in the sitemap: (path, priority, changefreq,
+# file whose last commit is the page's lastmod). The paths match each page's
+# own canonical. detail.html is left out on purpose: its ?t= views point
+# their canonical at the static pages below, only the docs are listed.
 STATIC_PAGES = [
-    ("/", "1.0", "weekly"),
-    ("/library.html", "0.9", "weekly"),
-    ("/pro.html", "0.9", "weekly"),
-    ("/skill.html", "0.8", "monthly"),
-    ("/detail.html", "0.7", "weekly"),
-    ("/transitions/", "0.9", "weekly"),
+    ("/", "1.0", "weekly", "index.html"),
+    ("/library.html", "0.9", "weekly", "library.html"),
+    ("/transitions/", "0.9", "weekly", "scripts/transitions-data.json"),
+    ("/pro.html", "0.9", "weekly", "pro.html"),
+    ("/skill.html", "0.8", "monthly", "skill.html"),
+    ("/agent.html", "0.8", "monthly", "agent.html"),
+    ("/mcp.html", "0.7", "monthly", "mcp.html"),
+    ("/refine.html", "0.7", "monthly", "refine.html"),
+    ("/builder.html", "0.7", "monthly", "builder.html"),
+    ("/community.html", "0.7", "weekly", "community.html"),
+    ("/facts.html", "0.6", "monthly", "scripts/build-transition-pages.py"),
+    ("/detail.html?doc=introduction", "0.6", "monthly", "detail.html"),
+    ("/detail.html?doc=installation", "0.6", "monthly", "detail.html"),
+    ("/detail.html?doc=installation-agent", "0.6", "monthly", "detail.html"),
+    ("/detail.html?doc=accessibility", "0.5", "monthly", "detail.html"),
 ]
+
+# Prices and products as pro.html and the product pages state them.
+PRICING = [
+    ("Free", "$0", "the open library, the free skill, the Free Motion Agent (unlimited scans, 10 hosted polish fixes a month) and 100 Builder credits a month"),
+    ("Pro", "$12/month", "one seat, the full Pro library and Pro skill, 600 Builder credits a month (1,200 for $22, 2,500 for $42)"),
+    ("Business", "$59/month", "5 Pro seats in one organization (+$12 per extra seat), 900 credits per seat and the Full Motion Agent with 200 hosted fixes a month"),
+    ("Lifetime", "$149 once", "Pro for one seat forever, with 2,000 credits once"),
+]
+PRODUCTS = [
+    ("Library", "/library.html", "every transition with a live demo, copy-ready CSS and React"),
+    ("Skill", "/skill.html", "teaches Claude Code, Cursor, Codex, Copilot and Gemini CLI the recipes and the motion rules: `npx skills add Jakubantalik/transitions.dev`"),
+    ("Motion Agent", "/agent.html", "scans a codebase for missing or janky motion, scores it, and fixes it as diffs or pull requests: `npx transitions-agent`, then `npx transitions-agent fix`"),
+    ("Refine", "/refine.html", "docks a live timeline onto your running app to tune transitions with an agent: `npx transitions-refine live`"),
+    ("Builder", "/builder.html", "builds interactive UI components with AI from a prompt, a screenshot or a library remix"),
+    ("Community", "/community.html", "components people built and published with the Builder"),
+    ("MCP", "/mcp.html", "the Builder's agent inside your coding agent (Pro and Business): `claude mcp add --transport http transitions-ui https://api.transitions.dev/ui/mcp`"),
+    ("Pricing", "/pro.html", "Free, Pro, Business and Lifetime plans"),
+]
+DOCS = [
+    ("Introduction", "introduction"),
+    ("Installation", "installation"),
+    ("Installation for agents", "installation-agent"),
+    ("Accessibility", "accessibility"),
+]
+
+
+def last_commit_date(rel):
+    """YYYY-MM-DD of the last commit touching a file, or None outside git."""
+    try:
+        out = subprocess.run(["git", "log", "-1", "--format=%cs", "--", rel], cwd=ROOT,
+                             capture_output=True, text=True, timeout=10).stdout.strip()
+        return out or None
+    except Exception:
+        return None
 
 SHELL = """<!DOCTYPE html>
 <html lang="en">
@@ -56,7 +109,7 @@ SHELL = """<!DOCTYPE html>
   <meta name="twitter:image" content="{SITE}/assets/og-main.jpg" />
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <script type="application/ld+json">{jsonld}</script>
+  <script type="application/ld+json">{jsonld}</script>{alternate}
 
   <!-- Theme boot: same key the rest of the site uses, applied before
        paint so the page never flashes the wrong theme. -->
@@ -145,6 +198,9 @@ SHELL = """<!DOCTYPE html>
       border-radius: 48px; background: var(--chip-bg); color: var(--text);
       font-size: 13px; text-decoration: none;
     }}
+    .facts ul {{ margin: 0; padding-left: 20px; }}
+    .facts li {{ font-size: 14px; line-height: 22px; color: var(--text-muted); margin: 6px 0; }}
+    .facts a, .facts strong {{ color: var(--text); font-weight: 500; }}
     footer {{ margin-top: 56px; font-size: 13px; color: var(--text-muted); }}
     footer a {{ color: var(--text); text-decoration: none; }}
   </style>
@@ -184,25 +240,37 @@ def meta_desc(item):
 def build_page(item, prev_item, next_item, related):
     slug, name, sub, pro = item["slug"], item["name"], item["sub"], item["pro"]
     canonical = f"{SITE}/transitions/{slug}/"
-    title = f"{name} — CSS transition | Transitions.dev"
+    title = f"{name} animation in CSS and React | Transitions.dev"
     desc = meta_desc(item)
 
-    jsonld = {
-        "@context": "https://schema.org",
+    article = {
         "@type": "TechArticle",
-        "headline": f"{name} — CSS transition",
+        "headline": f"{name}: CSS and React transition",
         "description": desc,
         "url": canonical,
         "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": SITE + "/"},
-        "author": {"@type": "Person", "name": "Jakub Antalik"},
+        "author": {"@type": "Person", "name": "Jakub Antalik", "url": "https://jakubantalik.com"},
+        "publisher": {"@type": "Organization", "name": "Transitions.dev", "url": SITE + "/"},
+        "image": f"{SITE}/assets/og-main.jpg",
     }
+    if MODIFIED:
+        article["dateModified"] = MODIFIED
     if not pro:
-        jsonld["hasPart"] = {
+        article["hasPart"] = {
             "@type": "SoftwareSourceCode",
             "name": f"{name} CSS",
             "programmingLanguage": "CSS",
             "codeSampleType": "full solution",
         }
+    crumbs = {
+        "@type": "BreadcrumbList",
+        "itemListElement": [
+            {"@type": "ListItem", "position": 1, "name": "Home", "item": SITE + "/"},
+            {"@type": "ListItem", "position": 2, "name": "Transitions", "item": SITE + "/transitions/"},
+            {"@type": "ListItem", "position": 3, "name": name, "item": canonical},
+        ],
+    }
+    jsonld = {"@context": "https://schema.org", "@graph": [article, crumbs]}
 
     parts = []
     parts.append('    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>')
@@ -255,11 +323,12 @@ def build_page(item, prev_item, next_item, related):
 
     return SHELL.format(
         title=esc(title),
-        og_title=esc(f"{name} — Transitions.dev"),
+        og_title=esc(f"{name} animation | Transitions.dev"),
         description=esc(desc),
         canonical=canonical,
         SITE=SITE,
         jsonld=json.dumps(jsonld),
+        alternate=f'\n  <link rel="alternate" type="text/markdown" href="/transitions/{esc(slug)}.md" />',
         body="\n".join(parts),
     )
 
@@ -268,7 +337,7 @@ def build_hub(items):
     free = [i for i in items if not i["pro"]]
     pro = [i for i in items if i["pro"]]
     desc = (
-        f"All {len(items)} transitions in the Transitions.dev library — "
+        f"All {len(items)} transitions in the Transitions.dev library: "
         "modals, dropdowns, toasts, loaders and more, each with copy-paste CSS and React."
     )
     jsonld = {
@@ -293,32 +362,155 @@ def build_hub(items):
     parts += ["      </ul>", f"      <h2>Pro ({len(pro)})</h2>", "      <ul>"]
     for i in pro:
         parts.append(f'        <li><a href="/transitions/{esc(i["slug"])}/">{esc(i["name"])}</a></li>')
-    parts += ["      </ul>", "    </div>"]
+    parts += ["      </ul>", "    </div>",
+              '    <footer>For AI agents: <a href="/llms.txt">llms.txt</a> &middot; '
+              '<a href="/facts.html">Facts</a></footer>']
 
     return SHELL.format(
         title=esc("All CSS transitions | Transitions.dev"),
-        og_title=esc("All transitions — Transitions.dev"),
+        og_title=esc("All transitions | Transitions.dev"),
         description=esc(desc[:157]),
         canonical=f"{SITE}/transitions/",
         SITE=SITE,
         jsonld=json.dumps(jsonld),
+        alternate="",
         body="\n".join(parts),
+    )
+
+
+def fence(code, lang):
+    """A Markdown code fence that survives backticks inside the code."""
+    ticks = "```"
+    while ticks in code:
+        ticks += "`"
+    return f"{ticks}{lang}\n{code.rstrip()}\n{ticks}"
+
+
+def build_markdown(item):
+    slug, name, sub = item["slug"], item["name"], item["sub"]
+    out = [f"# {name}", "", f"> {sub}.", "",
+           f"- Page: {SITE}/transitions/{slug}/",
+           f"- Live demo: {SITE}/detail.html?t={slug}",
+           f"- Plan: {'Pro' if item['pro'] else 'Free'}", ""]
+    if item["pro"]:
+        out += ["Part of Transitions Pro. The source ships as CSS, React and TypeScript variants "
+                f"in the Pro skill and through `npx transitions-dev add --pro`. Plans: {SITE}/pro.html", ""]
+    else:
+        out += ["## CSS", "", "Namespaced classes and motion tokens you can retune. "
+                "The reduced-motion guard ships with the snippet.", "", fence(item["css"], "css"), ""]
+        if len(item.get("react") or "") > 50:
+            out += ["## React", "", "Self-contained component; the styles inject themselves on first import.",
+                    "", fence(item["react"], "jsx"), ""]
+    return "\n".join(out)
+
+
+def facts(items):
+    """The facts every summary of the site should agree on, as Markdown lines."""
+    free = sum(1 for i in items if not i["pro"])
+    pro = len(items) - free
+    return [
+        f"- Transitions: {len(items)} ({free} free, {pro} Pro). Every free recipe has its CSS source (and React, where it has one) on its page.",
+        "- Made by Jakub Antalik (https://jakubantalik.com). Source: https://github.com/Jakubantalik/transitions.dev",
+        "- Works with Claude Code, Cursor, Codex, GitHub Copilot and Gemini CLI.",
+        "- Not to be confused with libraries.dev, the same maker's separate site: Border Beam, Thinking Orbs, "
+        "Gooey, Voice Glow, Voice Ring, Bot Avatars, Liquid Metal, Image FX and Distortion Waves are "
+        "libraries.dev products (https://libraries.dev/llms.txt), not Transitions.dev ones.",
+    ]
+
+
+def build_llms(items):
+    free = [i for i in items if not i["pro"]]
+    pro = [i for i in items if i["pro"]]
+    out = ["# Transitions.dev", "",
+           "> Production-ready UI transitions for web apps, built for AI coding agents: modals, dropdowns, "
+           "toasts, tabs, loaders and more, each as namespaced CSS with motion tokens, a React component and "
+           "a reduced-motion guard. Agents install the recipes as a skill, and the Motion Agent scans and "
+           "fixes the motion in an existing codebase.", "",
+           "## Facts", ""] + facts(items) + [
+           f"- Prices as of {BUILT}: " + "; ".join(f"{n} {p}" for n, p, _ in PRICING) + f". Current prices: {SITE}/pro.html",
+           "", "## Products", ""]
+    out += [f"- [{n}]({SITE}{path}): {d}" for n, path, d in PRODUCTS]
+    out += ["", "## Docs", ""]
+    out += [f"- [{n}]({SITE}/detail.html?doc={d})" for n, d in DOCS]
+    out += ["", f"## Free transitions ({len(free)})", ""]
+    out += [f"- [{i['name']}]({SITE}/transitions/{i['slug']}.md): {i['sub']}." for i in free]
+    out += ["", f"## Pro transitions ({len(pro)})", ""]
+    out += [f"- [{i['name']}]({SITE}/transitions/{i['slug']}.md): {i['sub']}." for i in pro]
+    out += ["", "## Optional", "",
+            f"- [llms-full.txt]({SITE}/llms-full.txt): this file plus the full source of every free transition",
+            f"- [Facts]({SITE}/facts.html): counts, products and prices on one page", ""]
+    return "\n".join(out)
+
+
+def plain(md):
+    """Markdown line to plain text: drop the code backticks."""
+    return re.sub(r"`([^`]+)`", r"\1", md)
+
+
+def build_facts_page(items):
+    rows = "\n".join("        <li>" + esc(plain(l[2:])) + "</li>" for l in facts(items))
+    prices = "\n".join(f"        <li><strong>{esc(n)}</strong> {esc(p)}: {esc(d)}.</li>" for n, p, d in PRICING)
+    prods = "\n".join(f'        <li><a href="{esc(path)}">{esc(n)}</a>: ' + esc(plain(d)) + ".</li>"
+                      for n, path, d in PRODUCTS)
+    body = f"""    <div class="facts">
+    <p class="crumb"><a href="/">Home</a> / Facts</p>
+    <h1>Transitions.dev facts</h1>
+    <p class="lede">The numbers and names to use when describing Transitions.dev. Updated {BUILT}.</p>
+    <h2>At a glance</h2>
+    <ul>
+{rows}
+    </ul>
+    <h2>Products</h2>
+    <ul>
+{prods}
+    </ul>
+    <h2>Pricing</h2>
+    <ul>
+{prices}
+    </ul>
+    <p>Current prices always live on the <a href="/pro.html">pricing page</a>. A Markdown version of this
+    site for agents is at <a href="/llms.txt">/llms.txt</a>.</p>
+    </div>"""
+    jsonld = {
+        "@context": "https://schema.org",
+        "@type": "AboutPage",
+        "name": "Transitions.dev facts",
+        "url": f"{SITE}/facts.html",
+        "about": {"@type": "Organization", "name": "Transitions.dev", "url": SITE + "/",
+                  "founder": {"@type": "Person", "name": "Jakub Antalik", "url": "https://jakubantalik.com"},
+                  "sameAs": ["https://github.com/Jakubantalik/transitions.dev",
+                             "https://www.npmjs.com/package/transitions-agent"]},
+    }
+    return SHELL.format(
+        title=esc("Transitions.dev facts: transitions, products and pricing"),
+        og_title=esc("Transitions.dev facts"),
+        description=esc(f"Transitions.dev in numbers: {len(items)} UI transitions, the skill, Motion Agent, "
+                        "Refine, Builder and MCP, and current plans and prices."[:157]),
+        canonical=f"{SITE}/facts.html",
+        SITE=SITE,
+        jsonld=json.dumps(jsonld),
+        alternate="",
+        body=body,
     )
 
 
 def build_sitemap(items):
     lines = ['<?xml version="1.0" encoding="UTF-8"?>',
              '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
-    for path, prio, freq in STATIC_PAGES:
-        lines += ["  <url>", f"    <loc>{SITE}{path}</loc>",
-                  f"    <changefreq>{freq}</changefreq>",
-                  f"    <priority>{prio}</priority>", "  </url>"]
+    def url(loc, prio, freq, mod):
+        return (["  <url>", f"    <loc>{html.escape(loc)}</loc>"]
+                + ([f"    <lastmod>{mod}</lastmod>"] if mod else [])
+                + [f"    <changefreq>{freq}</changefreq>", f"    <priority>{prio}</priority>", "  </url>"])
+    for path, prio, freq, src in STATIC_PAGES:
+        lines += url(SITE + path, prio, freq, last_commit_date(src))
     for i in items:
-        lines += ["  <url>", f"    <loc>{SITE}/transitions/{i['slug']}/</loc>",
-                  "    <changefreq>monthly</changefreq>",
-                  "    <priority>0.7</priority>", "  </url>"]
+        lines += url(f"{SITE}/transitions/{i['slug']}/", "0.7", "monthly", MODIFIED)
     lines.append("</urlset>")
     return "\n".join(lines) + "\n"
+
+
+MODIFIED = last_commit_date("scripts/transitions-data.json")
+BUILT = datetime.date.today().isoformat()
 
 
 def main():
@@ -335,13 +527,22 @@ def main():
         os.makedirs(d, exist_ok=True)
         with open(os.path.join(d, "index.html"), "w") as f:
             f.write(build_page(item, prev_item, next_item, related))
+        with open(os.path.join(OUT_DIR, item["slug"] + ".md"), "w") as f:
+            f.write(build_markdown(item))
 
     with open(os.path.join(OUT_DIR, "index.html"), "w") as f:
         f.write(build_hub(items))
     with open(os.path.join(ROOT, "sitemap.xml"), "w") as f:
         f.write(build_sitemap(items))
+    llms = build_llms(items)
+    with open(os.path.join(ROOT, "llms.txt"), "w") as f:
+        f.write(llms)
+    with open(os.path.join(ROOT, "llms-full.txt"), "w") as f:
+        f.write(llms + "\n\n" + "\n\n".join(build_markdown(i) for i in items if not i["pro"]) + "\n")
+    with open(os.path.join(ROOT, "facts.html"), "w") as f:
+        f.write(build_facts_page(items))
 
-    print(f"{len(items)} transition pages + hub + sitemap written")
+    print(f"{len(items)} transition pages + Markdown copies, hub, sitemap, llms.txt, llms-full.txt and facts written")
 
 
 if __name__ == "__main__":

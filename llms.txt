@@ -1,0 +1,86 @@
+# Transitions.dev
+
+> Production-ready UI transitions for web apps, built for AI coding agents: modals, dropdowns, toasts, tabs, loaders and more, each as namespaced CSS with motion tokens, a React component and a reduced-motion guard. Agents install the recipes as a skill, and the Motion Agent scans and fixes the motion in an existing codebase.
+
+## Facts
+
+- Transitions: 46 (35 free, 11 Pro). Every free recipe has its CSS source (and React, where it has one) on its page.
+- Made by Jakub Antalik (https://jakubantalik.com). Source: https://github.com/Jakubantalik/transitions.dev
+- Works with Claude Code, Cursor, Codex, GitHub Copilot and Gemini CLI.
+- Not to be confused with libraries.dev, the same maker's separate site: Border Beam, Thinking Orbs, Gooey, Voice Glow, Voice Ring, Bot Avatars, Liquid Metal, Image FX and Distortion Waves are libraries.dev products (https://libraries.dev/llms.txt), not Transitions.dev ones.
+- Prices as of 2026-12-08: Free $0; Pro $12/month; Business $59/month; Lifetime $149 once. Current prices: https://transitions.dev/pro.html
+
+## Products
+
+- [Library](https://transitions.dev/library.html): every transition with a live demo, copy-ready CSS and React
+- [Skill](https://transitions.dev/skill.html): teaches Claude Code, Cursor, Codex, Copilot and Gemini CLI the recipes and the motion rules: `npx skills add Jakubantalik/transitions.dev`
+- [Motion Agent](https://transitions.dev/agent.html): scans a codebase for missing or janky motion, scores it, and fixes it as diffs or pull requests: `npx transitions-agent`, then `npx transitions-agent fix`
+- [Refine](https://transitions.dev/refine.html): docks a live timeline onto your running app to tune transitions with an agent: `npx transitions-refine live`
+- [Builder](https://transitions.dev/builder.html): builds interactive UI components with AI from a prompt, a screenshot or a library remix
+- [Community](https://transitions.dev/community.html): components people built and published with the Builder
+- [MCP](https://transitions.dev/mcp.html): the Builder's agent inside your coding agent (Pro and Business): `claude mcp add --transport http transitions-ui https://api.transitions.dev/ui/mcp`
+- [Pricing](https://transitions.dev/pro.html): Free, Pro, Business and Lifetime plans
+
+## Docs
+
+- [Introduction](https://transitions.dev/detail.html?doc=introduction)
+- [Installation](https://transitions.dev/detail.html?doc=installation)
+- [Installation for agents](https://transitions.dev/detail.html?doc=installation-agent)
+- [Accessibility](https://transitions.dev/detail.html?doc=accessibility)
+
+## Free transitions (35)
+
+- [Card resize](https://transitions.dev/transitions/card-resize.md): Smooth card resize transition.
+- [Number pop-in](https://transitions.dev/transitions/number-pop-in.md): Digits swap on a 3D drum with a bounce.
+- [Notification badge](https://transitions.dev/transitions/notification-badge.md): Diagonal slide with spring pop-in.
+- [Text states swap](https://transitions.dev/transitions/text-states-swap.md): Text swap transition with blur.
+- [Menu dropdown](https://transitions.dev/transitions/menu-dropdown.md): Origin-aware open / close transition.
+- [Modal open/close](https://transitions.dev/transitions/modal-open-close.md): Modal transition with scale.
+- [Panel reveal](https://transitions.dev/transitions/panel-reveal.md): Panel open / close transition.
+- [Page side-by-side](https://transitions.dev/transitions/page-side-by-side.md): Forward / back page transition.
+- [Icon swap](https://transitions.dev/transitions/icon-swap.md): Scale and blur icon swap.
+- [Success check](https://transitions.dev/transitions/success-check.md): Succes check with blur and rotate.
+- [Avatar group hover](https://transitions.dev/transitions/avatar-group-hover.md): Distance-falloff lift with bouncy return.
+- [Error state shake](https://transitions.dev/transitions/error-state-shake.md): Cubic-bezier shake on error.
+- [Input clear with dissolve](https://transitions.dev/transitions/input-clear-with-dissolve.md): Clear with per-word dissolve.
+- [Skeleton loader and reveal](https://transitions.dev/transitions/skeleton-loader-and-reveal.md): Pulse to content cross-fade.
+- [Texts reveal](https://transitions.dev/transitions/texts-reveal.md): Two lines rise with offset stagger.
+- [Tabs sliding](https://transitions.dev/transitions/tabs-sliding.md): Pill indicator follows the active tab.
+- [Shimmer text](https://transitions.dev/transitions/shimmer-text.md): Masked gradient sweep across text.
+- [Tooltip open/close](https://transitions.dev/transitions/tooltip-open-close.md): Delayed in, travels, instant out.
+- [3D tilt](https://transitions.dev/transitions/3d-tilt.md): 3D pointer tilt with cursor glare.
+- [Dropdown menu morph](https://transitions.dev/transitions/dropdown-menu-morph.md): Button morphs into a menu surface.
+- [Accordion](https://transitions.dev/transitions/accordion.md): Grid-rows height with chevron morph.
+- [Toast open/close](https://transitions.dev/transitions/toast-open-close.md): Rises in with fade, blur and scale.
+- [Like button](https://transitions.dev/transitions/like-button.md): Heart fills and bursts particles.
+- [Learn more hover](https://transitions.dev/transitions/learn-more-hover.md): Chevron shifts and opens on hover.
+- [Checkbox check](https://transitions.dev/transitions/checkbox-check.md): Check draws on with a stroke path.
+- [Spinning counter](https://transitions.dev/transitions/spinning-counter.md): Digits roll on a 3D drum to the value.
+- [Number subtle change](https://transitions.dev/transitions/number-subtle-change.md): Changed digits cross-fade in place.
+- [Toggle](https://transitions.dev/transitions/toggle.md): Thumb slides with a double bounce.
+- [Thinking states](https://transitions.dev/transitions/thinking-states.md): Status line shimmers, then swaps to the next.
+- [Reasoning stream](https://transitions.dev/transitions/reasoning-stream.md): Agent reasoning scrolls by two lines.
+- [Streaming text](https://transitions.dev/transitions/streaming-text.md): Words resolve through a soft cross-blur.
+- [Matrix dot loader](https://transitions.dev/transitions/matrix-dot-loader.md): 16-dot matrix pulses in four patterns.
+- [Banner stacking](https://transitions.dev/transitions/banner-stacking.md): Banners stack like toasts, three deep.
+- [To-do reorder](https://transitions.dev/transitions/to-do-reorder.md): Drag a row and the list opens a slot.
+- [Magnetic slider](https://transitions.dev/transitions/magnetic-slider.md): Release and the thumb flies to the nearest stop.
+
+## Pro transitions (11)
+
+- [Confetti burst](https://transitions.dev/transitions/confetti-burst.md): Physics confetti that lands on the button.
+- [Gooey plus menu](https://transitions.dev/transitions/gooey-plus-menu.md): Liquid split into a fan of actions.
+- [Card stack hover](https://transitions.dev/transitions/card-stack-hover.md): Stack fans out with a spring on hover.
+- [Organic shimmer](https://transitions.dev/transitions/organic-shimmer.md): Wavy shimmer with phase-locked edge glow.
+- [Drag & drop with physics](https://transitions.dev/transitions/drag-drop-with-physics.md): Zone morphs into the image.
+- [Image open tilt](https://transitions.dev/transitions/image-open-tilt.md): iPadOS-style zoom with 3D tilt and bend.
+- [Spinner to check morph](https://transitions.dev/transitions/spinner-to-check-morph.md): Spinner pops into a drawn check.
+- [Pro gradient text](https://transitions.dev/transitions/pro-gradient-text.md): Colour washes orbit the letters on a loop.
+- [Delete with smoky dissolve](https://transitions.dev/transitions/delete-with-smoky-dissolve.md): Image shreds and falls into smoke.
+- [Image generation placeholder](https://transitions.dev/transitions/image-generation-placeholder.md): Dot noise wakes, then resolves into the image.
+- [Get Pro button](https://transitions.dev/transitions/get-pro-button.md): Pro gradient glows in from the pill’s rim.
+
+## Optional
+
+- [llms-full.txt](https://transitions.dev/llms-full.txt): this file plus the full source of every free transition
+- [Facts](https://transitions.dev/facts.html): counts, products and prices on one page
