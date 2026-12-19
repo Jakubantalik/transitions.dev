@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Spinner — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Spinner: Plain ring, quick fade in and out. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/spinner/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Spinner — Transitions.dev" />
+  <meta property="og:description" content="Spinner: Plain ring, quick fade in and out. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/spinner/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Spinner — Transitions.dev" />
+  <meta name="twitter:description" content="Spinner: Plain ring, quick fade in and out. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Spinner \u2014 CSS transition", "description": "Spinner: Plain ring, quick fade in and out. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/spinner/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Spinner CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Spinner</h1>
+    <p class="lede">Plain ring, quick fade in and out</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=spinner">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Spinner */
+
+/*
+  Usage:
+    &lt;span class=&quot;t-spinner&quot; role=&quot;status&quot; aria-label=&quot;Loading&quot; data-state=&quot;visible&quot;&gt;
+      &lt;svg width=&quot;20&quot; height=&quot;20&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;circle class=&quot;t-spinner-track&quot; cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot; stroke-width=&quot;2.5&quot;/&gt;
+        &lt;circle class=&quot;t-spinner-arc&quot; cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot; pathLength=&quot;100&quot;
+                stroke-width=&quot;2.5&quot; stroke-linecap=&quot;round&quot; transform=&quot;rotate(-90 12 12)&quot;/&gt;
+      &lt;/svg&gt;
+    &lt;/span&gt;
+
+  State: data-state=&quot;visible&quot; / &quot;hidden&quot; on .t-spinner. It fades and
+  scales in on --spinner-in-dur and leaves on the shorter
+  --spinner-out-dur, so it never lingers after the result arrives.
+
+  pathLength=&quot;100&quot; makes --spinner-arc a percent of the ring. The
+  ring takes currentColor; the track is the same colour, fainter.
+*/
+
+:root {
+  --spinner-cycle: 700ms;
+  --spinner-arc: 28;
+  --spinner-in-dur: 150ms;
+  --spinner-out-dur: 100ms;
+  --spinner-scale-from: 0.8;
+  --spinner-ease: ease-out;
+}
+
+.t-spinner {
+  display: inline-grid;
+  place-items: center;
+  transition:
+    opacity var(--spinner-in-dur) var(--spinner-ease),
+    scale var(--spinner-in-dur) var(--spinner-ease);
+}
+/* Leaving: same properties on the shorter clock. */
+.t-spinner[data-state=&quot;hidden&quot;] {
+  opacity: 0;
+  scale: var(--spinner-scale-from);
+  transition-duration: var(--spinner-out-dur);
+}
+.t-spinner svg {
+  display: block;
+  animation: t-spinner-spin var(--spinner-cycle) linear infinite;
+}
+.t-spinner-track { stroke: currentColor; stroke-opacity: 0.15; }
+.t-spinner-arc {
+  stroke: currentColor;
+  stroke-dasharray: var(--spinner-arc) 100;
+}
+@keyframes t-spinner-spin { to { rotate: 360deg; } }
+
+/* Reduced motion: keep the rotation (the only sign of work) and
+   the fade; drop the scale. */
+@media (prefers-reduced-motion: reduce) {
+  .t-spinner,
+  .t-spinner[data-state=&quot;hidden&quot;] { scale: 1; transition-property: opacity; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Spinner (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --spinner-cycle: 700ms;
+  --spinner-arc: 28;
+  --spinner-in-dur: 150ms;
+  --spinner-out-dur: 100ms;
+  --spinner-scale-from: 0.8;
+  --spinner-ease: ease-out;
+}
+
+.t-spinner {
+  display: inline-grid;
+  place-items: center;
+  transition:
+    opacity var(--spinner-in-dur) var(--spinner-ease),
+    scale var(--spinner-in-dur) var(--spinner-ease);
+}
+/* Leaving: same properties on the shorter clock. */
+.t-spinner[data-state=&quot;hidden&quot;] {
+  opacity: 0;
+  scale: var(--spinner-scale-from);
+  transition-duration: var(--spinner-out-dur);
+}
+.t-spinner svg {
+  display: block;
+  animation: t-spinner-spin var(--spinner-cycle) linear infinite;
+}
+.t-spinner-track { stroke: currentColor; stroke-opacity: 0.15; }
+.t-spinner-arc {
+  stroke: currentColor;
+  stroke-dasharray: var(--spinner-arc) 100;
+}
+@keyframes t-spinner-spin { to { rotate: 360deg; } }
+
+/* Reduced motion: keep the rotation (the only sign of work) and
+   the fade; drop the scale. */
+@media (prefers-reduced-motion: reduce) {
+  .t-spinner,
+  .t-spinner[data-state=&quot;hidden&quot;] { scale: 1; transition-property: opacity; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p46&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p46&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-spinner …).
+// Keep it mounted and flip visible: it fades and scales in on the in
+// clock and leaves on the shorter out clock. The ring takes currentColor.
+export function Spinner({ visible = true, size = 20, label = &quot;Loading&quot; }) {
+  return (
+    &lt;span
+      className=&quot;t-spinner&quot;
+      role=&quot;status&quot;
+      aria-label={label}
+      aria-hidden={visible ? undefined : true}
+      data-state={visible ? &quot;visible&quot; : &quot;hidden&quot;}
+    &gt;
+      &lt;svg width={size} height={size} viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;circle className=&quot;t-spinner-track&quot; cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot; strokeWidth=&quot;2.5&quot; /&gt;
+        &lt;circle
+          className=&quot;t-spinner-arc&quot;
+          cx=&quot;12&quot;
+          cy=&quot;12&quot;
+          r=&quot;9&quot;
+          pathLength=&quot;100&quot;
+          strokeWidth=&quot;2.5&quot;
+          strokeLinecap=&quot;round&quot;
+          transform=&quot;rotate(-90 12 12)&quot;
+        /&gt;
+      &lt;/svg&gt;
+    &lt;/span&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/chip-add-and-remove/">Chip add and remove</a></li>
+        <li><a href="/transitions/list-row-enter-and-exit/">List row enter and exit</a></li>
+        <li><a href="/transitions/carousel/">Carousel</a></li>
+        <li><a href="/transitions/pagination/">Pagination</a></li>
+        <li><a href="/transitions/file-dropzone/">File dropzone</a></li>
+        <li><a href="/transitions/rating-stars/">Rating stars</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/progress-bar/">&larr; Progress bar</a> &middot; <a href="/transitions/chip-add-and-remove/">Chip add and remove &rarr;</a></footer>
+  </div>
+</body>
+</html>

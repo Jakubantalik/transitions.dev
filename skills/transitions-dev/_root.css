@@ -321,4 +321,117 @@
   --mslider-fill: #17181c;
   --mslider-ease: cubic-bezier(0.22, 1, 0.36, 1);
   --mslider-snap-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
+  /* Button press and hover */
+  --press-hover-in: 120ms;
+  --press-hover-out: 200ms;
+  --press-dur: 80ms;
+  --press-release: 150ms;
+  --press-scale: 0.97;
+  --press-icon-scale: 0.95;
+  --press-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Button loading */
+  --loading-btn-swap: 200ms;
+  --loading-btn-blur: 2px;
+  --loading-btn-scale-from: 0.6;
+  --loading-btn-spin: 700ms;
+  --loading-btn-delay: 300ms;
+  --loading-btn-min: 500ms;
+  --loading-btn-ease: ease-in-out;
+  /* Focus ring */
+  --focus-ring-width: 1.5px;
+  --focus-ring-offset: -1.5px;
+  --focus-ring-color: #585858;
+  /* Floating label */
+  --float-dur: 200ms;
+  --float-lift: -8px;
+  --float-scale: 0.8;
+  --float-help-dur: 150ms;
+  --float-help-distance: 4px;
+  --float-help-blur: 2px;
+  --float-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Radio */
+  --radio-fill-dur: 80ms;
+  --radio-in-dur: 180ms;
+  --radio-in-delay: 0ms;
+  --radio-out-dur: 80ms;
+  --radio-dot: 6px;
+  --radio-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --radio-fill-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Drawer / sheet */
+  --sheet-open-dur: 400ms;
+  --sheet-close-dur: 250ms;
+  --sheet-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-threshold: 30;
+  /* Progress bar */
+  --progress-dur: 400ms;
+  --progress-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --progress-cycle: 1400ms;
+  --progress-sweep-ease: ease-in-out;
+  --progress-h: 6px;
+  /* Spinner */
+  --spinner-cycle: 700ms;
+  --spinner-arc: 28;
+  --spinner-in-dur: 150ms;
+  --spinner-out-dur: 100ms;
+  --spinner-scale-from: 0.8;
+  --spinner-ease: ease-out;
+  /* Chip add and remove */
+  --chips-enter: 200ms;
+  --chips-enter-delay: 40ms;
+  --chips-exit: 100ms;
+  --chips-collapse: 180ms;
+  --chips-scale: 0.9;
+  --chips-blur: 3px;
+  --chips-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* List row enter and exit */
+  --rows-enter: 250ms;
+  --rows-exit: 150ms;
+  --rows-collapse: 200ms;
+  --rows-distance: 4px;
+  --rows-flash-dur: 1200ms;
+  --rows-flash: rgba(23, 24, 28, 0.06);
+  --rows-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Carousel */
+  --carousel-dur: 400ms;
+  --carousel-dot-dur: 250ms;
+  --carousel-swipe: 40px;
+  --carousel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Pagination */
+  --pager-dur: 250ms;
+  --pager-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* File dropzone */
+  --dropzone-dur: 150ms;
+  --dropzone-scale: 1.01;
+  --dropzone-lift: 3px;
+  --dropzone-upload: 1200ms;
+  --dropzone-swap: 200ms;
+  --dropzone-row-in: 250ms;
+  --dropzone-row-out: 150ms;
+  --dropzone-row-distance: 4px;
+  --dropzone-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Rating stars */
+  --rating-hover-dur: 80ms;
+  --rating-stagger: 40ms;
+  --rating-pop-dur: 350ms;
+  --rating-pop: 1.25;
+  --rating-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --rating-burst-dur: 1000ms;
+  --rating-burst-dist: 13px;
+  --rating-burst-size: 2.5px;
+  --rating-on: #f6b23c;
+  --rating-off: #e3e3e6;
+  --rating-preview: #fad48e;
+  /* Copy to clipboard */
+  --copy-dur: 300ms;
+  --copy-scale: 0.25;
+  --copy-blur: 4px;
+  --copy-text: 180ms;
+  --copy-tip: 240ms;
+  --copy-revert: 1500ms;
+  --copy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Table sort reorder */
+  --tsort-dur: 300ms;
+  --tsort-arrow: 200ms;
+  --tsort-ease: cubic-bezier(0.22, 1, 0.36, 1);
 }

@@ -173,5 +173,85 @@
     "slug": "magnetic-slider",
     "name": "Magnetic slider",
     "tier": "free"
+  },
+  {
+    "slug": "button-press-and-hover",
+    "name": "Button press and hover",
+    "tier": "free"
+  },
+  {
+    "slug": "button-loading",
+    "name": "Button loading",
+    "tier": "free"
+  },
+  {
+    "slug": "focus-ring",
+    "name": "Focus ring",
+    "tier": "free"
+  },
+  {
+    "slug": "floating-label",
+    "name": "Floating label",
+    "tier": "free"
+  },
+  {
+    "slug": "radio",
+    "name": "Radio",
+    "tier": "free"
+  },
+  {
+    "slug": "drawer-sheet",
+    "name": "Drawer / sheet",
+    "tier": "free"
+  },
+  {
+    "slug": "progress-bar",
+    "name": "Progress bar",
+    "tier": "free"
+  },
+  {
+    "slug": "spinner",
+    "name": "Spinner",
+    "tier": "free"
+  },
+  {
+    "slug": "chip-add-and-remove",
+    "name": "Chip add and remove",
+    "tier": "free"
+  },
+  {
+    "slug": "list-row-enter-and-exit",
+    "name": "List row enter and exit",
+    "tier": "free"
+  },
+  {
+    "slug": "carousel",
+    "name": "Carousel",
+    "tier": "free"
+  },
+  {
+    "slug": "pagination",
+    "name": "Pagination",
+    "tier": "free"
+  },
+  {
+    "slug": "file-dropzone",
+    "name": "File dropzone",
+    "tier": "free"
+  },
+  {
+    "slug": "rating-stars",
+    "name": "Rating stars",
+    "tier": "free"
+  },
+  {
+    "slug": "copy-to-clipboard",
+    "name": "Copy to clipboard",
+    "tier": "free"
+  },
+  {
+    "slug": "table-sort-reorder",
+    "name": "Table sort reorder",
+    "tier": "free"
   }
 ]

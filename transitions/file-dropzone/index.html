@@ -1,0 +1,623 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>File dropzone — CSS transition | Transitions.dev</title>
+  <meta name="description" content="File dropzone: Drag over, upload, then a quiet check. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/file-dropzone/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="File dropzone — Transitions.dev" />
+  <meta property="og:description" content="File dropzone: Drag over, upload, then a quiet check. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/file-dropzone/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="File dropzone — Transitions.dev" />
+  <meta name="twitter:description" content="File dropzone: Drag over, upload, then a quiet check. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "File dropzone \u2014 CSS transition", "description": "File dropzone: Drag over, upload, then a quiet check. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/file-dropzone/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "File dropzone CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>File dropzone</h1>
+    <p class="lede">Drag over, upload, then a quiet check</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=file-dropzone">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — File dropzone */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-dropzone&quot; role=&quot;button&quot; tabindex=&quot;0&quot;&gt;
+      &lt;span class=&quot;t-dropzone-icon&quot;&gt;&lt;svg&gt;&lt;!-- upload --&gt;&lt;/svg&gt;&lt;/span&gt;
+      &lt;span&gt;Drop files to upload&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;t-dropzone-files&quot;&gt;
+      &lt;div class=&quot;t-dropzone-file&quot; data-state=&quot;open&quot;&gt;
+        &lt;div class=&quot;t-dropzone-row&quot;&gt;
+          &lt;svg&gt;&lt;!-- file --&gt;&lt;/svg&gt;
+          &lt;div class=&quot;t-dropzone-meta&quot;&gt;
+            &lt;div class=&quot;t-dropzone-name&quot;&gt;brand-guide.pdf&lt;/div&gt;
+            &lt;div class=&quot;t-dropzone-bar&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class=&quot;t-dropzone-status&quot;&gt;
+            &lt;span class=&quot;t-dropzone-pct&quot;&gt;0%&lt;/span&gt;
+            &lt;span class=&quot;t-dropzone-check&quot;&gt;&lt;svg&gt;&lt;!-- check --&gt;&lt;/svg&gt;&lt;/span&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  Set `data-drag-over` on the zone while a file is over it (dragenter
+  on, dragleave off): the border darkens, the zone grows a hair and the
+  icon lifts.
+
+  Each upload appends a `.t-dropzone-file` with data-state=&quot;closed&quot; and
+  flips it to &quot;open&quot; two frames later, so it fades and nudges down into
+  the slot. The previous file goes to &quot;closed&quot; at the same time and is
+  removed once it has faded. The slot has a fixed height and files stack
+  in it, so the zone and the row never shift.
+
+  JS writes the bar&#x27;s `scale` every frame for --dropzone-upload. When it
+  reaches 100% set `data-done` on the file: the bar folds away so the
+  name settles to the centre, and the percentage cross-blurs into the
+  check.
+*/
+
+:root {
+  --dropzone-dur: 150ms;
+  --dropzone-scale: 1.01;
+  --dropzone-lift: 3px;
+  --dropzone-upload: 1200ms;
+  --dropzone-swap: 200ms;
+  --dropzone-row-in: 250ms;
+  --dropzone-row-out: 150ms;
+  --dropzone-row-distance: 4px;
+  --dropzone-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-dropzone {
+  height: 132px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition:
+    border-color var(--dropzone-dur) ease,
+    background-color var(--dropzone-dur) ease,
+    scale var(--dropzone-dur) var(--dropzone-ease);
+}
+/* A file is over the zone: border darkens, zone grows a hair. */
+.t-dropzone[data-drag-over] {
+  border-color: #17181c;
+  background: rgba(0, 0, 0, 0.04);
+  scale: var(--dropzone-scale);
+}
+.t-dropzone-icon {
+  display: grid;
+  place-items: center;
+  transition: translate var(--dropzone-dur) var(--dropzone-ease);
+}
+.t-dropzone[data-drag-over] .t-dropzone-icon {
+  translate: 0 calc(var(--dropzone-lift) * -1);
+}
+
+/* A fixed slot the file rows stack in, so nothing around them moves.
+   The negative margin cancels the file padding kept for the shadow. */
+.t-dropzone-files {
+  position: relative;
+  height: 50px;
+  margin: -3px;
+}
+.t-dropzone-file {
+  position: absolute;
+  inset: 0;
+  padding: 3px;
+  overflow: hidden;
+}
+.t-dropzone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 3px rgba(0, 0, 0, 0.04);
+  transition:
+    opacity var(--dropzone-row-in) var(--dropzone-ease),
+    translate var(--dropzone-row-in) var(--dropzone-ease);
+}
+/* New rows start here and open a frame later; old rows leave from here. */
+.t-dropzone-file[data-state=&quot;closed&quot;] .t-dropzone-row {
+  opacity: 0;
+  translate: 0 calc(var(--dropzone-row-distance) * -1);
+  transition:
+    opacity var(--dropzone-row-out) ease-out,
+    translate var(--dropzone-row-out) ease-out;
+}
+.t-dropzone-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.t-dropzone-bar {
+  height: 3px;
+  border-radius: 3px;
+  background: #e8e8ea;
+  overflow: hidden;
+  transition:
+    opacity var(--dropzone-swap) ease,
+    height var(--dropzone-swap) var(--dropzone-ease),
+    margin-top var(--dropzone-swap) var(--dropzone-ease);
+}
+.t-dropzone-bar i {
+  display: block;
+  height: 100%;
+  background: #17181c;
+  transform-origin: left;
+  scale: 0 1;
+}
+/* Done: the bar folds away so the name settles to the centre. */
+.t-dropzone-file[data-done] .t-dropzone-bar {
+  opacity: 0;
+  height: 0;
+  margin-top: -5px;
+}
+.t-dropzone-status {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.t-dropzone-status &gt; * {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity var(--dropzone-swap) ease-in-out,
+    scale var(--dropzone-swap) ease-in-out,
+    filter var(--dropzone-swap) ease-in-out;
+}
+.t-dropzone-pct {
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+}
+.t-dropzone-status .t-dropzone-check { opacity: 0; scale: 0.5; filter: blur(2px); }
+.t-dropzone-file[data-done] .t-dropzone-check { opacity: 1; scale: 1; filter: blur(0); }
+.t-dropzone-file[data-done] .t-dropzone-pct { opacity: 0; scale: 0.5; filter: blur(2px); }
+
+/* Reduced motion: keep the fades and colour changes, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .t-dropzone,
+  .t-dropzone-icon,
+  .t-dropzone-row,
+  .t-dropzone-bar,
+  .t-dropzone-status &gt; * {
+    transition-property: opacity, border-color, background-color !important;
+  }
+  .t-dropzone[data-drag-over] { scale: 1; }
+  .t-dropzone[data-drag-over] .t-dropzone-icon,
+  .t-dropzone-file[data-state=&quot;closed&quot;] .t-dropzone-row { translate: none; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — File dropzone (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useEffect, useRef, useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --dropzone-dur: 150ms;
+  --dropzone-scale: 1.01;
+  --dropzone-lift: 3px;
+  --dropzone-upload: 1200ms;
+  --dropzone-swap: 200ms;
+  --dropzone-row-in: 250ms;
+  --dropzone-row-out: 150ms;
+  --dropzone-row-distance: 4px;
+  --dropzone-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-dropzone {
+  height: 132px;
+  border-radius: 16px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1.5px dashed rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition:
+    border-color var(--dropzone-dur) ease,
+    background-color var(--dropzone-dur) ease,
+    scale var(--dropzone-dur) var(--dropzone-ease);
+}
+/* A file is over the zone: border darkens, zone grows a hair. */
+.t-dropzone[data-drag-over] {
+  border-color: #17181c;
+  background: rgba(0, 0, 0, 0.04);
+  scale: var(--dropzone-scale);
+}
+.t-dropzone-icon {
+  display: grid;
+  place-items: center;
+  transition: translate var(--dropzone-dur) var(--dropzone-ease);
+}
+.t-dropzone[data-drag-over] .t-dropzone-icon {
+  translate: 0 calc(var(--dropzone-lift) * -1);
+}
+
+/* A fixed slot the file rows stack in, so nothing around them moves.
+   The negative margin cancels the file padding kept for the shadow. */
+.t-dropzone-files {
+  position: relative;
+  height: 50px;
+  margin: -3px;
+}
+.t-dropzone-file {
+  position: absolute;
+  inset: 0;
+  padding: 3px;
+  overflow: hidden;
+}
+.t-dropzone-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 14px;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 3px rgba(0, 0, 0, 0.04);
+  transition:
+    opacity var(--dropzone-row-in) var(--dropzone-ease),
+    translate var(--dropzone-row-in) var(--dropzone-ease);
+}
+/* New rows start here and open a frame later; old rows leave from here. */
+.t-dropzone-file[data-state=&quot;closed&quot;] .t-dropzone-row {
+  opacity: 0;
+  translate: 0 calc(var(--dropzone-row-distance) * -1);
+  transition:
+    opacity var(--dropzone-row-out) ease-out,
+    translate var(--dropzone-row-out) ease-out;
+}
+.t-dropzone-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.t-dropzone-bar {
+  height: 3px;
+  border-radius: 3px;
+  background: #e8e8ea;
+  overflow: hidden;
+  transition:
+    opacity var(--dropzone-swap) ease,
+    height var(--dropzone-swap) var(--dropzone-ease),
+    margin-top var(--dropzone-swap) var(--dropzone-ease);
+}
+.t-dropzone-bar i {
+  display: block;
+  height: 100%;
+  background: #17181c;
+  transform-origin: left;
+  scale: 0 1;
+}
+/* Done: the bar folds away so the name settles to the centre. */
+.t-dropzone-file[data-done] .t-dropzone-bar {
+  opacity: 0;
+  height: 0;
+  margin-top: -5px;
+}
+.t-dropzone-status {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.t-dropzone-status &gt; * {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity var(--dropzone-swap) ease-in-out,
+    scale var(--dropzone-swap) ease-in-out,
+    filter var(--dropzone-swap) ease-in-out;
+}
+.t-dropzone-pct {
+  font-size: 9.5px;
+  font-variant-numeric: tabular-nums;
+}
+.t-dropzone-status .t-dropzone-check { opacity: 0; scale: 0.5; filter: blur(2px); }
+.t-dropzone-file[data-done] .t-dropzone-check { opacity: 1; scale: 1; filter: blur(0); }
+.t-dropzone-file[data-done] .t-dropzone-pct { opacity: 0; scale: 0.5; filter: blur(2px); }
+
+/* Reduced motion: keep the fades and colour changes, drop the movement. */
+@media (prefers-reduced-motion: reduce) {
+  .t-dropzone,
+  .t-dropzone-icon,
+  .t-dropzone-row,
+  .t-dropzone-bar,
+  .t-dropzone-status &gt; * {
+    transition-property: opacity, border-color, background-color !important;
+  }
+  .t-dropzone[data-drag-over] { scale: 1; }
+  .t-dropzone[data-drag-over] .t-dropzone-icon,
+  .t-dropzone-file[data-state=&quot;closed&quot;] .t-dropzone-row { translate: none; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p51&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p51&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-dropzone …).
+// Drag over lifts the zone. Each upload opens a file row in a fixed slot
+// while the previous one fades out above it; the bar fills, folds away,
+// and the percentage cross-blurs into a check.
+const ms = (name, fallback) =&gt; {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return Number.isNaN(v) ? fallback : v;
+};
+
+const icon = {
+  fill: &quot;none&quot;,
+  stroke: &quot;currentColor&quot;,
+  strokeLinecap: &quot;round&quot;,
+  strokeLinejoin: &quot;round&quot;,
+  viewBox: &quot;0 0 24 24&quot;,
+  &quot;aria-hidden&quot;: true,
+};
+
+function FileRow({ name, leaving }) {
+  const bar = useRef(null);
+  const pct = useRef(null);
+  const [open, setOpen] = useState(false);
+  const [done, setDone] = useState(false);
+
+  // Two frames closed so the start state paints, then open and run the
+  // (simulated) upload. Swap the tick for your real progress.
+  useEffect(() =&gt; {
+    let raf = requestAnimationFrame(() =&gt; {
+      raf = requestAnimationFrame(() =&gt; {
+        setOpen(true);
+        const total = ms(&quot;--dropzone-upload&quot;, 1200);
+        const t0 = performance.now();
+        const tick = (now) =&gt; {
+          const p = total &gt; 0 ? Math.max(0, Math.min(1, (now - t0) / total)) : 1;
+          const e = 1 - Math.pow(1 - p, 2);
+          if (bar.current) bar.current.style.scale = `${e} 1`;
+          if (pct.current) pct.current.textContent = Math.round(e * 100) + &quot;%&quot;;
+          if (p &lt; 1) raf = requestAnimationFrame(tick);
+          else setDone(true);
+        };
+        raf = requestAnimationFrame(tick);
+      });
+    });
+    return () =&gt; cancelAnimationFrame(raf);
+  }, []);
+
+  return (
+    &lt;div
+      className=&quot;t-dropzone-file&quot;
+      data-state={open &amp;&amp; !leaving ? &quot;open&quot; : &quot;closed&quot;}
+      data-done={done ? &quot;&quot; : undefined}
+    &gt;
+      &lt;div className=&quot;t-dropzone-row&quot;&gt;
+        &lt;svg {...icon} width=&quot;16&quot; height=&quot;16&quot; strokeWidth=&quot;2&quot;&gt;
+          &lt;path d=&quot;M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z&quot; /&gt;
+          &lt;path d=&quot;M14 2v6h6&quot; /&gt;
+        &lt;/svg&gt;
+        &lt;div className=&quot;t-dropzone-meta&quot;&gt;
+          &lt;div className=&quot;t-dropzone-name&quot;&gt;{name}&lt;/div&gt;
+          &lt;div className=&quot;t-dropzone-bar&quot;&gt;&lt;i ref={bar} /&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div className=&quot;t-dropzone-status&quot;&gt;
+          &lt;span className=&quot;t-dropzone-pct&quot; ref={pct}&gt;0%&lt;/span&gt;
+          &lt;span className=&quot;t-dropzone-check&quot;&gt;
+            &lt;svg {...icon} width=&quot;14&quot; height=&quot;14&quot; strokeWidth=&quot;2.5&quot;&gt;
+              &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+            &lt;/svg&gt;
+          &lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+export function FileDropzone() {
+  const [files, setFiles] = useState([]);
+  const [over, setOver] = useState(false);
+  const nextId = useRef(0);
+
+  const upload = (name) =&gt; {
+    const id = ++nextId.current;
+    // Every row already here starts leaving; it is dropped once faded.
+    setFiles((list) =&gt; [...list.map((f) =&gt; ({ ...f, leaving: true })), { id, name, leaving: false }]);
+    window.setTimeout(() =&gt; {
+      setFiles((list) =&gt; list.filter((f) =&gt; !(f.leaving &amp;&amp; f.id &lt; id)));
+    }, ms(&quot;--dropzone-row-out&quot;, 150) + 40);
+  };
+
+  return (
+    &lt;div style={{ width: 248, display: &quot;flex&quot;, flexDirection: &quot;column&quot;, gap: 8 }}&gt;
+      &lt;div
+        className=&quot;t-dropzone&quot;
+        role=&quot;button&quot;
+        tabIndex={0}
+        data-drag-over={over ? &quot;&quot; : undefined}
+        onDragEnter={(e) =&gt; { e.preventDefault(); setOver(true); }}
+        onDragOver={(e) =&gt; e.preventDefault()}
+        onDragLeave={(e) =&gt; {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOver(false);
+        }}
+        onDrop={(e) =&gt; {
+          e.preventDefault();
+          setOver(false);
+          const f = e.dataTransfer?.files?.[0];
+          upload(f ? f.name : &quot;file&quot;);
+        }}
+        onClick={() =&gt; upload(&quot;brand-guide.pdf&quot;)}
+        onKeyDown={(e) =&gt; {
+          if (e.key !== &quot;Enter&quot; &amp;&amp; e.key !== &quot; &quot;) return;
+          e.preventDefault();
+          upload(&quot;brand-guide.pdf&quot;);
+        }}
+      &gt;
+        &lt;span className=&quot;t-dropzone-icon&quot;&gt;
+          &lt;svg {...icon} width=&quot;16&quot; height=&quot;16&quot; strokeWidth=&quot;2&quot;&gt;
+            &lt;path d=&quot;M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4&quot; /&gt;
+            &lt;path d=&quot;m17 8-5-5-5 5&quot; /&gt;
+            &lt;path d=&quot;M12 3v12&quot; /&gt;
+          &lt;/svg&gt;
+        &lt;/span&gt;
+        &lt;span&gt;Drop files to upload&lt;/span&gt;
+      &lt;/div&gt;
+      &lt;div className=&quot;t-dropzone-files&quot;&gt;
+        {files.map((f) =&gt; (
+          &lt;FileRow key={f.id} name={f.name} leaving={f.leaving} /&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/rating-stars/">Rating stars</a></li>
+        <li><a href="/transitions/copy-to-clipboard/">Copy to clipboard</a></li>
+        <li><a href="/transitions/table-sort-reorder/">Table sort reorder</a></li>
+        <li><a href="/transitions/sidebar-collapse/">Sidebar collapse</a></li>
+        <li><a href="/transitions/date-picker/">Date picker</a></li>
+        <li><a href="/transitions/stepper-progress/">Stepper progress</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/pagination/">&larr; Pagination</a> &middot; <a href="/transitions/rating-stars/">Rating stars &rarr;</a></footer>
+  </div>
+</body>
+</html>

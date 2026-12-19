@@ -1,0 +1,445 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Chip add and remove — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Chip add and remove: Blurs in and out, the gap follows. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/chip-add-and-remove/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Chip add and remove — Transitions.dev" />
+  <meta property="og:description" content="Chip add and remove: Blurs in and out, the gap follows. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/chip-add-and-remove/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Chip add and remove — Transitions.dev" />
+  <meta name="twitter:description" content="Chip add and remove: Blurs in and out, the gap follows. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Chip add and remove \u2014 CSS transition", "description": "Chip add and remove: Blurs in and out, the gap follows. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/chip-add-and-remove/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Chip add and remove CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Chip add and remove</h1>
+    <p class="lede">Blurs in and out, the gap follows</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=chip-add-and-remove">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Chip add and remove */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-chips&quot;&gt;
+      &lt;div class=&quot;t-chip-wrap&quot; data-state=&quot;open&quot;&gt;
+        &lt;div class=&quot;t-chip-clip&quot;&gt;
+          &lt;span class=&quot;t-chip&quot;&gt;Design
+            &lt;button class=&quot;t-chip-x&quot; aria-label=&quot;Remove Design&quot;&gt;&amp;times;&lt;/button&gt;
+          &lt;/span&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;t-chip-add&quot;&gt;Add&lt;/button&gt;
+    &lt;/div&gt;
+
+  Each chip sits in .t-chip-wrap, whose width JS sets in px from a
+  measure of .t-chip-clip (max-content). The gap then opens and
+  closes on a plain width transition, with no wrapping mid-way.
+
+  Add: insert the wrapper with data-state=&quot;closed&quot; and width 0px,
+  measure the clip, force a reflow, then set data-state=&quot;open&quot; and
+  the measured width. The chip fades, scales and unblurs in after
+  a short delay, so the gap leads.
+
+  Remove: pin the current width in px, reflow, then set
+  data-state=&quot;closed&quot; and width 0px. The chip fades out first and
+  the gap folds after it. Drop the wrapper once
+  --chips-exit + --chips-collapse has passed.
+*/
+
+:root {
+  --chips-enter: 200ms;
+  --chips-enter-delay: 40ms;
+  --chips-exit: 100ms;
+  --chips-collapse: 180ms;
+  --chips-scale: 0.9;
+  --chips-blur: 3px;
+  --chips-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One line that never wraps, so only the gap moves. */
+.t-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+/* JS sets the width in px; the transition does the rest. */
+.t-chip-wrap {
+  flex: none;
+  overflow: hidden;
+  transition: width var(--chips-enter) var(--chips-ease);
+}
+/* Closing: the chip fades first, then the gap folds after it. */
+.t-chip-wrap[data-state=&quot;closed&quot;] {
+  transition: width var(--chips-collapse) var(--chips-ease) var(--chips-exit);
+}
+/* The right padding is the gap between chips. */
+.t-chip-clip {
+  width: max-content;
+  padding: 2px 5px 2px 1px;
+}
+.t-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 3px 0 rgba(0, 0, 0, 0.04);
+  white-space: nowrap;
+  transition:
+    opacity var(--chips-enter) var(--chips-ease) var(--chips-enter-delay),
+    scale var(--chips-enter) var(--chips-ease) var(--chips-enter-delay),
+    filter var(--chips-enter) var(--chips-ease) var(--chips-enter-delay);
+}
+.t-chip-wrap[data-state=&quot;closed&quot;] .t-chip {
+  opacity: 0;
+  scale: var(--chips-scale);
+  filter: blur(var(--chips-blur));
+  transition:
+    opacity var(--chips-exit) ease-out,
+    scale var(--chips-exit) ease-out,
+    filter var(--chips-exit) ease-out;
+}
+.t-chip-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.t-chip-x:hover { background: rgba(0, 0, 0, 0.04); }
+.t-chip-add { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-chip-wrap,
+  .t-chip { transition: none !important; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Chip add and remove (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useLayoutEffect, useRef, useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --chips-enter: 200ms;
+  --chips-enter-delay: 40ms;
+  --chips-exit: 100ms;
+  --chips-collapse: 180ms;
+  --chips-scale: 0.9;
+  --chips-blur: 3px;
+  --chips-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* One line that never wraps, so only the gap moves. */
+.t-chips {
+  display: flex;
+  align-items: center;
+  flex-wrap: nowrap;
+}
+/* JS sets the width in px; the transition does the rest. */
+.t-chip-wrap {
+  flex: none;
+  overflow: hidden;
+  transition: width var(--chips-enter) var(--chips-ease);
+}
+/* Closing: the chip fades first, then the gap folds after it. */
+.t-chip-wrap[data-state=&quot;closed&quot;] {
+  transition: width var(--chips-collapse) var(--chips-ease) var(--chips-exit);
+}
+/* The right padding is the gap between chips. */
+.t-chip-clip {
+  width: max-content;
+  padding: 2px 5px 2px 1px;
+}
+.t-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 4px 0 10px;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 1px 0 0 rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06), 0 2px 3px 0 rgba(0, 0, 0, 0.04);
+  white-space: nowrap;
+  transition:
+    opacity var(--chips-enter) var(--chips-ease) var(--chips-enter-delay),
+    scale var(--chips-enter) var(--chips-ease) var(--chips-enter-delay),
+    filter var(--chips-enter) var(--chips-ease) var(--chips-enter-delay);
+}
+.t-chip-wrap[data-state=&quot;closed&quot;] .t-chip {
+  opacity: 0;
+  scale: var(--chips-scale);
+  filter: blur(var(--chips-blur));
+  transition:
+    opacity var(--chips-exit) ease-out,
+    scale var(--chips-exit) ease-out,
+    filter var(--chips-exit) ease-out;
+}
+.t-chip-x {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background-color 120ms ease;
+}
+.t-chip-x:hover { background: rgba(0, 0, 0, 0.04); }
+.t-chip-add { flex: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .t-chip-wrap,
+  .t-chip { transition: none !important; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p47&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p47&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-chips ...).
+// Each chip sits in a wrapper whose width is set in px from a measure,
+// so the gap opens and closes on a plain width transition while the
+// chip inside fades, scales and blurs.
+const POOL = [&quot;Vue&quot;, &quot;Figma&quot;, &quot;Motion&quot;, &quot;Svelte&quot;];
+
+const ms = (name) =&gt;
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+
+let uid = 0;
+
+function Chip({ label, enter, fits, onGone }) {
+  const wrap = useRef(null);
+  const clip = useRef(null);
+  const [state, setState] = useState(enter ? &quot;closed&quot; : &quot;open&quot;);
+  const [width, setWidth] = useState(enter ? 0 : undefined);
+
+  // Enter: mounted closed at 0px. Measure the chip (the clip is
+  // max-content), then open to that width. Reading offsetWidth commits
+  // the closed frame, so the browser has a start value to animate from.
+  useLayoutEffect(() =&gt; {
+    if (!enter) return;
+    const full = clip.current.offsetWidth;
+    if (!fits(full)) {
+      onGone();
+      return;
+    }
+    void wrap.current.offsetWidth;
+    setState(&quot;open&quot;);
+    setWidth(full);
+  }, []);
+
+  // Exit: pin the current width, then close to 0px. The chip fades
+  // first and the gap folds after it.
+  const remove = () =&gt; {
+    if (state === &quot;closed&quot;) return;
+    const el = wrap.current;
+    el.style.width = el.offsetWidth + &quot;px&quot;;
+    void el.offsetWidth;
+    setState(&quot;closed&quot;);
+    setWidth(0);
+    setTimeout(onGone, ms(&quot;--chips-exit&quot;) + ms(&quot;--chips-collapse&quot;) + 40);
+  };
+
+  return (
+    &lt;div className=&quot;t-chip-wrap&quot; data-state={state} ref={wrap} style={{ width }}&gt;
+      &lt;div className=&quot;t-chip-clip&quot; ref={clip}&gt;
+        &lt;span className=&quot;t-chip&quot;&gt;
+          {label}
+          &lt;button type=&quot;button&quot; className=&quot;t-chip-x&quot; aria-label={&quot;Remove &quot; + label} onClick={remove}&gt;
+            &lt;svg width=&quot;12&quot; height=&quot;12&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;
+              strokeWidth=&quot;2.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+              &lt;path d=&quot;M18 6 6 18M6 6l12 12&quot; /&gt;
+            &lt;/svg&gt;
+          &lt;/button&gt;
+        &lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+export function ChipList({ initial = [&quot;Radix&quot;, &quot;React&quot;, &quot;CSS&quot;], pool = POOL }) {
+  const row = useRef(null);
+  const add = useRef(null);
+  const next = useRef(0);
+  const [chips, setChips] = useState(() =&gt;
+    initial.map((label) =&gt; ({ id: ++uid, label, enter: false }))
+  );
+
+  // One line only: a new chip that would not fit is dropped before it
+  // paints, so it is never seen.
+  const fits = (full) =&gt; {
+    let used = 0;
+    row.current
+      .querySelectorAll(&#x27;.t-chip-wrap[data-state=&quot;open&quot;]&#x27;)
+      .forEach((c) =&gt; { used += c.offsetWidth; });
+    const ok = used + full + add.current.offsetWidth &lt;= row.current.clientWidth;
+    if (ok) next.current += 1;
+    return ok;
+  };
+
+  const addOne = () =&gt; {
+    const label = pool[next.current % pool.length];
+    setChips((cs) =&gt; [...cs, { id: ++uid, label, enter: true }]);
+  };
+  const drop = (id) =&gt; setChips((cs) =&gt; cs.filter((c) =&gt; c.id !== id));
+
+  return (
+    &lt;div className=&quot;t-chips&quot; ref={row} style={{ width: 284 }}&gt;
+      {chips.map((c) =&gt; (
+        &lt;Chip key={c.id} label={c.label} enter={c.enter} fits={fits} onGone={() =&gt; drop(c.id)} /&gt;
+      ))}
+      &lt;button type=&quot;button&quot; className=&quot;t-chip-add&quot; ref={add} onClick={addOne}&gt;
+        Add
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/list-row-enter-and-exit/">List row enter and exit</a></li>
+        <li><a href="/transitions/carousel/">Carousel</a></li>
+        <li><a href="/transitions/pagination/">Pagination</a></li>
+        <li><a href="/transitions/file-dropzone/">File dropzone</a></li>
+        <li><a href="/transitions/rating-stars/">Rating stars</a></li>
+        <li><a href="/transitions/copy-to-clipboard/">Copy to clipboard</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/spinner/">&larr; Spinner</a> &middot; <a href="/transitions/list-row-enter-and-exit/">List row enter and exit &rarr;</a></footer>
+  </div>
+</body>
+</html>

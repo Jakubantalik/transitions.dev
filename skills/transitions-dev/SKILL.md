@@ -1,12 +1,12 @@
 ---
 name: transitions-dev
 license: Free for personal and commercial use; see LICENSE.txt (no redistribution of the library itself)
-description: Production-ready CSS transitions for web apps. Use when implementing notification badges, dropdowns, modals, panel reveals, page transitions, card resizes, number pop-ins, subtle number changes, text swaps, icon swaps, success checks, avatar group hovers, error state shakes, search/input clear, skeleton loaders, shimmer text, sliding tabs, tooltips, staggered text reveals, card hover tilt, plus-to-menu morph, accordions, toasts, like buttons, learn-more hovers, checkbox checks, spinning counters, toggles, AI thinking states, reasoning streams, streaming text, matrix dot loaders, or banner stacking. Triggers on "add a transition", "animate the dropdown", "make the modal open smoothly", "swap icon", "page slide", "stagger animation", "open / close transition", "make it animate", "fade between", "success animation", "form error", "shake on invalid", "hover lift", "avatar stack hover", "clear the search", "skeleton loader", "loading shimmer", "shimmer text", "sliding tabs", "segmented control", "tooltip", "reveal text", "tilt card", "3D hover tilt", "cursor glare", "plus to menu", "FAB morph", "accordion", "collapsible", "expand / collapse", "disclosure", "toast", "snackbar", "like button", "heart animation", "learn more arrow", "checkbox", "check animation", "spinning counter", "subtle number change", "live stat update", "odometer", "slot machine digits", "toggle", "switch", "thinking states", "AI status line", "agent reasoning", "reasoning stream", "streaming text", "stream words in", "matrix loader", "dot loader", "banner stack", "stacked toasts". Also "motion tokens", "scan for ad-hoc transitions", "replace hardcoded durations with motion tokens", "tokenize my animations", and the commands transitions reveal, transitions review, transitions apply, transitions refine.
+description: Production-ready CSS transitions for web apps. Use when implementing notification badges, dropdowns, modals, panel reveals, page transitions, card resizes, number pop-ins, subtle number changes, text swaps, icon swaps, success checks, avatar group hovers, error state shakes, search/input clear, skeleton loaders, shimmer text, sliding tabs, tooltips, staggered text reveals, card hover tilt, plus-to-menu morph, accordions, toasts, like buttons, learn-more hovers, checkbox checks, spinning counters, toggles, AI thinking states, reasoning streams, streaming text, matrix dot loaders, banner stacking, button press and loading states, focus rings, floating labels, radios, drawers and sheets, progress bars, spinners, chips, list row enter and exit, carousels, pagination, file dropzones, rating stars, copy to clipboard, or table sort reorder. Triggers on "add a transition", "animate the dropdown", "make the modal open smoothly", "swap icon", "page slide", "stagger animation", "open / close transition", "make it animate", "fade between", "success animation", "form error", "shake on invalid", "hover lift", "avatar stack hover", "clear the search", "skeleton loader", "loading shimmer", "shimmer text", "sliding tabs", "segmented control", "tooltip", "reveal text", "tilt card", "3D hover tilt", "cursor glare", "plus to menu", "FAB morph", "accordion", "collapsible", "expand / collapse", "disclosure", "toast", "snackbar", "like button", "heart animation", "learn more arrow", "checkbox", "check animation", "spinning counter", "subtle number change", "live stat update", "odometer", "slot machine digits", "toggle", "switch", "thinking states", "AI status line", "agent reasoning", "reasoning stream", "streaming text", "stream words in", "matrix loader", "dot loader", "banner stack", "stacked toasts", "button press", "pressable", "loading button", "focus ring", "focus-visible", "floating label", "radio", "bottom sheet", "drawer", "drag to dismiss", "progress bar", "spinner", "chip", "tag input", "remove tag", "animated list", "row enter / exit", "carousel", "slider gallery", "pagination", "pager", "dropzone", "file upload", "star rating", "copy button", "copied tooltip", "sort table", "FLIP". Also "motion tokens", "scan for ad-hoc transitions", "replace hardcoded durations with motion tokens", "tokenize my animations", and the commands transitions reveal, transitions review, transitions apply, transitions refine.
 ---
 
 # Transitions.dev
 
-Thirty-six portable CSS transitions, each namespaced under `t-*` selectors with semantic CSS custom properties. Drop-in: paste the snippet, wire the documented HTML hooks, done. No framework dependencies, no demo-specific markup, and every snippet ships a `prefers-reduced-motion` guard.
+Fifty-one portable CSS transitions, each namespaced under `t-*` selectors with semantic CSS custom properties. Drop-in: paste the snippet, wire the documented HTML hooks, done. No framework dependencies, no demo-specific markup, and every snippet ships a `prefers-reduced-motion` guard.
 
 ## Quick reference
 
@@ -47,6 +47,22 @@ Thirty-six portable CSS transitions, each namespaced under `t-*` selectors with 
 | **Banner stacking** | Stack banners like toasts — new ones rise in, older ones push back. | [32-banner-stacking.md](./32-banner-stacking.md) |
 | **To-do reorder** | Drag a row to reorder a list, with the rows it passes opening a slot. | [37-to-do-reorder.md](./37-to-do-reorder.md) |
 | **Magnetic slider** | Snap a slider to the nearest stop on release, overshooting slightly. | [38-magnetic-slider.md](./38-magnetic-slider.md) |
+| **Button press and hover** | Dip a button on press and spring it back on release, with a fast hover in and a slower hover out. | [39-button-press-and-hover.md](./39-button-press-and-hover.md) |
+| **Button loading** | Swap a button label to a spinner and then a check without the button changing width. | [40-button-loading.md](./40-button-loading.md) |
+| **Focus ring** | Show a keyboard-only focus ring that appears and leaves instantly on the control's own edge. | [41-focus-ring.md](./41-focus-ring.md) |
+| **Floating label** | Lift and shrink an input label on focus or value, and swap the helper line once the value is valid. | [42-floating-label.md](./42-floating-label.md) |
+| **Radio** | Fill the radio circle, then pop the dot in with a small overshoot. | [43-radio.md](./43-radio.md) |
+| **Drawer / sheet** | Slide a sheet in from its edge and dismiss it with a drag or a flick. | [44-drawer-sheet.md](./44-drawer-sheet.md) |
+| **Progress bar** | Ease a progress fill forward in steps, with a looping sweep for unknown waits. | [45-progress-bar.md](./45-progress-bar.md) |
+| **Spinner** | Spin a plain ring loader that fades in quickly and leaves even faster. | [46-spinner.md](./46-spinner.md) |
+| **Chip add and remove** | Blur chips in and out while the gap beside them opens and folds. | [47-chip-add-and-remove.md](./47-chip-add-and-remove.md) |
+| **List row enter and exit** | Open new list rows at the top with a flash, fade and fold removed ones. | [48-list-row-enter-and-exit.md](./48-list-row-enter-and-exit.md) |
+| **Carousel** | Drag slides with the pointer, then ease to the next one; the active dot stretches. | [49-carousel.md](./49-carousel.md) |
+| **Pagination** | Slide one indicator behind the page numbers to the current page. | [50-pagination.md](./50-pagination.md) |
+| **File dropzone** | Lift a dropzone on drag over, then fill a file row that ends in a check. | [51-file-dropzone.md](./51-file-dropzone.md) |
+| **Rating stars** | Pop newly filled rating stars in order, with a small burst on the last one. | [52-rating-stars.md](./52-rating-stars.md) |
+| **Copy to clipboard** | Cross-blur a copy icon into a check while the tooltip eases to Copied. | [53-copy-to-clipboard.md](./53-copy-to-clipboard.md) |
+| **Table sort reorder** | Glide table rows to their new order on sort with a FLIP translate. | [54-table-sort-reorder.md](./54-table-sort-reorder.md) |
 
 ## Decision rules
 
@@ -74,6 +90,15 @@ When the user asks for a transition, match against the visible UI element first,
 - **Card / tile that should react in 3D to the pointer on hover** (product card, cover art, membership card, with or without a light glare) → card hover tilt.
 - **Circular trigger that becomes the surface it opens** (+ FAB grows into a menu / panel, compose button expands) → plus → menu morph. If the surface is a *separate* popover that merely grows from the trigger, use menu dropdown instead.
 - **Header with a collapsible body that grows / shrinks in height** (settings group, FAQ, filter section, "show more", disclosure) → accordion expand.
+- **Any button that should feel pressable** (primary, secondary, icon button) → button press and hover. **A button that waits on async work** (Save, Submit) → button loading; pair with the press recipe.
+- **Keyboard focus on any control** → focus ring (keyboard only, never animated).
+- **Text input with a label inside the field** → floating label.
+- **Mutually exclusive options** → radio. **Several selectable tags with add / remove** → chip add and remove.
+- **Surface that slides in from a screen edge and can be dragged away** (bottom sheet, side drawer) → drawer / sheet. Use panel reveal for a region of the page that is not an overlay.
+- **Known progress** (uploads, steps) → progress bar. **Unknown short wait** → spinner, with a show delay and minimum show time.
+- **Rows added to or removed from a list or table** → list row enter and exit. **Rows reordered by a column sort** → table sort reorder. **Rows reordered by drag** → to-do reorder.
+- **Horizontally paged slides** → carousel. **Numbered pages** → pagination.
+- **File upload area** → file dropzone. **Star score input** → rating stars. **Copy a value with confirmation** → copy to clipboard.
 - **No clear match** → fall back to `transitions reveal` and let the user pick. Don't guess.
 
 If two transitions could fit, prefer the lower-overhead one (card resize over panel reveal, dropdown over modal, success check over a full modal celebration) unless the design clearly calls for the heavier surface. The success check is animation-only — if you also need to swap from a spinner to the check, pair it with **icon swap**.
@@ -253,4 +278,20 @@ Keep the diff small: only edit the files needed to introduce the transition. Don
 - [32-banner-stacking.md](./32-banner-stacking.md) — Banner stacking
 - [37-to-do-reorder.md](./37-to-do-reorder.md) — To-do reorder
 - [38-magnetic-slider.md](./38-magnetic-slider.md) — Magnetic slider
+- [39-button-press-and-hover.md](./39-button-press-and-hover.md) — Button press and hover
+- [40-button-loading.md](./40-button-loading.md) — Button loading
+- [41-focus-ring.md](./41-focus-ring.md) — Focus ring
+- [42-floating-label.md](./42-floating-label.md) — Floating label
+- [43-radio.md](./43-radio.md) — Radio
+- [44-drawer-sheet.md](./44-drawer-sheet.md) — Drawer / sheet
+- [45-progress-bar.md](./45-progress-bar.md) — Progress bar
+- [46-spinner.md](./46-spinner.md) — Spinner
+- [47-chip-add-and-remove.md](./47-chip-add-and-remove.md) — Chip add and remove
+- [48-list-row-enter-and-exit.md](./48-list-row-enter-and-exit.md) — List row enter and exit
+- [49-carousel.md](./49-carousel.md) — Carousel
+- [50-pagination.md](./50-pagination.md) — Pagination
+- [51-file-dropzone.md](./51-file-dropzone.md) — File dropzone
+- [52-rating-stars.md](./52-rating-stars.md) — Rating stars
+- [53-copy-to-clipboard.md](./53-copy-to-clipboard.md) — Copy to clipboard
+- [54-table-sort-reorder.md](./54-table-sort-reorder.md) — Table sort reorder
 - [_root.css](./_root.css) — the universal install block on its own, ready to import directly.

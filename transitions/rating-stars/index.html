@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Rating stars — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Rating stars: Stars pop in order, empty at once going down. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/rating-stars/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Rating stars — Transitions.dev" />
+  <meta property="og:description" content="Rating stars: Stars pop in order, empty at once going down. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/rating-stars/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Rating stars — Transitions.dev" />
+  <meta name="twitter:description" content="Rating stars: Stars pop in order, empty at once going down. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Rating stars \u2014 CSS transition", "description": "Rating stars: Stars pop in order, empty at once going down. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/rating-stars/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Rating stars CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Rating stars</h1>
+    <p class="lede">Stars pop in order, empty at once going down</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=rating-stars">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Rating stars */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-rating&quot; role=&quot;group&quot; aria-label=&quot;Rating&quot;&gt;
+      &lt;button class=&quot;t-rating-star&quot; data-state=&quot;off&quot; aria-label=&quot;1 star&quot;&gt;
+        &lt;svg viewBox=&quot;0 0 24 24&quot; stroke-width=&quot;1.5&quot;&gt;&lt;path d=&quot;M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z&quot;/&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;!-- four more stars --&gt;
+    &lt;/div&gt;
+
+  Each star carries data-state=&quot;on&quot; or &quot;off&quot;. On a click, the stars that
+  switch on get `.is-pop` (remove, force a reflow, add, so it replays)
+  and `--n`, their distance from the old value, which staggers the pops
+  upwards by --rating-stagger. Stars that switch off drop to &quot;off&quot; at
+  once: there is no stagger on the way down.
+
+  The last star to switch on also gets a `&lt;span class=&quot;t-rating-burst&quot;&gt;`
+  holding six `&lt;i&gt;` dots, each with an angle `--a` (30deg, 90deg, ...)
+  and a reach `--d` (1 or 0.75). They start at the peak of the pop and
+  fade as they drift out; remove the span when they are done.
+
+  While hovering, `data-preview` on the empty stars up to the pointer
+  tints them with --rating-preview.
+*/
+
+:root {
+  --rating-hover-dur: 80ms;
+  --rating-stagger: 40ms;
+  --rating-pop-dur: 350ms;
+  --rating-pop: 1.25;
+  --rating-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --rating-burst-dur: 1000ms;
+  --rating-burst-dist: 13px;
+  --rating-burst-size: 2.5px;
+  --rating-on: #f6b23c;
+  --rating-off: #e3e3e6;
+  --rating-preview: #fad48e;
+}
+
+.t-rating { display: flex; gap: 2px; }
+.t-rating-star {
+  appearance: none;
+  position: relative;
+  border: 0;
+  padding: 1px;
+  background: none;
+  color: var(--rating-off);
+  cursor: pointer;
+}
+.t-rating-star svg { width: 20px; height: 20px; display: block; }
+.t-rating-star svg path {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  transition:
+    fill var(--rating-hover-dur) ease,
+    stroke var(--rating-hover-dur) ease;
+}
+.t-rating-star[data-preview] { color: var(--rating-preview); }
+.t-rating-star[data-state=&quot;on&quot;] { color: var(--rating-on); }
+/* Newly filled stars pop one after another from the old value up. */
+.t-rating-star.is-pop svg {
+  animation: t-rating-pop var(--rating-pop-dur) var(--rating-ease) both;
+  animation-delay: calc(var(--n, 0) * var(--rating-stagger));
+}
+@keyframes t-rating-pop {
+  0% { scale: 1; }
+  40% { scale: var(--rating-pop); }
+  100% { scale: 1; }
+}
+/* Six dots leave the last star at the peak of its pop. */
+.t-rating-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.t-rating-burst i {
+  position: absolute;
+  left: calc(var(--rating-burst-size) / -2);
+  top: calc(var(--rating-burst-size) / -2);
+  width: var(--rating-burst-size);
+  height: var(--rating-burst-size);
+  border-radius: 50%;
+  background: var(--rating-on);
+  opacity: 0;
+  animation: t-rating-burst var(--rating-burst-dur) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--n, 0) * var(--rating-stagger) + var(--rating-pop-dur) * 0.4);
+}
+@keyframes t-rating-burst {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(-9px) scale(1); }
+  20% { opacity: 0.8; }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-9px - var(--rating-burst-dist) * var(--d))) scale(0.4);
+  }
+}
+
+/* Reduced motion: stars still change colour, nothing pops or flies. */
+@media (prefers-reduced-motion: reduce) {
+  .t-rating-star.is-pop svg { animation: none; }
+  .t-rating-burst { display: none; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Rating stars (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --rating-hover-dur: 80ms;
+  --rating-stagger: 40ms;
+  --rating-pop-dur: 350ms;
+  --rating-pop: 1.25;
+  --rating-ease: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --rating-burst-dur: 1000ms;
+  --rating-burst-dist: 13px;
+  --rating-burst-size: 2.5px;
+  --rating-on: #f6b23c;
+  --rating-off: #e3e3e6;
+  --rating-preview: #fad48e;
+}
+
+.t-rating { display: flex; gap: 2px; }
+.t-rating-star {
+  appearance: none;
+  position: relative;
+  border: 0;
+  padding: 1px;
+  background: none;
+  color: var(--rating-off);
+  cursor: pointer;
+}
+.t-rating-star svg { width: 20px; height: 20px; display: block; }
+.t-rating-star svg path {
+  fill: currentColor;
+  stroke: currentColor;
+  stroke-linejoin: round;
+  transition:
+    fill var(--rating-hover-dur) ease,
+    stroke var(--rating-hover-dur) ease;
+}
+.t-rating-star[data-preview] { color: var(--rating-preview); }
+.t-rating-star[data-state=&quot;on&quot;] { color: var(--rating-on); }
+/* Newly filled stars pop one after another from the old value up. */
+.t-rating-star.is-pop svg {
+  animation: t-rating-pop var(--rating-pop-dur) var(--rating-ease) both;
+  animation-delay: calc(var(--n, 0) * var(--rating-stagger));
+}
+@keyframes t-rating-pop {
+  0% { scale: 1; }
+  40% { scale: var(--rating-pop); }
+  100% { scale: 1; }
+}
+/* Six dots leave the last star at the peak of its pop. */
+.t-rating-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.t-rating-burst i {
+  position: absolute;
+  left: calc(var(--rating-burst-size) / -2);
+  top: calc(var(--rating-burst-size) / -2);
+  width: var(--rating-burst-size);
+  height: var(--rating-burst-size);
+  border-radius: 50%;
+  background: var(--rating-on);
+  opacity: 0;
+  animation: t-rating-burst var(--rating-burst-dur) cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(var(--n, 0) * var(--rating-stagger) + var(--rating-pop-dur) * 0.4);
+}
+@keyframes t-rating-burst {
+  0% { opacity: 0; transform: rotate(var(--a)) translateY(-9px) scale(1); }
+  20% { opacity: 0.8; }
+  100% {
+    opacity: 0;
+    transform: rotate(var(--a)) translateY(calc(-9px - var(--rating-burst-dist) * var(--d))) scale(0.4);
+  }
+}
+
+/* Reduced motion: stars still change colour, nothing pops or flies. */
+@media (prefers-reduced-motion: reduce) {
+  .t-rating-star.is-pop svg { animation: none; }
+  .t-rating-burst { display: none; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p52&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p52&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-rating …).
+// Only the stars that switch on pop, staggered upwards from the old
+// value, and the last of them sheds six dots. Going down empties the
+// extra stars at once.
+const STAR =
+  &quot;M12 2.5l2.94 5.96 6.56.95-4.75 4.63 1.12 6.54L12 17.5l-5.87 3.08 1.12-6.54L2.5 9.41l6.56-.95z&quot;;
+
+export function RatingStars({ count = 5, onChange }) {
+  const [value, setValue] = useState(0);
+  const [from, setFrom] = useState(0);
+  const [hover, setHover] = useState(-1);
+  // Bumped on every rise; keying the svg on it remounts it, which
+  // replays the pop on stars that popped before.
+  const [pop, setPop] = useState(0);
+
+  const pick = (v) =&gt; {
+    if (v &gt; value) setPop((p) =&gt; p + 1);
+    setFrom(value);
+    setValue(v);
+    setHover(-1);
+    onChange?.(v);
+  };
+
+  return (
+    &lt;div className=&quot;t-rating&quot; role=&quot;group&quot; aria-label=&quot;Rating&quot; onPointerLeave={() =&gt; setHover(-1)}&gt;
+      {Array.from({ length: count }, (_, i) =&gt; {
+        const on = i &lt; value;
+        const popping = on &amp;&amp; i &gt;= from;
+        return (
+          &lt;button
+            key={i}
+            type=&quot;button&quot;
+            className={&quot;t-rating-star&quot; + (popping ? &quot; is-pop&quot; : &quot;&quot;)}
+            data-state={on ? &quot;on&quot; : &quot;off&quot;}
+            data-preview={!on &amp;&amp; i &lt;= hover ? &quot;&quot; : undefined}
+            style={popping ? { &quot;--n&quot;: i - from } : undefined}
+            aria-label={`${i + 1} star${i ? &quot;s&quot; : &quot;&quot;}`}
+            aria-pressed={i === value - 1}
+            onClick={() =&gt; pick(i + 1)}
+            onPointerEnter={() =&gt; setHover(i)}
+          &gt;
+            &lt;svg key={popping ? &quot;pop&quot; + pop : &quot;rest&quot;} viewBox=&quot;0 0 24 24&quot; strokeWidth=&quot;1.5&quot; aria-hidden=&quot;true&quot;&gt;
+              &lt;path d={STAR} /&gt;
+            &lt;/svg&gt;
+            {popping &amp;&amp; i === value - 1 &amp;&amp; (
+              &lt;span key={&quot;burst&quot; + pop} className=&quot;t-rating-burst&quot; aria-hidden=&quot;true&quot;&gt;
+                {[0, 1, 2, 3, 4, 5].map((k) =&gt; (
+                  &lt;i key={k} style={{ &quot;--a&quot;: `${k * 60 + 30}deg`, &quot;--d&quot;: k % 2 ? 0.75 : 1 }} /&gt;
+                ))}
+              &lt;/span&gt;
+            )}
+          &lt;/button&gt;
+        );
+      })}
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/copy-to-clipboard/">Copy to clipboard</a></li>
+        <li><a href="/transitions/table-sort-reorder/">Table sort reorder</a></li>
+        <li><a href="/transitions/sidebar-collapse/">Sidebar collapse</a></li>
+        <li><a href="/transitions/date-picker/">Date picker</a></li>
+        <li><a href="/transitions/stepper-progress/">Stepper progress</a></li>
+        <li><a href="/transitions/icon-morph/">Icon morph</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/file-dropzone/">&larr; File dropzone</a> &middot; <a href="/transitions/copy-to-clipboard/">Copy to clipboard &rarr;</a></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Table sort reorder — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Table sort reorder: Rows glide to their new place (FLIP). Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/table-sort-reorder/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Table sort reorder — Transitions.dev" />
+  <meta property="og:description" content="Table sort reorder: Rows glide to their new place (FLIP). Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/table-sort-reorder/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Table sort reorder — Transitions.dev" />
+  <meta name="twitter:description" content="Table sort reorder: Rows glide to their new place (FLIP). Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Table sort reorder \u2014 CSS transition", "description": "Table sort reorder: Rows glide to their new place (FLIP). Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/table-sort-reorder/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Table sort reorder CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Table sort reorder</h1>
+    <p class="lede">Rows glide to their new place (FLIP)</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=table-sort-reorder">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Table sort reorder */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-tsort&quot;&gt;
+      &lt;div class=&quot;t-tsort-head&quot;&gt;
+        &lt;button class=&quot;t-tsort-col&quot; data-key=&quot;name&quot;&gt;Name &lt;svg&gt;&lt;!-- arrow up --&gt;&lt;/svg&gt;&lt;/button&gt;
+        &lt;button class=&quot;t-tsort-col&quot; data-key=&quot;amount&quot;&gt;Amount &lt;svg&gt;&lt;!-- arrow up --&gt;&lt;/svg&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class=&quot;t-tsort-body&quot;&gt;
+        &lt;div class=&quot;t-tsort-row&quot; data-name=&quot;Ada&quot; data-amount=&quot;1240&quot;&gt;…&lt;/div&gt;
+        &lt;!-- more rows --&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  FLIP. Before sorting, read each row&#x27;s top. Re-append the rows in the
+  new order, read the tops again, set `translate: 0 &lt;old - new&gt;px` on
+  every row that moved, force a reflow, add `.is-moving` and clear the
+  translate: each row glides from where it was to where it now is, all
+  on one --tsort-dur clock. Remove `.is-moving` when it lands.
+
+  The clicked column gets `data-active` (its arrow fades in) and
+  data-dir=&quot;asc&quot; or &quot;desc&quot;; &quot;desc&quot; turns the arrow half a turn on its
+  own --tsort-arrow clock.
+*/
+
+:root {
+  --tsort-dur: 300ms;
+  --tsort-arrow: 200ms;
+  --tsort-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-tsort-head { display: flex; align-items: center; }
+.t-tsort-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: #8f8f8f;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.t-tsort-col:hover { color: #5e6073; }
+.t-tsort-col:first-child { flex: 1; }
+/* Right-aligned column: arrow on the left of the label. */
+.t-tsort-col:last-child { flex-direction: row-reverse; }
+.t-tsort-col[data-active] { color: #17181c; }
+.t-tsort-col svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transition:
+    rotate var(--tsort-arrow) var(--tsort-ease),
+    opacity 150ms ease;
+}
+.t-tsort-col[data-active] svg { opacity: 1; }
+.t-tsort-col[data-dir=&quot;desc&quot;] svg { rotate: 180deg; }
+
+.t-tsort-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* Only while gliding: the transition must be off when JS sets the
+   inverted offset, or the row would ease backwards first. */
+.t-tsort-row.is-moving {
+  z-index: 1;
+  transition: translate var(--tsort-dur) var(--tsort-ease);
+}
+
+/* Reduced motion: rows jump to their new order, the arrow just flips. */
+@media (prefers-reduced-motion: reduce) {
+  .t-tsort-row.is-moving,
+  .t-tsort-col svg { transition: opacity 150ms ease !important; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Table sort reorder (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useLayoutEffect, useRef, useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --tsort-dur: 300ms;
+  --tsort-arrow: 200ms;
+  --tsort-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-tsort-head { display: flex; align-items: center; }
+.t-tsort-col {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  border: 0;
+  padding: 0;
+  background: none;
+  font: inherit;
+  color: #8f8f8f;
+  cursor: pointer;
+  transition: color 150ms ease;
+}
+.t-tsort-col:hover { color: #5e6073; }
+.t-tsort-col:first-child { flex: 1; }
+/* Right-aligned column: arrow on the left of the label. */
+.t-tsort-col:last-child { flex-direction: row-reverse; }
+.t-tsort-col[data-active] { color: #17181c; }
+.t-tsort-col svg {
+  width: 11px;
+  height: 11px;
+  opacity: 0;
+  transition:
+    rotate var(--tsort-arrow) var(--tsort-ease),
+    opacity 150ms ease;
+}
+.t-tsort-col[data-active] svg { opacity: 1; }
+.t-tsort-col[data-dir=&quot;desc&quot;] svg { rotate: 180deg; }
+
+.t-tsort-row {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+/* Only while gliding: the transition must be off when JS sets the
+   inverted offset, or the row would ease backwards first. */
+.t-tsort-row.is-moving {
+  z-index: 1;
+  transition: translate var(--tsort-dur) var(--tsort-ease);
+}
+
+/* Reduced motion: rows jump to their new order, the arrow just flips. */
+@media (prefers-reduced-motion: reduce) {
+  .t-tsort-row.is-moving,
+  .t-tsort-col svg { transition: opacity 150ms ease !important; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p54&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p54&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-tsort …).
+// FLIP: the click records where every row is, React renders the new
+// order, and a layout effect translates each row back to its old spot
+// and releases it, so it glides to its new place.
+const ROWS = [
+  { name: &quot;Ada&quot;, amount: 1240 },
+  { name: &quot;Linus&quot;, amount: 980 },
+  { name: &quot;Grace&quot;, amount: 3410 },
+  { name: &quot;Alan&quot;, amount: 615 },
+  { name: &quot;Margaret&quot;, amount: 2050 },
+];
+const COLS = [
+  { key: &quot;name&quot;, label: &quot;Name&quot;, start: &quot;asc&quot; },
+  { key: &quot;amount&quot;, label: &quot;Amount&quot;, start: &quot;desc&quot; },
+];
+
+const ms = (name, fallback) =&gt; {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return Number.isNaN(v) ? fallback : v;
+};
+
+export function TableSortReorder({ rows = ROWS }) {
+  const [sort, setSort] = useState({ key: null, dir: &quot;asc&quot; });
+  const nodes = useRef(new Map());
+  const first = useRef(null);
+
+  const sorted = sort.key
+    ? [...rows].sort((a, b) =&gt; {
+        const x = a[sort.key], y = b[sort.key];
+        return (x &gt; y ? 1 : x &lt; y ? -1 : 0) * (sort.dir === &quot;asc&quot; ? 1 : -1);
+      })
+    : rows;
+
+  const pick = (col) =&gt; {
+    // First: where each row is on screen now, mid-glide included.
+    first.current = new Map();
+    nodes.current.forEach((el, name) =&gt; {
+      first.current.set(name, el.getBoundingClientRect().top);
+      clearTimeout(el._t);
+      el.classList.remove(&quot;is-moving&quot;);
+      el.style.translate = &quot;&quot;;
+    });
+    setSort((s) =&gt; ({
+      key: col.key,
+      dir: s.key === col.key ? (s.dir === &quot;asc&quot; ? &quot;desc&quot; : &quot;asc&quot;) : col.start,
+    }));
+  };
+
+  // Last, Invert, Play: runs after the new order is in the DOM, before paint.
+  useLayoutEffect(() =&gt; {
+    if (!first.current) return;
+    const dur = ms(&quot;--tsort-dur&quot;, 300);
+    nodes.current.forEach((el, name) =&gt; {
+      const dy = first.current.get(name) - el.getBoundingClientRect().top;
+      if (Math.abs(dy) &lt; 0.5) return;
+      el.style.translate = `0 ${dy}px`;
+      void el.offsetWidth;
+      el.classList.add(&quot;is-moving&quot;);
+      el.style.translate = &quot;&quot;;
+      el._t = setTimeout(() =&gt; el.classList.remove(&quot;is-moving&quot;), dur + 40);
+    });
+    first.current = null;
+  }, [sort]);
+
+  return (
+    &lt;div className=&quot;t-tsort&quot;&gt;
+      &lt;div className=&quot;t-tsort-head&quot;&gt;
+        {COLS.map((c) =&gt; (
+          &lt;button
+            key={c.key}
+            className=&quot;t-tsort-col&quot;
+            data-key={c.key}
+            data-active={sort.key === c.key ? &quot;&quot; : undefined}
+            data-dir={sort.key === c.key ? sort.dir : &quot;asc&quot;}
+            onClick={() =&gt; pick(c)}
+          &gt;
+            {c.label}
+            &lt;svg viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+              &lt;path d=&quot;M12 19V5M5 12l7-7 7 7&quot; /&gt;
+            &lt;/svg&gt;
+          &lt;/button&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;div className=&quot;t-tsort-body&quot;&gt;
+        {sorted.map((r) =&gt; (
+          &lt;div
+            key={r.name}
+            className=&quot;t-tsort-row&quot;
+            ref={(el) =&gt; (el ? nodes.current.set(r.name, el) : nodes.current.delete(r.name))}
+          &gt;
+            &lt;span&gt;{r.name}&lt;/span&gt;
+            &lt;span&gt;${r.amount.toLocaleString(&quot;en&quot;)}&lt;/span&gt;
+          &lt;/div&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/sidebar-collapse/">Sidebar collapse</a></li>
+        <li><a href="/transitions/date-picker/">Date picker</a></li>
+        <li><a href="/transitions/stepper-progress/">Stepper progress</a></li>
+        <li><a href="/transitions/icon-morph/">Icon morph</a></li>
+        <li><a href="/transitions/card-resize/">Card resize</a></li>
+        <li><a href="/transitions/number-pop-in/">Number pop-in</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/copy-to-clipboard/">&larr; Copy to clipboard</a> &middot; <a href="/transitions/sidebar-collapse/">Sidebar collapse &rarr;</a></footer>
+  </div>
+</body>
+</html>

@@ -1,0 +1,495 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Copy to clipboard — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/copy-to-clipboard/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Copy to clipboard — Transitions.dev" />
+  <meta property="og:description" content="Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/copy-to-clipboard/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Copy to clipboard — Transitions.dev" />
+  <meta name="twitter:description" content="Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Copy to clipboard \u2014 CSS transition", "description": "Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/copy-to-clipboard/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Copy to clipboard CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Copy to clipboard</h1>
+    <p class="lede">Icon swaps to a check, tooltip says Copied</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=copy-to-clipboard">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Copy to clipboard */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-copy&quot; data-state=&quot;idle&quot;&gt;
+      &lt;code&gt;npx transitions-dev list&lt;/code&gt;
+      &lt;button class=&quot;t-copy-btn&quot; aria-label=&quot;Copy command&quot;&gt;
+        &lt;svg class=&quot;t-copy-icon&quot;&gt;&lt;!-- copy --&gt;&lt;/svg&gt;
+        &lt;svg class=&quot;t-copy-check&quot;&gt;&lt;!-- check --&gt;&lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;div class=&quot;t-copy-tip&quot; data-state=&quot;closed&quot; role=&quot;status&quot;&gt;&lt;span&gt;Copy&lt;/span&gt;&lt;/div&gt;
+    &lt;/div&gt;
+
+  Hover the button and the tooltip opens after a short delay. A click
+  sets data-state=&quot;copied&quot; on `.t-copy`: the copy icon blurs and shrinks
+  out while the check blurs and grows in on the same spot. After
+  --copy-revert it goes back to &quot;idle&quot; and the icons swap back.
+
+  The tooltip stays open while copied. Its label swaps through a small
+  blur (add `.is-swap` to the span, change the text after --copy-text,
+  remove it) while its width eases to fit: JS measures the new label
+  and writes it to `--tip-w` (text width plus 24px of padding).
+*/
+
+:root {
+  --copy-dur: 300ms;
+  --copy-scale: 0.25;
+  --copy-blur: 4px;
+  --copy-text: 180ms;
+  --copy-tip: 240ms;
+  --copy-revert: 1500ms;
+  --copy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-copy { position: relative; display: flex; align-items: center; gap: 4px; }
+.t-copy-btn {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: #f4f4f4;
+  color: #5e6073;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.t-copy-btn:hover { background: #f1f1f1; color: #17181c; }
+/* Both icons sit on the same spot and cross-blur. */
+.t-copy-btn svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  transform-origin: center;
+  transition:
+    opacity var(--copy-dur) var(--copy-ease),
+    transform var(--copy-dur) var(--copy-ease),
+    filter var(--copy-dur) var(--copy-ease);
+}
+.t-copy-icon,
+.t-copy[data-state=&quot;copied&quot;] .t-copy-check {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  filter: blur(0);
+}
+.t-copy-check,
+.t-copy[data-state=&quot;copied&quot;] .t-copy-icon {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(var(--copy-scale));
+  filter: blur(var(--copy-blur));
+}
+
+/* Tooltip: width eases between labels, the label blurs out and in. */
+.t-copy-tip {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 8px);
+  box-sizing: border-box;
+  width: var(--tip-w, auto);
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 40px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #fff;
+  color: #17181c;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms var(--copy-ease),
+    visibility 0s linear 150ms,
+    width var(--copy-tip) var(--copy-ease);
+}
+.t-copy-tip[data-state=&quot;open&quot;] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 150ms var(--copy-ease) 50ms,
+    visibility 0s linear 50ms,
+    width var(--copy-tip) var(--copy-ease);
+}
+/* Opened by the click itself: no delay on the confirmation. */
+.t-copy[data-state=&quot;copied&quot;] .t-copy-tip[data-state=&quot;open&quot;] {
+  transition:
+    opacity 150ms var(--copy-ease),
+    visibility 0s linear,
+    width var(--copy-tip) var(--copy-ease);
+}
+.t-copy-tip span {
+  display: inline-block;
+  transition:
+    opacity var(--copy-text) var(--copy-ease),
+    filter var(--copy-text) var(--copy-ease);
+}
+.t-copy-tip span.is-swap { opacity: 0; filter: blur(2px); }
+
+/* Reduced motion: icons and labels cross-fade, nothing scales or blurs. */
+@media (prefers-reduced-motion: reduce) {
+  .t-copy-btn svg,
+  .t-copy-tip,
+  .t-copy-tip span { transition-property: opacity, visibility !important; }
+  .t-copy-btn svg { transform: translate(-50%, -50%) !important; filter: none !important; }
+  .t-copy-tip span.is-swap { filter: none; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Copy to clipboard (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useEffect, useRef, useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --copy-dur: 300ms;
+  --copy-scale: 0.25;
+  --copy-blur: 4px;
+  --copy-text: 180ms;
+  --copy-tip: 240ms;
+  --copy-revert: 1500ms;
+  --copy-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-copy { position: relative; display: flex; align-items: center; gap: 4px; }
+.t-copy-btn {
+  position: relative;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: 9px;
+  background: #f4f4f4;
+  color: #5e6073;
+  cursor: pointer;
+  transition: background-color 140ms ease, color 140ms ease;
+}
+.t-copy-btn:hover { background: #f1f1f1; color: #17181c; }
+/* Both icons sit on the same spot and cross-blur. */
+.t-copy-btn svg {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 15px;
+  height: 15px;
+  transform-origin: center;
+  transition:
+    opacity var(--copy-dur) var(--copy-ease),
+    transform var(--copy-dur) var(--copy-ease),
+    filter var(--copy-dur) var(--copy-ease);
+}
+.t-copy-icon,
+.t-copy[data-state=&quot;copied&quot;] .t-copy-check {
+  opacity: 1;
+  transform: translate(-50%, -50%) scale(1);
+  filter: blur(0);
+}
+.t-copy-check,
+.t-copy[data-state=&quot;copied&quot;] .t-copy-icon {
+  opacity: 0;
+  transform: translate(-50%, -50%) scale(var(--copy-scale));
+  filter: blur(var(--copy-blur));
+}
+
+/* Tooltip: width eases between labels, the label blurs out and in. */
+.t-copy-tip {
+  position: absolute;
+  right: 4px;
+  bottom: calc(100% + 8px);
+  box-sizing: border-box;
+  width: var(--tip-w, auto);
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 40px;
+  display: inline-flex;
+  align-items: center;
+  overflow: hidden;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+  background: #fff;
+  color: #17181c;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 0 0 1px rgba(0, 0, 0, 0.06);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 150ms var(--copy-ease),
+    visibility 0s linear 150ms,
+    width var(--copy-tip) var(--copy-ease);
+}
+.t-copy-tip[data-state=&quot;open&quot;] {
+  opacity: 1;
+  visibility: visible;
+  transition:
+    opacity 150ms var(--copy-ease) 50ms,
+    visibility 0s linear 50ms,
+    width var(--copy-tip) var(--copy-ease);
+}
+/* Opened by the click itself: no delay on the confirmation. */
+.t-copy[data-state=&quot;copied&quot;] .t-copy-tip[data-state=&quot;open&quot;] {
+  transition:
+    opacity 150ms var(--copy-ease),
+    visibility 0s linear,
+    width var(--copy-tip) var(--copy-ease);
+}
+.t-copy-tip span {
+  display: inline-block;
+  transition:
+    opacity var(--copy-text) var(--copy-ease),
+    filter var(--copy-text) var(--copy-ease);
+}
+.t-copy-tip span.is-swap { opacity: 0; filter: blur(2px); }
+
+/* Reduced motion: icons and labels cross-fade, nothing scales or blurs. */
+@media (prefers-reduced-motion: reduce) {
+  .t-copy-btn svg,
+  .t-copy-tip,
+  .t-copy-tip span { transition-property: opacity, visibility !important; }
+  .t-copy-btn svg { transform: translate(-50%, -50%) !important; filter: none !important; }
+  .t-copy-tip span.is-swap { filter: none; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p53&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p53&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-copy …).
+// The icon cross-blurs to a check and the tooltip stays open, easing its
+// width while the label swaps from Copy to Copied, then it all reverts.
+const ms = (name, fallback) =&gt; {
+  const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name));
+  return Number.isNaN(v) ? fallback : v;
+};
+
+let ctx;
+// Text width plus 24px of padding: an explicit width can ease, auto can&#x27;t.
+const measure = (el, t) =&gt; {
+  ctx = ctx || document.createElement(&quot;canvas&quot;).getContext(&quot;2d&quot;);
+  const cs = getComputedStyle(el);
+  ctx.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`;
+  return Math.ceil(ctx.measureText(t).width) + 24;
+};
+
+export function CopyToClipboard({ value = &quot;npx transitions-dev list&quot; }) {
+  const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState(&quot;Copy&quot;);
+  const [swapping, setSwapping] = useState(false);
+  const [width, setWidth] = useState(null);
+  const span = useRef(null);
+  const hover = useRef(false);
+  const timers = useRef({});
+
+  const later = (name, fn, delay) =&gt; {
+    clearTimeout(timers.current[name]);
+    timers.current[name] = setTimeout(fn, delay);
+  };
+  useEffect(() =&gt; () =&gt; Object.values(timers.current).forEach(clearTimeout), []);
+
+  const label = (t) =&gt; {
+    setWidth(measure(span.current, t));
+    setSwapping(true);
+    later(&quot;swap&quot;, () =&gt; { setText(t); setSwapping(false); }, ms(&quot;--copy-text&quot;, 180));
+  };
+
+  const copy = () =&gt; {
+    navigator.clipboard?.writeText(value).catch(() =&gt; {});
+    setCopied(true);
+    setOpen(true);
+    label(&quot;Copied&quot;);
+    later(&quot;revert&quot;, () =&gt; {
+      setCopied(false);
+      label(&quot;Copy&quot;);
+      if (!hover.current) setOpen(false);
+    }, ms(&quot;--copy-revert&quot;, 1500));
+  };
+
+  return (
+    &lt;div className=&quot;t-copy&quot; data-state={copied ? &quot;copied&quot; : &quot;idle&quot;}&gt;
+      &lt;code&gt;{value}&lt;/code&gt;
+      &lt;button
+        className=&quot;t-copy-btn&quot;
+        aria-label=&quot;Copy command&quot;
+        onClick={copy}
+        onPointerEnter={() =&gt; {
+          hover.current = true;
+          if (!copied) setWidth(measure(span.current, &quot;Copy&quot;));
+          later(&quot;open&quot;, () =&gt; setOpen(true), 80);
+        }}
+        onPointerLeave={() =&gt; {
+          hover.current = false;
+          clearTimeout(timers.current.open);
+          if (!copied) setOpen(false);
+        }}
+      &gt;
+        &lt;svg className=&quot;t-copy-icon&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;rect x=&quot;9&quot; y=&quot;9&quot; width=&quot;13&quot; height=&quot;13&quot; rx=&quot;2&quot; ry=&quot;2&quot; /&gt;
+          &lt;path d=&quot;M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1&quot; /&gt;
+        &lt;/svg&gt;
+        &lt;svg className=&quot;t-copy-check&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot; aria-hidden=&quot;true&quot;&gt;
+          &lt;polyline points=&quot;20 6 9 17 4 12&quot; /&gt;
+        &lt;/svg&gt;
+      &lt;/button&gt;
+      &lt;div
+        className=&quot;t-copy-tip&quot;
+        data-state={open ? &quot;open&quot; : &quot;closed&quot;}
+        role=&quot;status&quot;
+        style={width ? { &quot;--tip-w&quot;: width + &quot;px&quot; } : undefined}
+      &gt;
+        &lt;span ref={span} className={swapping ? &quot;is-swap&quot; : undefined}&gt;{text}&lt;/span&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/table-sort-reorder/">Table sort reorder</a></li>
+        <li><a href="/transitions/sidebar-collapse/">Sidebar collapse</a></li>
+        <li><a href="/transitions/date-picker/">Date picker</a></li>
+        <li><a href="/transitions/stepper-progress/">Stepper progress</a></li>
+        <li><a href="/transitions/icon-morph/">Icon morph</a></li>
+        <li><a href="/transitions/card-resize/">Card resize</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/rating-stars/">&larr; Rating stars</a> &middot; <a href="/transitions/table-sort-reorder/">Table sort reorder &rarr;</a></footer>
+  </div>
+</body>
+</html>
