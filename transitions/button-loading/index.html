@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Button loading — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Button loading: Label to spinner to check, width locked. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/button-loading/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Button loading — Transitions.dev" />
+  <meta property="og:description" content="Button loading: Label to spinner to check, width locked. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/button-loading/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Button loading — Transitions.dev" />
+  <meta name="twitter:description" content="Button loading: Label to spinner to check, width locked. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Button loading \u2014 CSS transition", "description": "Button loading: Label to spinner to check, width locked. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/button-loading/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Button loading CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Button loading</h1>
+    <p class="lede">Label to spinner to check, width locked</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=button-loading">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Button loading */
+
+/*
+  Usage:
+    &lt;button class=&quot;t-loading-btn&quot; data-state=&quot;idle&quot;&gt;
+      &lt;span class=&quot;t-loading-btn-label&quot;&gt;Save changes&lt;/span&gt;
+      &lt;span class=&quot;t-loading-btn-icon t-loading-btn-spin&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg&gt;…spinner…&lt;/svg&gt;&lt;/span&gt;
+      &lt;span class=&quot;t-loading-btn-icon t-loading-btn-done&quot; aria-hidden=&quot;true&quot;&gt;&lt;svg&gt;…check…&lt;/svg&gt;&lt;/span&gt;
+    &lt;/button&gt;
+
+  The label stays in the flow and sets the width; spinner and check
+  are absolutely placed on top of it, so the button never resizes
+  between states.
+
+  States on data-state: idle → loading → done → idle. Every swap is the
+  same cross-fade with a small scale (--loading-btn-scale-from) and blur.
+  Set aria-busy=&quot;true&quot; while the task runs.
+
+  The JS holds the spinner back by --loading-btn-delay, so a task that
+  finishes quickly goes straight to the check with no spinner at all.
+  Once the spinner shows it stays at least --loading-btn-min, so it
+  never flashes for one frame.
+*/
+
+:root {
+  --loading-btn-swap: 200ms;
+  --loading-btn-blur: 2px;
+  --loading-btn-scale-from: 0.6;
+  --loading-btn-spin: 700ms;
+  --loading-btn-delay: 300ms;
+  --loading-btn-min: 500ms;
+  --loading-btn-ease: ease-in-out;
+}
+
+.t-loading-btn { position: relative; }
+.t-loading-btn-label,
+.t-loading-btn-icon {
+  transition:
+    opacity var(--loading-btn-swap) var(--loading-btn-ease),
+    scale var(--loading-btn-swap) var(--loading-btn-ease),
+    filter var(--loading-btn-swap) var(--loading-btn-ease);
+}
+.t-loading-btn-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  scale: var(--loading-btn-scale-from);
+  filter: blur(var(--loading-btn-blur));
+}
+.t-loading-btn[data-state=&quot;loading&quot;] .t-loading-btn-label,
+.t-loading-btn[data-state=&quot;done&quot;] .t-loading-btn-label {
+  opacity: 0;
+  scale: var(--loading-btn-scale-from);
+  filter: blur(var(--loading-btn-blur));
+}
+.t-loading-btn[data-state=&quot;loading&quot;] .t-loading-btn-spin,
+.t-loading-btn[data-state=&quot;done&quot;] .t-loading-btn-done {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+.t-loading-btn[aria-busy=&quot;true&quot;] { cursor: progress; }
+.t-loading-btn-spin svg { animation: t-loading-btn-spin var(--loading-btn-spin) linear infinite; }
+@keyframes t-loading-btn-spin { to { rotate: 360deg; } }
+
+/* Reduced motion keeps the cross-fade and the spin (the spin is the
+   status itself) but drops the scale and blur. */
+@media (prefers-reduced-motion: reduce) {
+  .t-loading-btn-label,
+  .t-loading-btn-icon { scale: none !important; filter: none !important; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Button loading (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useRef, useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --loading-btn-swap: 200ms;
+  --loading-btn-blur: 2px;
+  --loading-btn-scale-from: 0.6;
+  --loading-btn-spin: 700ms;
+  --loading-btn-delay: 300ms;
+  --loading-btn-min: 500ms;
+  --loading-btn-ease: ease-in-out;
+}
+
+.t-loading-btn { position: relative; }
+.t-loading-btn-label,
+.t-loading-btn-icon {
+  transition:
+    opacity var(--loading-btn-swap) var(--loading-btn-ease),
+    scale var(--loading-btn-swap) var(--loading-btn-ease),
+    filter var(--loading-btn-swap) var(--loading-btn-ease);
+}
+.t-loading-btn-icon {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  scale: var(--loading-btn-scale-from);
+  filter: blur(var(--loading-btn-blur));
+}
+.t-loading-btn[data-state=&quot;loading&quot;] .t-loading-btn-label,
+.t-loading-btn[data-state=&quot;done&quot;] .t-loading-btn-label {
+  opacity: 0;
+  scale: var(--loading-btn-scale-from);
+  filter: blur(var(--loading-btn-blur));
+}
+.t-loading-btn[data-state=&quot;loading&quot;] .t-loading-btn-spin,
+.t-loading-btn[data-state=&quot;done&quot;] .t-loading-btn-done {
+  opacity: 1;
+  scale: 1;
+  filter: blur(0);
+}
+.t-loading-btn[aria-busy=&quot;true&quot;] { cursor: progress; }
+.t-loading-btn-spin svg { animation: t-loading-btn-spin var(--loading-btn-spin) linear infinite; }
+@keyframes t-loading-btn-spin { to { rotate: 360deg; } }
+
+/* Reduced motion keeps the cross-fade and the spin (the spin is the
+   status itself) but drops the scale and blur. */
+@media (prefers-reduced-motion: reduce) {
+  .t-loading-btn-label,
+  .t-loading-btn-icon { scale: none !important; filter: none !important; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p40&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p40&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-loading-btn …).
+// The label sets the width and the icons sit on top of it, so the button
+// never resizes. The spinner waits --loading-btn-delay before showing
+// and then stays at least --loading-btn-min, so it never flashes.
+const DONE_HOLD = 1100;
+
+const cssMs = (el, name, fallback) =&gt; {
+  const v = parseFloat(getComputedStyle(el).getPropertyValue(name));
+  return Number.isFinite(v) ? v : fallback;
+};
+const sleep = (t) =&gt; new Promise((r) =&gt; setTimeout(r, t));
+
+// `action` is your async work; the default fakes a 1.4s save.
+export function LoadingButton({ action = () =&gt; sleep(1400), children = &quot;Save changes&quot; }) {
+  const ref = useRef(null);
+  const running = useRef(false);
+  const [state, setState] = useState(&quot;idle&quot;);
+  const [busy, setBusy] = useState(false);
+
+  const onClick = async () =&gt; {
+    if (running.current) return;
+    running.current = true;
+    setBusy(true);
+    const el = ref.current;
+
+    let shownAt = null;
+    const reveal = setTimeout(() =&gt; {
+      setState(&quot;loading&quot;);
+      shownAt = performance.now();
+    }, cssMs(el, &quot;--loading-btn-delay&quot;, 300));
+
+    let ok = true;
+    try {
+      await action();
+    } catch (err) {
+      ok = false;
+      console.error(err);
+    }
+
+    if (shownAt === null) clearTimeout(reveal);
+    else {
+      const left = cssMs(el, &quot;--loading-btn-min&quot;, 500) - (performance.now() - shownAt);
+      if (left &gt; 0) await sleep(left);
+    }
+    setBusy(false);
+
+    if (ok) {
+      setState(&quot;done&quot;);
+      await sleep(DONE_HOLD);
+    }
+    setState(&quot;idle&quot;);
+    running.current = false;
+  };
+
+  return (
+    &lt;button
+      ref={ref}
+      type=&quot;button&quot;
+      className=&quot;t-loading-btn&quot;
+      data-state={state}
+      aria-busy={busy || undefined}
+      onClick={onClick}
+    &gt;
+      &lt;span className=&quot;t-loading-btn-label&quot;&gt;{children}&lt;/span&gt;
+      &lt;span className=&quot;t-loading-btn-icon t-loading-btn-spin&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg width=&quot;16&quot; height=&quot;16&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot;&gt;
+          &lt;circle cx=&quot;12&quot; cy=&quot;12&quot; r=&quot;9&quot; stroke=&quot;currentColor&quot; strokeOpacity=&quot;.25&quot; strokeWidth=&quot;2.5&quot; /&gt;
+          &lt;path d=&quot;M21 12a9 9 0 0 0-9-9&quot; stroke=&quot;currentColor&quot; strokeWidth=&quot;2.5&quot; strokeLinecap=&quot;round&quot; /&gt;
+        &lt;/svg&gt;
+      &lt;/span&gt;
+      &lt;span className=&quot;t-loading-btn-icon t-loading-btn-done&quot; aria-hidden=&quot;true&quot;&gt;
+        &lt;svg width=&quot;16&quot; height=&quot;16&quot; viewBox=&quot;0 0 24 24&quot; fill=&quot;none&quot; stroke=&quot;currentColor&quot;
+          strokeWidth=&quot;2.5&quot; strokeLinecap=&quot;round&quot; strokeLinejoin=&quot;round&quot;&gt;
+          &lt;path d=&quot;M20 6 9 17l-5-5&quot; /&gt;
+        &lt;/svg&gt;
+      &lt;/span&gt;
+    &lt;/button&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/focus-ring/">Focus ring</a></li>
+        <li><a href="/transitions/floating-label/">Floating label</a></li>
+        <li><a href="/transitions/radio/">Radio</a></li>
+        <li><a href="/transitions/drawer-sheet/">Drawer / sheet</a></li>
+        <li><a href="/transitions/progress-bar/">Progress bar</a></li>
+        <li><a href="/transitions/spinner/">Spinner</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/button-press-and-hover/">&larr; Button press and hover</a> &middot; <a href="/transitions/focus-ring/">Focus ring &rarr;</a></footer>
+  </div>
+</body>
+</html>

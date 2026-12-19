@@ -1,0 +1,409 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Carousel — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Carousel: Drag with momentum, the active dot stretches. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/carousel/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Carousel — Transitions.dev" />
+  <meta property="og:description" content="Carousel: Drag with momentum, the active dot stretches. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/carousel/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Carousel — Transitions.dev" />
+  <meta name="twitter:description" content="Carousel: Drag with momentum, the active dot stretches. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Carousel \u2014 CSS transition", "description": "Carousel: Drag with momentum, the active dot stretches. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/carousel/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Carousel CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Carousel</h1>
+    <p class="lede">Drag with momentum, the active dot stretches</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=carousel">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Carousel */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-carousel&quot;&gt;
+      &lt;div class=&quot;t-carousel-view&quot;&gt;
+        &lt;div class=&quot;t-carousel-track&quot;&gt;
+          &lt;div class=&quot;t-carousel-slide&quot;&gt;...&lt;/div&gt;
+          &lt;div class=&quot;t-carousel-slide&quot;&gt;...&lt;/div&gt;
+          &lt;div class=&quot;t-carousel-slide&quot;&gt;...&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;t-carousel-prev&quot; aria-label=&quot;Previous slide&quot;&gt;&lt;/button&gt;
+      &lt;div class=&quot;t-carousel-dots&quot;&gt;
+        &lt;button class=&quot;t-carousel-dot&quot; data-active aria-label=&quot;Slide 1&quot;&gt;&lt;/button&gt;
+        &lt;button class=&quot;t-carousel-dot&quot; aria-label=&quot;Slide 2&quot;&gt;&lt;/button&gt;
+        &lt;button class=&quot;t-carousel-dot&quot; aria-label=&quot;Slide 3&quot;&gt;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;t-carousel-next&quot; aria-label=&quot;Next slide&quot;&gt;&lt;/button&gt;
+    &lt;/div&gt;
+
+  The track rides one translate, --x, which JS sets to minus the
+  index times (slide width + gap).
+
+  While dragged, the track carries `.is-dragging`, which drops the
+  transition so the slides follow the pointer exactly (at a third of
+  the pointer past either end). On release, a drag past
+  --carousel-swipe or a quick flick moves one slide; the transition
+  comes back and eases the track there.
+
+  The active dot carries data-active and stretches into a pill.
+*/
+
+:root {
+  --carousel-dur: 400ms;
+  --carousel-dot-dur: 250ms;
+  --carousel-swipe: 40px;
+  --carousel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-carousel-view {
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.t-carousel-view.is-dragging { cursor: grabbing; }
+.t-carousel-track {
+  display: flex;
+  gap: 12px;
+  translate: var(--x, 0px) 0;
+  transition: translate var(--carousel-dur) var(--carousel-ease);
+}
+/* Held: no transition, or the slides lag the finger. */
+.t-carousel-track.is-dragging { transition: none; }
+.t-carousel-slide { flex: 0 0 224px; }
+.t-carousel-dots {
+  display: flex;
+  gap: 6px;
+}
+.t-carousel-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition:
+    width var(--carousel-dot-dur) var(--carousel-ease),
+    background-color var(--carousel-dot-dur) ease;
+}
+.t-carousel-dot[data-active] {
+  width: 18px;
+  background: #17181c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-carousel-track,
+  .t-carousel-dot { transition: none !important; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Carousel (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useEffect, useRef, useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --carousel-dur: 400ms;
+  --carousel-dot-dur: 250ms;
+  --carousel-swipe: 40px;
+  --carousel-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-carousel-view {
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+  user-select: none;
+}
+.t-carousel-view.is-dragging { cursor: grabbing; }
+.t-carousel-track {
+  display: flex;
+  gap: 12px;
+  translate: var(--x, 0px) 0;
+  transition: translate var(--carousel-dur) var(--carousel-ease);
+}
+/* Held: no transition, or the slides lag the finger. */
+.t-carousel-track.is-dragging { transition: none; }
+.t-carousel-slide { flex: 0 0 224px; }
+.t-carousel-dots {
+  display: flex;
+  gap: 6px;
+}
+.t-carousel-dot {
+  width: 6px;
+  height: 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 3px;
+  background: rgba(0, 0, 0, 0.14);
+  cursor: pointer;
+  transition:
+    width var(--carousel-dot-dur) var(--carousel-ease),
+    background-color var(--carousel-dot-dur) ease;
+}
+.t-carousel-dot[data-active] {
+  width: 18px;
+  background: #17181c;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-carousel-track,
+  .t-carousel-dot { transition: none !important; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p49&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p49&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-carousel ...).
+// One translate (--x) on the track. Held: no transition, the slides are
+// the pointer. Released: a drag past --carousel-swipe or a quick flick
+// moves one slide and the transition eases the track there.
+const SLIDES = [
+  { title: &quot;Dropdown&quot;, sub: &quot;Opens from its trigger&quot; },
+  { title: &quot;Modal&quot;, sub: &quot;Scales in, dims the page&quot; },
+  { title: &quot;Toast&quot;, sub: &quot;Stacks from the corner&quot; },
+  { title: &quot;Tabs&quot;, sub: &quot;Indicator slides across&quot; },
+];
+
+export function Carousel({ slides = SLIDES }) {
+  const view = useRef(null);
+  const track = useRef(null);
+  const drag = useRef(null);
+  const [index, setIndex] = useState(0);
+  const last = slides.length - 1;
+
+  // Slide width plus gap, read from layout so it follows the CSS.
+  const step = () =&gt; {
+    const first = track.current.children[0];
+    const gap = parseFloat(getComputedStyle(track.current).columnGap) || 0;
+    return first.getBoundingClientRect().width + gap;
+  };
+  const place = (i, dx = 0) =&gt;
+    track.current.style.setProperty(&quot;--x&quot;, -i * step() + dx + &quot;px&quot;);
+
+  // Written directly as well as through state: a release that lands on
+  // the same slide must still ease back from the dragged offset.
+  const go = (k) =&gt; {
+    const i = Math.max(0, Math.min(last, k));
+    place(i);
+    setIndex(i);
+  };
+
+  useEffect(() =&gt; {
+    const onResize = () =&gt; place(index);
+    window.addEventListener(&quot;resize&quot;, onResize);
+    return () =&gt; window.removeEventListener(&quot;resize&quot;, onResize);
+  }, [index]);
+
+  const down = (e) =&gt; {
+    if (e.button !== 0) return;
+    drag.current = { x: e.clientX, t: performance.now(), dx: 0 };
+    try { view.current.setPointerCapture(e.pointerId); } catch {}
+    track.current.classList.add(&quot;is-dragging&quot;);
+    view.current.classList.add(&quot;is-dragging&quot;);
+  };
+  const move = (e) =&gt; {
+    const d = drag.current;
+    if (!d) return;
+    let dx = e.clientX - d.x;
+    // Past either end the track follows at a third of the pointer.
+    if ((index === 0 &amp;&amp; dx &gt; 0) || (index === last &amp;&amp; dx &lt; 0)) dx *= 0.35;
+    d.dx = dx;
+    place(index, dx);
+  };
+  const up = () =&gt; {
+    const d = drag.current;
+    if (!d) return;
+    drag.current = null;
+    const v = d.dx / Math.max(1, performance.now() - d.t);
+    const sw = parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue(&quot;--carousel-swipe&quot;)
+    ) || 40;
+    track.current.classList.remove(&quot;is-dragging&quot;);
+    view.current.classList.remove(&quot;is-dragging&quot;);
+    go(d.dx &lt; -sw || v &lt; -0.5 ? index + 1 : d.dx &gt; sw || v &gt; 0.5 ? index - 1 : index);
+  };
+
+  return (
+    &lt;div className=&quot;t-carousel&quot;&gt;
+      &lt;div
+        className=&quot;t-carousel-view&quot;
+        ref={view}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      &gt;
+        &lt;div className=&quot;t-carousel-track&quot; ref={track}&gt;
+          {slides.map((s) =&gt; (
+            &lt;div className=&quot;t-carousel-slide&quot; key={s.title}&gt;
+              &lt;strong&gt;{s.title}&lt;/strong&gt;
+              &lt;span&gt;{s.sub}&lt;/span&gt;
+            &lt;/div&gt;
+          ))}
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button type=&quot;button&quot; className=&quot;t-carousel-prev&quot; aria-label=&quot;Previous slide&quot; onClick={() =&gt; go(index - 1)}&gt;
+        Prev
+      &lt;/button&gt;
+      &lt;div className=&quot;t-carousel-dots&quot;&gt;
+        {slides.map((s, j) =&gt; (
+          &lt;button
+            type=&quot;button&quot;
+            key={s.title}
+            className=&quot;t-carousel-dot&quot;
+            aria-label={&quot;Slide &quot; + (j + 1)}
+            aria-current={j === index ? &quot;true&quot; : undefined}
+            data-active={j === index ? &quot;&quot; : undefined}
+            onClick={() =&gt; go(j)}
+          /&gt;
+        ))}
+      &lt;/div&gt;
+      &lt;button type=&quot;button&quot; className=&quot;t-carousel-next&quot; aria-label=&quot;Next slide&quot; onClick={() =&gt; go(index + 1)}&gt;
+        Next
+      &lt;/button&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/pagination/">Pagination</a></li>
+        <li><a href="/transitions/file-dropzone/">File dropzone</a></li>
+        <li><a href="/transitions/rating-stars/">Rating stars</a></li>
+        <li><a href="/transitions/copy-to-clipboard/">Copy to clipboard</a></li>
+        <li><a href="/transitions/table-sort-reorder/">Table sort reorder</a></li>
+        <li><a href="/transitions/sidebar-collapse/">Sidebar collapse</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/list-row-enter-and-exit/">&larr; List row enter and exit</a> &middot; <a href="/transitions/pagination/">Pagination &rarr;</a></footer>
+  </div>
+</body>
+</html>

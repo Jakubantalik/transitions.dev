@@ -12,15 +12,15 @@ const comp = (result, recipe) => result.components.find((c) => c.recipe === reci
 const has = (result, rule, re) => result.findings.some((f) => f.rule === rule && re.test(f.message));
 
 test("every library recipe is in the catalog", () => {
-  assert.equal(RECIPES.filter((r) => r.tier === "free").length, 35);
-  assert.equal(RECIPES.filter((r) => r.tier === "pro").length, 11);
+  assert.equal(RECIPES.filter((r) => r.tier === "free").length, 51);
+  assert.equal(RECIPES.filter((r) => r.tier === "pro").length, 15);
 });
 
 test("names map to recipes the way the skill's decision rules do", () => {
   const cases = {
     "modal-content": "modal", "dropdown-menu": "menu-dropdown", "popover": "menu-dropdown", "tooltip": "tooltip",
     "toast": "toast", "snackbar": "toast", "accordion-panel": "accordion", "tab-indicator": "tabs-sliding",
-    "bottom-sheet": "panel-reveal", "switch-thumb": "toggle", "skeleton": "skeleton-reveal", "confetti-piece": "confetti-burst",
+    "bottom-sheet": "drawer-sheet", "switch-thumb": "toggle", "skeleton": "skeleton-reveal", "confetti-piece": "confetti-burst",
     "t-modal": "modal", "t-tt": "tooltip", "t-like-heart": "like-button", "toaster": "banner-stacking", "fab": "plus-menu-morph",
   };
   for (const [name, slug] of Object.entries(cases)) assert.equal(recipeForName(name)?.slug, slug, name);

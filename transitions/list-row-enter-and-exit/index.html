@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>List row enter and exit — CSS transition | Transitions.dev</title>
+  <meta name="description" content="List row enter and exit: New rows open from the top, removed rows fold. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/list-row-enter-and-exit/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="List row enter and exit — Transitions.dev" />
+  <meta property="og:description" content="List row enter and exit: New rows open from the top, removed rows fold. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/list-row-enter-and-exit/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="List row enter and exit — Transitions.dev" />
+  <meta name="twitter:description" content="List row enter and exit: New rows open from the top, removed rows fold. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "List row enter and exit \u2014 CSS transition", "description": "List row enter and exit: New rows open from the top, removed rows fold. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/list-row-enter-and-exit/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "List row enter and exit CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>List row enter and exit</h1>
+    <p class="lede">New rows open from the top, removed rows fold</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=list-row-enter-and-exit">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — List row enter and exit */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-rows&quot;&gt;
+      &lt;div class=&quot;t-row&quot; data-state=&quot;open&quot;&gt;
+        &lt;div class=&quot;t-row-clip&quot;&gt;
+          &lt;div class=&quot;t-row-inner&quot;&gt;Ada Park &lt;span&gt;$1,240&lt;/span&gt;&lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  Rows open and fold on grid-template-rows (0fr to 1fr), so nothing
+  is measured. .t-row-clip must keep min-height: 0 and overflow:
+  hidden, and padding belongs on .t-row-inner, never on .t-row.
+
+  Add: insert the row with data-state=&quot;closed&quot; (plus data-new for
+  the flash), then set data-state=&quot;open&quot; two frames later so the
+  closed frame paints first. Remove data-new after --rows-flash-dur.
+
+  Remove: set data-state=&quot;closed&quot;. The content fades and lifts by
+  --rows-distance first, then the slot folds. Drop the row once
+  --rows-exit + --rows-collapse has passed.
+*/
+
+:root {
+  --rows-enter: 250ms;
+  --rows-exit: 150ms;
+  --rows-collapse: 200ms;
+  --rows-distance: 4px;
+  --rows-flash-dur: 1200ms;
+  --rows-flash: rgba(23, 24, 28, 0.06);
+  --rows-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--rows-enter) var(--rows-ease);
+}
+/* Closing: the content fades first, then the slot folds after it. */
+.t-row[data-state=&quot;closed&quot;] {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--rows-collapse) var(--rows-ease) var(--rows-exit);
+}
+/* The 0fr track can only collapse a child that clips itself. */
+.t-row-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.t-row-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 6px 0 8px;
+  border-radius: 8px;
+  transition:
+    opacity var(--rows-enter) var(--rows-ease),
+    translate var(--rows-enter) var(--rows-ease);
+}
+.t-row[data-state=&quot;closed&quot;] .t-row-inner {
+  opacity: 0;
+  translate: 0 calc(var(--rows-distance) * -1);
+  transition:
+    opacity var(--rows-exit) ease-out,
+    translate var(--rows-exit) ease-out;
+}
+/* A new row flashes once so the eye finds it. */
+.t-row[data-new] .t-row-inner {
+  animation: t-row-flash var(--rows-flash-dur) ease-out;
+}
+@keyframes t-row-flash {
+  from { background-color: var(--rows-flash); }
+  to   { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-row,
+  .t-row-inner { transition: none !important; }
+  .t-row[data-state=&quot;closed&quot;] .t-row-inner { translate: none; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — List row enter and exit (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useEffect, useRef, useState } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --rows-enter: 250ms;
+  --rows-exit: 150ms;
+  --rows-collapse: 200ms;
+  --rows-distance: 4px;
+  --rows-flash-dur: 1200ms;
+  --rows-flash: rgba(23, 24, 28, 0.06);
+  --rows-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.t-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows var(--rows-enter) var(--rows-ease);
+}
+/* Closing: the content fades first, then the slot folds after it. */
+.t-row[data-state=&quot;closed&quot;] {
+  grid-template-rows: 0fr;
+  transition: grid-template-rows var(--rows-collapse) var(--rows-ease) var(--rows-exit);
+}
+/* The 0fr track can only collapse a child that clips itself. */
+.t-row-clip {
+  min-height: 0;
+  overflow: hidden;
+}
+.t-row-inner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 34px;
+  padding: 0 6px 0 8px;
+  border-radius: 8px;
+  transition:
+    opacity var(--rows-enter) var(--rows-ease),
+    translate var(--rows-enter) var(--rows-ease);
+}
+.t-row[data-state=&quot;closed&quot;] .t-row-inner {
+  opacity: 0;
+  translate: 0 calc(var(--rows-distance) * -1);
+  transition:
+    opacity var(--rows-exit) ease-out,
+    translate var(--rows-exit) ease-out;
+}
+/* A new row flashes once so the eye finds it. */
+.t-row[data-new] .t-row-inner {
+  animation: t-row-flash var(--rows-flash-dur) ease-out;
+}
+@keyframes t-row-flash {
+  from { background-color: var(--rows-flash); }
+  to   { background-color: transparent; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .t-row,
+  .t-row-inner { transition: none !important; }
+  .t-row[data-state=&quot;closed&quot;] .t-row-inner { translate: none; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p48&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p48&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-row ...).
+// Rows open and fold on grid-template-rows, so nothing is measured.
+// A new row mounts closed and opens two frames later; a removed row
+// fades first, then its slot folds, then it leaves the list.
+const PEOPLE = [
+  { name: &quot;Ada Park&quot;, amount: &quot;$1,240&quot; },
+  { name: &quot;Linus Moe&quot;, amount: &quot;$980&quot; },
+  { name: &quot;Grace Ito&quot;, amount: &quot;$3,410&quot; },
+  { name: &quot;Alan Ruiz&quot;, amount: &quot;$615&quot; },
+  { name: &quot;Margo Lee&quot;, amount: &quot;$2,050&quot; },
+];
+const MAX = 4;
+
+const ms = (name) =&gt;
+  parseFloat(getComputedStyle(document.documentElement).getPropertyValue(name)) || 0;
+const exitTime = () =&gt; ms(&quot;--rows-exit&quot;) + ms(&quot;--rows-collapse&quot;) + 40;
+
+let uid = 0;
+
+function Row({ person, enter, closing, onRemove }) {
+  const [open, setOpen] = useState(!enter);
+  const [isNew, setNew] = useState(enter);
+
+  useEffect(() =&gt; {
+    if (!enter) return;
+    // Two frames: the closed state must paint before it can animate.
+    let raf = requestAnimationFrame(() =&gt; {
+      raf = requestAnimationFrame(() =&gt; setOpen(true));
+    });
+    const t = setTimeout(() =&gt; setNew(false), ms(&quot;--rows-flash-dur&quot;) + ms(&quot;--rows-enter&quot;));
+    return () =&gt; {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+    };
+  }, [enter]);
+
+  return (
+    &lt;div className=&quot;t-row&quot; data-state={open &amp;&amp; !closing ? &quot;open&quot; : &quot;closed&quot;} data-new={isNew ? &quot;&quot; : undefined}&gt;
+      &lt;div className=&quot;t-row-clip&quot;&gt;
+        &lt;div className=&quot;t-row-inner&quot;&gt;
+          &lt;span style={{ flex: 1 }}&gt;{person.name}&lt;/span&gt;
+          &lt;span&gt;{person.amount}&lt;/span&gt;
+          &lt;button type=&quot;button&quot; aria-label={&quot;Remove &quot; + person.name} onClick={onRemove}&gt;
+            {&quot;\u00d7&quot;}
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+
+export function AnimatedRows() {
+  const [rows, setRows] = useState(() =&gt;
+    PEOPLE.slice(0, 3).map((person) =&gt; ({ id: ++uid, person, enter: false, closing: false }))
+  );
+  const next = useRef(3);
+  const queued = useRef(0);
+  const live = useRef(rows);
+  live.current = rows;
+
+  const remove = (id) =&gt; {
+    setRows((rs) =&gt; rs.map((r) =&gt; (r.id === id ? { ...r, closing: true } : r)));
+    setTimeout(() =&gt; setRows((rs) =&gt; rs.filter((r) =&gt; r.id !== id)), exitTime());
+  };
+
+  const prepend = () =&gt; {
+    const person = PEOPLE[next.current++ % PEOPLE.length];
+    setRows((rs) =&gt; [{ id: ++uid, person, enter: true, closing: false }, ...rs]);
+  };
+
+  const add = () =&gt; {
+    const open = live.current.filter((r) =&gt; !r.closing);
+    if (open.length + queued.current &lt; MAX) {
+      prepend();
+      return;
+    }
+    // Full: fold the last row out first, then open the new one.
+    if (open.length) remove(open[open.length - 1].id);
+    queued.current += 1;
+    setTimeout(() =&gt; {
+      queued.current -= 1;
+      prepend();
+    }, exitTime());
+  };
+
+  return (
+    &lt;div&gt;
+      &lt;button type=&quot;button&quot; onClick={add}&gt;Add row&lt;/button&gt;
+      &lt;div className=&quot;t-rows&quot;&gt;
+        {rows.map((r) =&gt; (
+          &lt;Row key={r.id} person={r.person} enter={r.enter} closing={r.closing} onRemove={() =&gt; remove(r.id)} /&gt;
+        ))}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/carousel/">Carousel</a></li>
+        <li><a href="/transitions/pagination/">Pagination</a></li>
+        <li><a href="/transitions/file-dropzone/">File dropzone</a></li>
+        <li><a href="/transitions/rating-stars/">Rating stars</a></li>
+        <li><a href="/transitions/copy-to-clipboard/">Copy to clipboard</a></li>
+        <li><a href="/transitions/table-sort-reorder/">Table sort reorder</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/chip-add-and-remove/">&larr; Chip add and remove</a> &middot; <a href="/transitions/carousel/">Carousel &rarr;</a></footer>
+  </div>
+</body>
+</html>

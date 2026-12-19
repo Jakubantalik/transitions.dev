@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Drawer / sheet — CSS transition | Transitions.dev</title>
+  <meta name="description" content="Drawer / sheet: Slides from its edge, drag to dismiss. Copy-paste CSS and React, with reduced-motion support built in." />
+  <link rel="canonical" href="https://transitions.dev/transitions/drawer-sheet/" />
+  <meta name="robots" content="index, follow" />
+
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Transitions.dev" />
+  <meta property="og:title" content="Drawer / sheet — Transitions.dev" />
+  <meta property="og:description" content="Drawer / sheet: Slides from its edge, drag to dismiss. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:url" content="https://transitions.dev/transitions/drawer-sheet/" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Drawer / sheet — Transitions.dev" />
+  <meta name="twitter:description" content="Drawer / sheet: Slides from its edge, drag to dismiss. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
+
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Drawer / sheet \u2014 CSS transition", "description": "Drawer / sheet: Slides from its edge, drag to dismiss. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/drawer-sheet/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Drawer / sheet CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+
+  <!-- Theme boot: same key the rest of the site uses, applied before
+       paint so the page never flashes the wrong theme. -->
+  <script>
+    (function () {
+      try {
+        var stored = localStorage.getItem("tdev:theme");
+        var dark = stored
+          ? stored === "dark"
+          : (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches);
+        if (dark) document.documentElement.setAttribute("data-theme", "dark");
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #fdfdfd;
+      --text: #0d0d0d;
+      --text-muted: #6c6c6c;
+      --card-bg: #ffffff;
+      --card-border: rgba(0, 0, 0, 0.06);
+      --chip-bg: #f4f4f4;
+      --code-bg: #f7f7f7;
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, monospace;
+    }
+    html[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121212;
+      --text: #ffffff;
+      --text-muted: rgba(202, 202, 202, 0.7);
+      --card-bg: #181818;
+      --card-border: rgba(255, 255, 255, 0.07);
+      --chip-bg: rgba(255, 255, 255, 0.06);
+      --code-bg: #181818;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap { max-width: 720px; margin: 0 auto; padding: 24px 20px 96px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-bottom: 56px; }
+    .brand { font-size: 15px; font-weight: 500; color: var(--text); text-decoration: none; }
+    .brand span { color: var(--text-muted); }
+    .topbar nav { display: flex; gap: 16px; }
+    .topbar nav a { font-size: 13px; color: var(--text-muted); text-decoration: none; }
+    .topbar nav a:hover { color: var(--text); }
+    .crumb { font-size: 13px; color: var(--text-muted); margin: 0 0 12px; }
+    .crumb a { color: var(--text-muted); text-decoration: none; }
+    .crumb a:hover { text-decoration: underline; }
+    h1 { font-size: 32px; line-height: 1.2; letter-spacing: -0.01em; margin: 0 0 8px; }
+    .lede { font-size: 16px; line-height: 24px; color: var(--text-muted); margin: 0 0 24px; }
+    .pro-pill {
+      display: inline-flex; align-items: center; height: 20px; padding: 0 8px; margin-left: 8px;
+      border-radius: 50px; background: rgba(0, 115, 255, 0.06); color: #0073ff;
+      font-size: 11px; font-weight: 500; vertical-align: middle;
+    }
+    html[data-theme="dark"] .pro-pill { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    .cta-row { display: flex; flex-wrap: wrap; gap: 10px; margin: 0 0 48px; }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      height: 40px; padding: 0 16px; border-radius: 26px;
+      font-size: 13px; font-weight: 500; text-decoration: none; white-space: nowrap;
+      transition: background-color 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .btn--primary { background: #17181c; color: #fff; box-shadow: 0 1px 2px 0 rgba(0,0,0,0.2); }
+    .btn--primary:hover { background: #2a2a2a; }
+    html[data-theme="dark"] .btn--primary { background: #fff; color: #0d0d0d; }
+    .btn--secondary { background: var(--chip-bg); color: var(--text); }
+    h2 { font-size: 15px; font-weight: 500; margin: 40px 0 12px; }
+    p { font-size: 14px; line-height: 22px; color: var(--text-muted); }
+    pre {
+      margin: 0; padding: 20px; border-radius: 16px; overflow-x: auto;
+      background: var(--code-bg); border: 1px solid var(--card-border);
+    }
+    code { font-family: var(--font-mono); font-size: 12.5px; line-height: 1.7; color: var(--text); }
+    .related { margin-top: 56px; padding-top: 24px; border-top: 1px solid var(--card-border); }
+    .related ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+    .related a {
+      display: inline-flex; align-items: center; height: 32px; padding: 0 12px;
+      border-radius: 48px; background: var(--chip-bg); color: var(--text);
+      font-size: 13px; text-decoration: none;
+    }
+    footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
+    footer a { color: var(--text); text-decoration: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <a class="brand" href="/">Transitions<span>.dev</span></a>
+      <nav>
+        <a href="/transitions/">All transitions</a>
+        <a href="/skill.html">Skill</a>
+        <a href="/pro.html">Pro</a>
+      </nav>
+    </header>
+    <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
+    <h1>Drawer / sheet</h1>
+    <p class="lede">Slides from its edge, drag to dismiss</p>
+    <div class="cta-row">
+      <a class="btn btn--primary" href="/detail.html?t=drawer-sheet">Open the live demo</a>
+      <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
+    </div>
+    <h2>CSS</h2>
+    <p>Namespaced classes and motion tokens you can retune. The reduced-motion guard ships with the snippet.</p>
+    <pre><code>/* Transitions.dev — Drawer / sheet */
+
+/*
+  Usage:
+    &lt;div class=&quot;t-sheet&quot; data-state=&quot;closed&quot; data-side=&quot;bottom&quot;&gt;
+      &lt;div class=&quot;t-sheet-overlay&quot;&gt;&lt;/div&gt;
+      &lt;div class=&quot;t-sheet-panel&quot; role=&quot;dialog&quot; aria-label=&quot;Edit profile&quot; tabindex=&quot;-1&quot;&gt;
+        &lt;div class=&quot;t-sheet-handle&quot;&gt;&lt;/div&gt;
+        &lt;!-- your content --&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+  State: data-state=&quot;open&quot; / &quot;closed&quot; on .t-sheet (the attribute
+  Radix Dialog sets). data-side=&quot;bottom&quot; or &quot;right&quot; picks the edge.
+
+  The panel slides from its edge on the open clock and leaves on the
+  shorter close clock; the overlay fades on the same clocks. Visibility
+  flips only after the close slide, so a closed panel cannot take focus.
+
+  Drag to dismiss: while held the panel carries `.is-dragging`, which
+  drops the transition so it follows the pointer exactly. On release
+  it closes when dragged past --sheet-threshold percent of its size or
+  flicked faster than 0.6px/ms, otherwise it springs back.
+*/
+
+:root {
+  --sheet-open-dur: 400ms;
+  --sheet-close-dur: 250ms;
+  --sheet-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-threshold: 30;
+}
+
+.t-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 10, 12, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sheet-close-dur) var(--sheet-close-ease);
+}
+.t-sheet[data-state=&quot;open&quot;] .t-sheet-overlay {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--sheet-open-dur) var(--sheet-open-ease);
+}
+/* Closing: slide out, then hide once the slide is done. */
+.t-sheet-panel {
+  position: fixed;
+  z-index: 51;
+  background: #fff;
+  border-radius: 16px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline: none;
+  visibility: hidden;
+  transition:
+    translate var(--sheet-close-dur) var(--sheet-close-ease),
+    visibility 0s linear var(--sheet-close-dur);
+}
+.t-sheet[data-side=&quot;bottom&quot;] .t-sheet-panel {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  translate: 0 calc(100% + 16px);
+}
+.t-sheet[data-side=&quot;right&quot;] .t-sheet-panel {
+  top: 8px;
+  bottom: 8px;
+  right: 8px;
+  translate: calc(100% + 16px) 0;
+}
+.t-sheet[data-state=&quot;open&quot;] .t-sheet-panel {
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    translate var(--sheet-open-dur) var(--sheet-open-ease),
+    visibility 0s;
+}
+/* Held: no transition, or the panel lags the finger. */
+.t-sheet-panel.is-dragging { transition: none !important; cursor: grabbing; }
+.t-sheet-handle {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.14);
+}
+.t-sheet[data-side=&quot;right&quot;] .t-sheet-handle { display: none; }
+
+/* Reduced motion: the panel appears and leaves in place, the
+   overlay keeps its fade. */
+@media (prefers-reduced-motion: reduce) {
+  .t-sheet-panel,
+  .t-sheet[data-state=&quot;open&quot;] .t-sheet-panel { transition: none; }
+}</code></pre>
+    <h2>React</h2>
+    <p>Self-contained component; the styles inject themselves on first import.</p>
+    <pre><code>// Transitions.dev — Drawer / sheet (React, self-contained)
+// Drop into any React project — no extra CSS file needed.
+
+import { useEffect, useRef } from &quot;react&quot;;
+
+// ── Styles ──────────────────────────────────────────────
+// Auto-injected on first import. Idempotent (guarded by
+// the element id) and SSR-safe (no-ops without document).
+const __TRANSITION_STYLES = `
+:root {
+  --sheet-open-dur: 400ms;
+  --sheet-close-dur: 250ms;
+  --sheet-open-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-close-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --sheet-threshold: 30;
+}
+
+.t-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background: rgba(10, 10, 12, 0.28);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--sheet-close-dur) var(--sheet-close-ease);
+}
+.t-sheet[data-state=&quot;open&quot;] .t-sheet-overlay {
+  opacity: 1;
+  pointer-events: auto;
+  transition: opacity var(--sheet-open-dur) var(--sheet-open-ease);
+}
+/* Closing: slide out, then hide once the slide is done. */
+.t-sheet-panel {
+  position: fixed;
+  z-index: 51;
+  background: #fff;
+  border-radius: 16px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  outline: none;
+  visibility: hidden;
+  transition:
+    translate var(--sheet-close-dur) var(--sheet-close-ease),
+    visibility 0s linear var(--sheet-close-dur);
+}
+.t-sheet[data-side=&quot;bottom&quot;] .t-sheet-panel {
+  left: 8px;
+  right: 8px;
+  bottom: 8px;
+  translate: 0 calc(100% + 16px);
+}
+.t-sheet[data-side=&quot;right&quot;] .t-sheet-panel {
+  top: 8px;
+  bottom: 8px;
+  right: 8px;
+  translate: calc(100% + 16px) 0;
+}
+.t-sheet[data-state=&quot;open&quot;] .t-sheet-panel {
+  translate: 0 0;
+  visibility: visible;
+  transition:
+    translate var(--sheet-open-dur) var(--sheet-open-ease),
+    visibility 0s;
+}
+/* Held: no transition, or the panel lags the finger. */
+.t-sheet-panel.is-dragging { transition: none !important; cursor: grabbing; }
+.t-sheet-handle {
+  width: 36px;
+  height: 4px;
+  margin: 0 auto;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.14);
+}
+.t-sheet[data-side=&quot;right&quot;] .t-sheet-handle { display: none; }
+
+/* Reduced motion: the panel appears and leaves in place, the
+   overlay keeps its fade. */
+@media (prefers-reduced-motion: reduce) {
+  .t-sheet-panel,
+  .t-sheet[data-state=&quot;open&quot;] .t-sheet-panel { transition: none; }
+}
+`;
+if (typeof document !== &quot;undefined&quot; &amp;&amp; !document.getElementById(&quot;transitions-p44&quot;)) {
+  const __style = document.createElement(&quot;style&quot;);
+  __style.id = &quot;transitions-p44&quot;;
+  __style.textContent = __TRANSITION_STYLES;
+  document.head.appendChild(__style);
+}
+
+// Pair with the CSS from the CSS tab (.t-sheet …).
+// Controlled: pass open and onOpenChange. The panel slides from its edge;
+// while dragged it follows the pointer with no transition, and on release
+// it closes past --sheet-threshold (or on a quick flick) or springs back.
+//
+//   const [open, setOpen] = useState(false);
+//   &lt;button onClick={() =&gt; setOpen(true)}&gt;Open sheet&lt;/button&gt;
+//   &lt;Sheet open={open} onOpenChange={setOpen} label=&quot;Edit profile&quot;&gt;…&lt;/Sheet&gt;
+export function Sheet({ open, onOpenChange, side = &quot;bottom&quot;, label = &quot;Sheet&quot;, children }) {
+  const panel = useRef(null);
+  const drag = useRef(null);
+
+  useEffect(() =&gt; {
+    if (open) panel.current?.focus({ preventScroll: true });
+  }, [open]);
+
+  const threshold = () =&gt;
+    parseFloat(getComputedStyle(panel.current).getPropertyValue(&quot;--sheet-threshold&quot;)) || 30;
+
+  const down = (e) =&gt; {
+    if (!open || e.target.closest(&quot;button, a, input, textarea, select&quot;)) return;
+    const el = panel.current;
+    const bottom = side === &quot;bottom&quot;;
+    drag.current = {
+      bottom,
+      start: bottom ? e.clientY : e.clientX,
+      t: performance.now(),
+      d: 0,
+      size: bottom ? el.offsetHeight : el.offsetWidth,
+    };
+    try { el.setPointerCapture(e.pointerId); } catch {}
+    el.classList.add(&quot;is-dragging&quot;);
+  };
+
+  const move = (e) =&gt; {
+    const g = drag.current;
+    if (!g) return;
+    let d = (g.bottom ? e.clientY : e.clientX) - g.start;
+    if (d &lt; 0) d *= 0.2; // rubber band past the open edge
+    g.d = d;
+    panel.current.style.translate = g.bottom ? `0 ${d}px` : `${d}px 0`;
+  };
+
+  const up = () =&gt; {
+    const g = drag.current;
+    if (!g) return;
+    drag.current = null;
+    const v = g.d / Math.max(1, performance.now() - g.t);
+    const el = panel.current;
+    el.classList.remove(&quot;is-dragging&quot;);
+    el.style.translate = &quot;&quot;;
+    if (g.d &gt; (g.size * threshold()) / 100 || v &gt; 0.6) onOpenChange(false);
+  };
+
+  return (
+    &lt;div
+      className=&quot;t-sheet&quot;
+      data-state={open ? &quot;open&quot; : &quot;closed&quot;}
+      data-side={side}
+      onKeyDown={(e) =&gt; { if (e.key === &quot;Escape&quot; &amp;&amp; open) onOpenChange(false); }}
+    &gt;
+      &lt;div className=&quot;t-sheet-overlay&quot; onClick={() =&gt; onOpenChange(false)} /&gt;
+      &lt;div
+        ref={panel}
+        className=&quot;t-sheet-panel&quot;
+        role=&quot;dialog&quot;
+        aria-modal=&quot;true&quot;
+        aria-label={label}
+        tabIndex={-1}
+        onPointerDown={down}
+        onPointerMove={move}
+        onPointerUp={up}
+        onPointerCancel={up}
+      &gt;
+        &lt;div className=&quot;t-sheet-handle&quot; /&gt;
+        {children}
+      &lt;/div&gt;
+    &lt;/div&gt;
+  );
+}
+</code></pre>
+    <div class="related">
+      <h2>More transitions</h2>
+      <ul>
+        <li><a href="/transitions/progress-bar/">Progress bar</a></li>
+        <li><a href="/transitions/spinner/">Spinner</a></li>
+        <li><a href="/transitions/chip-add-and-remove/">Chip add and remove</a></li>
+        <li><a href="/transitions/list-row-enter-and-exit/">List row enter and exit</a></li>
+        <li><a href="/transitions/carousel/">Carousel</a></li>
+        <li><a href="/transitions/pagination/">Pagination</a></li>
+      </ul>
+    </div>
+    <footer><a href="/transitions/radio/">&larr; Radio</a> &middot; <a href="/transitions/progress-bar/">Progress bar &rarr;</a></footer>
+  </div>
+</body>
+</html>

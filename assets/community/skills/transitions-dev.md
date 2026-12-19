@@ -41,6 +41,22 @@ Motion tokens and the 32 library transitions from transitions.dev. Reuse these t
 | **Banner stacking** | Stack banners like toasts, new ones rise in, older ones push back. |
 | **To-do reorder** | Drag a row to reorder a list, with the rows it passes opening a slot. |
 | **Magnetic slider** | Snap a slider to the nearest stop on release, overshooting slightly. |
+| **Button press and hover** | Dip a button on press and spring it back on release, with a fast hover in and a slower hover out. |
+| **Button loading** | Swap a button label to a spinner and then a check without the button changing width. |
+| **Focus ring** | Show a keyboard-only focus ring that appears and leaves instantly on the control's own edge. |
+| **Floating label** | Lift and shrink an input label on focus or value, and swap the helper line once the value is valid. |
+| **Radio** | Fill the radio circle, then pop the dot in with a small overshoot. |
+| **Drawer / sheet** | Slide a sheet in from its edge and dismiss it with a drag or a flick. |
+| **Progress bar** | Ease a progress fill forward in steps, with a looping sweep for unknown waits. |
+| **Spinner** | Spin a plain ring loader that fades in quickly and leaves even faster. |
+| **Chip add and remove** | Blur chips in and out while the gap beside them opens and folds. |
+| **List row enter and exit** | Open new list rows at the top with a flash, fade and fold removed ones. |
+| **Carousel** | Drag slides with the pointer, then ease to the next one; the active dot stretches. |
+| **Pagination** | Slide one indicator behind the page numbers to the current page. |
+| **File dropzone** | Lift a dropzone on drag over, then fill a file row that ends in a check. |
+| **Rating stars** | Pop newly filled rating stars in order, with a small burst on the last one. |
+| **Copy to clipboard** | Cross-blur a copy icon into a check while the tooltip eases to Copied. |
+| **Table sort reorder** | Glide table rows to their new order on sort with a FLIP translate. |
 
 ## Decision rules
 
@@ -68,6 +84,15 @@ When the user asks for a transition, match against the visible UI element first,
 - **Card / tile that should react in 3D to the pointer on hover** (product card, cover art, membership card, with or without a light glare) → card hover tilt.
 - **Circular trigger that becomes the surface it opens** (+ FAB grows into a menu / panel, compose button expands) → plus → menu morph. If the surface is a *separate* popover that merely grows from the trigger, use menu dropdown instead.
 - **Header with a collapsible body that grows / shrinks in height** (settings group, FAQ, filter section, "show more", disclosure) → accordion expand.
+- **Any button that should feel pressable** (primary, secondary, icon button) → button press and hover. **A button that waits on async work** (Save, Submit) → button loading; pair with the press recipe.
+- **Keyboard focus on any control** → focus ring (keyboard only, never animated).
+- **Text input with a label inside the field** → floating label.
+- **Mutually exclusive options** → radio. **Several selectable tags with add / remove** → chip add and remove.
+- **Surface that slides in from a screen edge and can be dragged away** (bottom sheet, side drawer) → drawer / sheet. Use panel reveal for a region of the page that is not an overlay.
+- **Known progress** (uploads, steps) → progress bar. **Unknown short wait** → spinner, with a show delay and minimum show time.
+- **Rows added to or removed from a list or table** → list row enter and exit. **Rows reordered by a column sort** → table sort reorder. **Rows reordered by drag** → to-do reorder.
+- **Horizontally paged slides** → carousel. **Numbered pages** → pagination.
+- **File upload area** → file dropzone. **Star score input** → rating stars. **Copy a value with confirmation** → copy to clipboard.
 - **No clear match** → fall back to `transitions reveal` and let the user pick. Don't guess.
 
 If two transitions could fit, prefer the lower-overhead one (card resize over panel reveal, dropdown over modal, success check over a full modal celebration) unless the design clearly calls for the heavier surface. The success check is animation-only, if you also need to swap from a spinner to the check, pair it with **icon swap**.
