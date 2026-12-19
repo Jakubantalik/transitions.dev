@@ -6687,6 +6687,53 @@
     html[data-theme="dark"] .p53-btn { background: rgba(255, 255, 255, 0.07); color: #a3a3a8; }
     html[data-theme="dark"] .p53-btn:hover { background: rgba(255, 255, 255, 0.1); color: #ededed; }
     html[data-theme="dark"] .p53-btn:focus-visible { outline-color: #a5a5a5; }
+
+    /* DS cards: secondary buttons share the Animate button fill, in every
+       state, so they read as the same quiet control. */
+    .card-stage .p39-btn--secondary,
+    .card-stage .p41-btn,
+    .card-stage .p44-btn--secondary,
+    .card-stage .pv7m {
+      color: var(--animate-text);
+      background-color: var(--animate-bg-tint);
+      background-image: linear-gradient(90deg, var(--animate-bg) 0%, var(--animate-bg) 100%);
+    }
+    @media (hover: hover) {
+    .card-stage .p39-btn--secondary:hover,
+    .card-stage .p41-btn:hover,
+    .card-stage .p44-btn--secondary:hover,
+    .card-stage .pv7m:hover {
+      background-color: var(--animate-bg-tint);
+      background-image: linear-gradient(90deg, var(--animate-bg) 0%, var(--animate-bg) 100%);
+      filter: brightness(0.98);
+    }
+    }
+    .card-stage .p39-btn--secondary:active,
+    .card-stage .p41-btn:active,
+    .card-stage .p44-btn--secondary:active,
+    .card-stage .pv7m:active {
+      background-color: var(--animate-bg-tint);
+      background-image: linear-gradient(90deg, var(--animate-bg) 0%, var(--animate-bg) 100%);
+      filter: brightness(0.95);
+    }
+    html[data-theme="dark"] .card-stage .p39-btn--secondary,
+    html[data-theme="dark"] .card-stage .p41-btn,
+    html[data-theme="dark"] .card-stage .p44-btn--secondary,
+    html[data-theme="dark"] .card-stage .pv7m {
+      color: var(--animate-text);
+      background: var(--animate-bg);
+      filter: none;
+    }
+    @media (hover: hover) {
+    html[data-theme="dark"] .card-stage .p39-btn--secondary:hover,
+    html[data-theme="dark"] .card-stage .p41-btn:hover,
+    html[data-theme="dark"] .card-stage .p44-btn--secondary:hover,
+    html[data-theme="dark"] .card-stage .pv7m:hover { background: var(--animate-bg-hover); filter: none; }
+    }
+    html[data-theme="dark"] .card-stage .p39-btn--secondary:active,
+    html[data-theme="dark"] .card-stage .p41-btn:active,
+    html[data-theme="dark"] .card-stage .p44-btn--secondary:active,
+    html[data-theme="dark"] .card-stage .pv7m:active { background: var(--animate-bg-pressed); filter: none; }
     html[data-theme="dark"] .p53-tip {
       background: #181818;
       color: #e3e3e3;
@@ -8215,6 +8262,7 @@
     <div class="cards-toolbar" id="cards-toolbar">
       <div class="cards-filters" role="tablist" aria-label="Filter transitions by category">
         <button type="button" class="cards-filter" data-filter="all" data-active="true" role="tab" aria-selected="true"><span class="cards-filter-label">All</span></button>
+        <button type="button" class="cards-filter" data-filter="ds" data-active="false" role="tab" aria-selected="false"><span class="cards-filter-label">Design system</span></button>
         <button type="button" class="cards-filter" data-filter="essential" data-active="false" role="tab" aria-selected="false"><span class="cards-filter-label">Essential</span></button>
         <button type="button" class="cards-filter" data-filter="ai" data-active="false" role="tab" aria-selected="false"><span class="cards-filter-label">AI Agents</span></button>
         <button type="button" class="cards-filter" data-filter="effects" data-active="false" role="tab" aria-selected="false"><span class="cards-filter-label">Effects</span></button>
@@ -8245,7 +8293,7 @@
     <section class="cards" id="components" aria-label="Transition prototypes" style="scroll-margin-top: 24px;">
 
       <!-- 1. Card resize -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="1">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="1">
         <div class="card-stage">
           <div class="stage-inner">
             <div class="p4-card" data-proto-resize>
@@ -8294,7 +8342,7 @@
       </article>
 
       <!-- 3. Notification badge -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="3">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="3">
         <div class="card-stage">
           <div class="stage-inner p1-stage-inner">
             <div class="p1-bell" data-proto-bell data-badge-open="false" aria-label="Notifications">
@@ -8335,7 +8383,7 @@
       </article>
 
       <!-- 5. Menu dropdown -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="5">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="5">
         <div class="card-stage">
           <div class="stage-inner p2-stage-inner">
             <button type="button" class="btn-animate" data-proto="2">Toggle menu</button>
@@ -8373,7 +8421,7 @@
       </article>
 
       <!-- 7. Modal open/close -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="6">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="6">
         <div class="card-stage">
           <div class="stage-inner">
             <div class="p7-dropdown is-open" data-proto-modal>
@@ -8399,7 +8447,7 @@
       </article>
 
       <!-- 8. Panel reveal -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="7">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="7">
         <div class="card-stage">
           <div class="stage-inner p3-stage-inner">
             <button type="button" class="btn-animate" data-proto="3">Toggle panel</button>
@@ -8592,7 +8640,7 @@
       </article>
 
       <!-- 10. Icon swap -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="9">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="9">
         <div class="card-stage">
           <div class="stage-inner p5-stage-inner">
             <div class="p5-icon-wrap" data-proto-icon data-animated="false">
@@ -8714,7 +8762,7 @@
       </article>
 
       <!-- 14. Input shake on error -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="12">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="12">
         <div class="card-stage">
           <div class="stage-inner p12-stage-inner">
             <div class="p12-input-wrap" data-proto-shake>
@@ -8780,7 +8828,7 @@
       </article>
 
       <!-- 16. Skeleton loader and reveal -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="14">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="14">
         <div class="card-stage">
           <div class="stage-inner p14-stage-inner">
             <div class="p14-card" data-proto-skeleton>
@@ -8837,7 +8885,7 @@
       </article>
 
       <!-- 18. Tabs sliding -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="16">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="16">
         <div class="card-stage">
           <div class="stage-inner p16-stage-inner">
             <div class="p16-tabs" data-proto-tabs role="tablist" aria-label="Mode">
@@ -8950,7 +8998,7 @@
       </article>
 
       <!-- 21. Tooltip open/close -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="18">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="18">
         <div class="card-stage">
           <div class="stage-inner p17-stage-inner">
             <span class="p17-group" data-proto-tooltip>
@@ -8999,7 +9047,7 @@
       </article>
 
       <!-- 23. Plus → menu morph -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="20">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="20">
         <div class="card-stage">
           <div class="stage-inner p20-stage-inner">
             <div class="p20-anchor">
@@ -9030,7 +9078,7 @@
       </article>
 
       <!-- 24. Accordion expand/collapse -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="21">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="21">
         <div class="card-stage">
           <div class="stage-inner p21-stage-inner">
             <div class="p21-accordion" id="p21-accordion">
@@ -9067,7 +9115,7 @@
       </article>
 
       <!-- 25. Toast open / close -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="22">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="22">
         <div class="card-stage">
           <div class="stage-inner">
             <div class="p22-toast" data-proto-toast role="status" aria-hidden="true">
@@ -9166,7 +9214,7 @@
       </article>
 
       <!-- 29. Checkbox with check path draw -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="25">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="25">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p25-field">
@@ -9261,7 +9309,7 @@
       </article>
 
       <!-- 31. Toggle with double-bounce thumb -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="27">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="27">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <button type="button" class="p27-switch" data-proto-toggle role="switch" aria-checked="false" data-on="false" aria-label="Toggle">
@@ -9414,7 +9462,7 @@
       </article>
 
       <!-- 38. Banner stacking -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="41">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="41">
         <div class="card-stage">
           <div class="stage-inner p34-stage-inner">
             <div class="p34-stack" data-proto-stack aria-hidden="true"></div>
@@ -9493,7 +9541,7 @@
       </article>
 
       <!-- Magnetic slider -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="46">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="46">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p38-wrap">
@@ -9521,7 +9569,7 @@
       </article>
 
       <!-- Icon morph (Pro) -->
-      <article class="card" data-proto-card data-cat="essential effects" data-seq="47" data-pro="true" data-pro-id="icon-morph">
+      <article class="card" data-proto-card data-cat="essential effects ds" data-seq="47" data-pro="true" data-pro-id="icon-morph">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="pv7i">
@@ -9571,7 +9619,7 @@
       </article>
 
       <!-- Button press and hover -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="48">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="48">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p39-row" data-proto-press>
@@ -9594,7 +9642,7 @@
       </article>
 
       <!-- Button loading -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="49">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="49">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <button type="button" class="p40-btn" data-proto-loadbtn data-state="idle">
@@ -9619,7 +9667,7 @@
       </article>
 
       <!-- Focus ring -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="50">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="50">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p41-row" data-proto-focusring>
@@ -9642,7 +9690,7 @@
       </article>
 
       <!-- Floating label -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="51">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="51">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p42-field" data-proto-flabel>
@@ -9663,7 +9711,7 @@
       </article>
 
       <!-- Radio -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="52">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="52">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p43-group" role="radiogroup" aria-label="Billing" data-proto-radio>
@@ -9684,7 +9732,7 @@
       </article>
 
       <!-- Drawer / sheet -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="53">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="53">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p44-root" data-proto-sheet data-state="closed" data-side="bottom">
@@ -9711,7 +9759,7 @@
       </article>
 
       <!-- Progress bar -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="54">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="54">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <button type="button" class="p45-wrap" data-proto-progress aria-label="Play the upload">
@@ -9737,7 +9785,7 @@
       </article>
 
       <!-- Spinner -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="55">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="55">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <button type="button" class="p46-row" data-proto-spinner data-state="visible" aria-label="Hide and show the spinners">
@@ -9758,7 +9806,7 @@
       </article>
 
       <!-- Chip add and remove -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="56">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="56">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p47-row" data-proto-chips>
@@ -9780,7 +9828,7 @@
       </article>
 
       <!-- List row enter and exit -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="57">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="57">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p48-wrap">
@@ -9804,7 +9852,7 @@
       </article>
 
       <!-- Carousel -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="58">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="58">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p49" data-proto-carousel>
@@ -9840,7 +9888,7 @@
       </article>
 
       <!-- Pagination -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="59">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="59">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p50" data-proto-pager>
@@ -9871,7 +9919,7 @@
       </article>
 
       <!-- File dropzone -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="60">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="60">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p51-wrap">
@@ -9895,7 +9943,7 @@
       </article>
 
       <!-- Rating stars -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="61">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="61">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p52-wrap">
@@ -9921,7 +9969,7 @@
       </article>
 
       <!-- Copy to clipboard -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="62">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="62">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p53-box" data-proto-clipboard data-state="idle">
@@ -9930,13 +9978,12 @@
                 <svg class="p53-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <svg class="p53-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
-              <div class="p53-tip" data-state="closed" role="status"><span>Copy</span></div>
             </div>
           </div>
         </div>
         <div class="card-meta">
           <div class="card-title">Copy to clipboard</div>
-          <div class="card-subtitle">Icon swaps to a check, tooltip says Copied</div>
+          <div class="card-subtitle">Icon swaps to a check, then back</div>
         </div>
         <a class="card-copy card-remix" href="studio.html?lib=copy-to-clipboard" aria-label="Remix Copy to clipboard in the Builder" data-remix-key="p53">
           <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>
@@ -9945,7 +9992,7 @@
       </article>
 
       <!-- Table sort reorder -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="63">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="63">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="p54-table" data-proto-tablesort>
@@ -9974,7 +10021,7 @@
       </article>
 
       <!-- Sidebar collapse (Pro) -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="64" data-pro="true" data-pro-id="sidebar-collapse">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="64" data-pro="true" data-pro-id="sidebar-collapse">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="pv9s" data-proto-sidebar data-state="expanded">
@@ -10021,7 +10068,7 @@
       </article>
 
       <!-- Date picker (Pro) -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="65" data-pro="true" data-pro-id="date-picker">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="65" data-pro="true" data-pro-id="date-picker">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="pva7" data-proto-datepicker>
@@ -10052,7 +10099,7 @@
       </article>
 
       <!-- Stepper progress (Pro) -->
-      <article class="card" data-proto-card data-cat="essential" data-seq="66" data-pro="true" data-pro-id="stepper-progress">
+      <article class="card" data-proto-card data-cat="essential ds" data-seq="66" data-pro="true" data-pro-id="stepper-progress">
         <div class="card-stage">
           <div class="stage-inner stage-inner--no-btn">
             <div class="pv9r" data-proto-stepper>
@@ -15146,7 +15193,9 @@ export function Surface({ open, children }) {
         var btn = box.querySelector(".p53-btn");
         var tip = box.querySelector(".p53-tip");
         var code = box.querySelector(".p53-code");
-        if (!btn || !tip) return;
+        if (!btn) return;
+        // The card shows no tooltip; a detached one keeps the label logic intact.
+        if (!tip) { tip = document.createElement("div"); tip.innerHTML = "<span>Copy</span>"; }
         var text = tip.querySelector("span");
         var ctx = document.createElement("canvas").getContext("2d");
         var hover = false;
