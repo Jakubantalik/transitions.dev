@@ -6537,6 +6537,53 @@
     html[data-theme="dark"] .p53-btn { background: rgba(255, 255, 255, 0.07); color: #a3a3a8; }
     html[data-theme="dark"] .p53-btn:hover { background: rgba(255, 255, 255, 0.1); color: #ededed; }
     html[data-theme="dark"] .p53-btn:focus-visible { outline-color: #a5a5a5; }
+
+    /* DS cards: secondary buttons share the Animate button fill, in every
+       state, so they read as the same quiet control. */
+    .card-stage .p39-btn--secondary,
+    .card-stage .p41-btn,
+    .card-stage .p44-btn--secondary,
+    .card-stage .pv7m {
+      color: var(--animate-text);
+      background-color: var(--animate-bg-tint);
+      background-image: linear-gradient(90deg, var(--animate-bg) 0%, var(--animate-bg) 100%);
+    }
+    @media (hover: hover) {
+    .card-stage .p39-btn--secondary:hover,
+    .card-stage .p41-btn:hover,
+    .card-stage .p44-btn--secondary:hover,
+    .card-stage .pv7m:hover {
+      background-color: var(--animate-bg-tint);
+      background-image: linear-gradient(90deg, var(--animate-bg) 0%, var(--animate-bg) 100%);
+      filter: brightness(0.98);
+    }
+    }
+    .card-stage .p39-btn--secondary:active,
+    .card-stage .p41-btn:active,
+    .card-stage .p44-btn--secondary:active,
+    .card-stage .pv7m:active {
+      background-color: var(--animate-bg-tint);
+      background-image: linear-gradient(90deg, var(--animate-bg) 0%, var(--animate-bg) 100%);
+      filter: brightness(0.95);
+    }
+    html[data-theme="dark"] .card-stage .p39-btn--secondary,
+    html[data-theme="dark"] .card-stage .p41-btn,
+    html[data-theme="dark"] .card-stage .p44-btn--secondary,
+    html[data-theme="dark"] .card-stage .pv7m {
+      color: var(--animate-text);
+      background: var(--animate-bg);
+      filter: none;
+    }
+    @media (hover: hover) {
+    html[data-theme="dark"] .card-stage .p39-btn--secondary:hover,
+    html[data-theme="dark"] .card-stage .p41-btn:hover,
+    html[data-theme="dark"] .card-stage .p44-btn--secondary:hover,
+    html[data-theme="dark"] .card-stage .pv7m:hover { background: var(--animate-bg-hover); filter: none; }
+    }
+    html[data-theme="dark"] .card-stage .p39-btn--secondary:active,
+    html[data-theme="dark"] .card-stage .p41-btn:active,
+    html[data-theme="dark"] .card-stage .p44-btn--secondary:active,
+    html[data-theme="dark"] .card-stage .pv7m:active { background: var(--animate-bg-pressed); filter: none; }
     html[data-theme="dark"] .p53-tip {
       background: #181818;
       color: #e3e3e3;
@@ -11447,13 +11494,12 @@ jobs:
                 <svg class="p53-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                 <svg class="p53-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
               </button>
-              <div class="p53-tip" data-state="closed" role="status"><span>Copy</span></div>
             </div>
           </div>
         </div>
         <div class="card-meta">
           <div class="card-title">Copy to clipboard</div>
-          <div class="card-subtitle">Icon swaps to a check, tooltip says Copied</div>
+          <div class="card-subtitle">Icon swaps to a check, then back</div>
         </div>
         <button type="button" class="card-copy" aria-label="Copy Copy to clipboard CSS" data-copy-key="p53">
           <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -16652,7 +16698,9 @@ export function Surface({ open, children }) {
         var btn = box.querySelector(".p53-btn");
         var tip = box.querySelector(".p53-tip");
         var code = box.querySelector(".p53-code");
-        if (!btn || !tip) return;
+        if (!btn) return;
+        // The card shows no tooltip; a detached one keeps the label logic intact.
+        if (!tip) { tip = document.createElement("div"); tip.innerHTML = "<span>Copy</span>"; }
         var text = tip.querySelector("span");
         var ctx = document.createElement("canvas").getContext("2d");
         var hover = false;
