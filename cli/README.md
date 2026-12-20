@@ -8,7 +8,7 @@ npx transitions-dev add card-resize       # add a free transition (instant)
 npx transitions-dev add --free            # add every free transition (no account)
 
 npx transitions-dev add --pro             # add every Pro recipe (signs you in if needed)
-npx transitions-dev skill                 # install the Pro transitions as an agent skill
+npx transitions-dev skill                 # install the Pro agent skill: all free + Pro transitions
 npx transitions-dev logout               # sign out
 ```
 

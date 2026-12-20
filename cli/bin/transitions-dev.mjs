@@ -5,7 +5,7 @@
 //   npx transitions-dev add card-resize       add a transition (free = instant)
 //   npx transitions-dev add --free            add every free transition
 //   npx transitions-dev add --pro             add everything incl. Pro (auto-login)
-//   npx transitions-dev skill                 install the Pro agent skill (auto-login)
+//   npx transitions-dev skill                 install the Pro agent skill: whole library, free + Pro (auto-login)
 //   npx transitions-dev login                 authenticate (opens the browser)
 //   npx transitions-dev logout                sign out
 //   npx transitions-dev whoami                show login status
@@ -226,9 +226,10 @@ async function fetchRecipe(id, variant, token) {
   return res.text();
 }
 
-// `skill` — install the Pro transitions as an agent skill. Verifies entitlement
+// `skill` installs the whole library as an agent skill. Verifies entitlement
 // (device-flow login), downloads every Pro recipe (all variants) into the skill's
-// recipes/ folder, and writes a SKILL.md the agent can load. Delivery is gated;
+// recipes/ folder, adds every free recipe from this package, and writes a
+// SKILL.md the agent can load. Delivery is gated;
 // once written, the files are yours (matches the "keep what you download" terms).
 async function cmdSkill() {
   const creds = await ensureSignedIn("The Pro skill");
@@ -258,34 +259,54 @@ async function cmdSkill() {
   }
   if (!files) die("Nothing was written.");
 
-  writeFileSync(join(skillDir, "SKILL.md"), buildSkillMd(pro));
-  log(c.green("✓ ") + `Installed the ${c.bold("Transitions Pro")} skill ${c.blue("(" + files + " recipes)")} → ${c.dim(skillDir)}`);
+  // The Pro skill holds the whole library: every free transition ships in this
+  // package, so it goes in next to the Pro ones (CSS variant, as on the site).
+  const free = loadFreeManifest();
+  let freeFiles = 0;
+  for (const t of free) {
+    let md;
+    try { md = readFileSync(join(PKG_DIR, "free", t.slug + ".md"), "utf8"); } catch { continue; }
+    const dir = join(recipesDir, t.slug);
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "css.md"), md);
+    freeFiles++;
+  }
+
+  writeFileSync(join(skillDir, "SKILL.md"), buildSkillMd(pro, free));
+  log(c.green("✓ ") + `Installed the ${c.bold("Transitions Library Pro")} skill: ${c.bold(pro.length + free.length + " transitions")} ${c.blue("(" + pro.length + " Pro, " + free.length + " free; " + (files + freeFiles) + " files)")} → ${c.dim(skillDir)}`);
   log(c.dim("Reload your agent's skills to pick it up."));
 }
 
-function buildSkillMd(pro) {
-  const list = pro
-    .map((t) => `- **${t.id}** — \`recipes/${t.id}/\` (${(t.variants || []).join(", ")})`)
+function buildSkillMd(pro, free = []) {
+  const proList = pro
+    .map((t) => `- **${t.id}** (Pro): \`recipes/${t.id}/\` (${(t.variants || []).join(", ")})`)
+    .join("\n");
+  const freeList = free
+    .map((t) => `- **${t.slug}**: ${t.name}, \`recipes/${t.slug}/css.md\``)
     .join("\n");
   return `---
 name: transitions-pro
 license: Free for personal and commercial use in your own projects; see https://transitions.dev/terms.html (no redistribution of the library itself)
-description: Premium transitions.dev recipes — production-ready UI transitions with CSS, React, and TypeScript variants. Use when building modals, panels, cards, image viewers, confetti bursts, and other polished motion.
+description: The whole transitions.dev library for your coding agent, ${pro.length + free.length} production-ready UI transitions. ${pro.length} Pro recipes with CSS, React and TypeScript variants (card stack hover, confetti burst, smoky dissolve, gooey plus menu, image open tilt, organic shimmer, spinner check morph, icon morph, sidebar collapse, date picker, stepper progress and more) plus all ${free.length} free recipes in CSS (dropdowns, modals, panels, tabs, tooltips, toasts, accordions, buttons, inputs, checkboxes, loaders, number changes, text swaps and more). Use when adding or polishing any UI transition, open / close motion, hover or press state, loading state or micro-interaction.
 ---
 
-# Transitions Pro
+# Transitions Library Pro
 
-Premium transitions from transitions.dev. Each folder under \`recipes/\` holds a
-transition's variants (\`css.md\`, \`react.md\`, \`typescript.md\`).
+Every transition from transitions.dev: ${pro.length} Pro and ${free.length} free. Each folder under
+\`recipes/\` holds a transition's variants (\`css.md\`, and \`react.md\` / \`typescript.md\`
+for Pro).
 
-## Available transitions
-${list}
+## Pro transitions
+${proList}
+
+## Free transitions
+${freeList}
 
 ## How to apply one
-1. Pick the transition that matches the effect the user wants.
-2. Open \`recipes/<id>/<variant>.md\` for the target framework.
+1. Pick the transition that matches the effect the user wants. Prefer a Pro recipe when one fits better.
+2. Open \`recipes/<id>/<variant>.md\` for the target framework (free recipes are CSS, which works in any framework).
 3. Paste the snippet and set the documented \`--<name>-*\` custom properties / hook props.
-4. Every recipe already guards \`prefers-reduced-motion\` — keep that intact.
+4. Every recipe already guards \`prefers-reduced-motion\`; keep that intact.
 
 Run \`npx transitions-dev skill\` again to refresh these recipes after updates.
 `;
@@ -344,7 +365,7 @@ ${c.bold("Commands")}
   add <name>               add a transition (free is instant; Pro needs login)
   add --free               add every free transition at once
   add --pro                add everything incl. Pro recipes (signs you in if needed)
-  skill                    install the Pro transitions as an agent skill
+  skill                    install the Pro agent skill (all free + Pro transitions)
   login                    sign in (opens the browser)
   logout                   sign out
   whoami                   show login status
