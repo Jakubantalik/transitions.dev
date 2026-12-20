@@ -1,0 +1,65 @@
+
+  /* ── Semantic motion tokens ──────────────────────────────────
+     Components read these, not the primitives above, so a team can
+     retune one intent ("every overlay exit") in one line. Recipe
+     variables in this skill are already wired to them; the values
+     below equal the recipes' tuned defaults, so wiring changes
+     nothing until you change a token. Values off the primitive
+     scale (120ms, 200ms, 100ms, 300ms) were tuned in the lab and
+     stay literal on purpose. */
+
+  /* Pointer */
+  --motion-hover-in: 120ms;                       /* hover background / color in */
+  --motion-hover-out: 200ms;                      /* hover out, softer than in */
+  --motion-press: var(--duration-micro);          /* press down */
+  --motion-release: var(--duration-quick);        /* release back to rest */
+  --motion-press-scale: 0.97;                     /* text buttons */
+  --motion-press-scale-icon: 0.95;                /* icon buttons, never lower */
+
+  /* Surfaces */
+  --motion-overlay-enter: var(--duration-fast);   /* dropdown, popover, select, dialog open */
+  --motion-overlay-exit: var(--duration-quick);   /* their close */
+  --motion-sheet-enter: var(--duration-slow);     /* sheet, drawer open */
+  --motion-sheet-exit: var(--duration-fast);      /* sheet, drawer close */
+  --motion-toast-enter: var(--duration-medium);   /* toast, banner stack in */
+  --motion-toast-exit: var(--duration-fast);      /* toast, banner stack out */
+
+  /* In-place changes */
+  --motion-swap: var(--duration-quick);           /* text swap, helper text */
+  --motion-swap-icon: var(--duration-fast);       /* icon swap */
+  --motion-slide: var(--duration-fast);           /* tabs pill, pagination, page slide, carousel dot */
+  --motion-collapse: var(--duration-fast);        /* accordion, collapsible (same both ways) */
+
+  /* Collections */
+  --motion-list-enter: var(--duration-fast);      /* row / item enters */
+  --motion-list-exit: var(--duration-quick);      /* row / item fades out */
+  --motion-list-collapse: 200ms;                  /* the gap folds after the fade */
+  --motion-stagger: var(--duration-stagger);      /* per item, total under ~300ms */
+
+  /* Feedback */
+  --motion-indicator-in: var(--duration-quick);   /* spinner, loader appears */
+  --motion-indicator-out: 100ms;                  /* and leaves */
+  --motion-feedback-delay: 300ms;                 /* wait before showing a spinner */
+  --motion-feedback-min: 500ms;                   /* once shown, keep it this long */
+
+  /* Easing, distance, blur */
+  --motion-ease: var(--ease-smooth-out);          /* default for anything that moves */
+  --motion-ease-exit: var(--motion-ease);         /* exits; never a bounce */
+  --motion-ease-swap: ease-in-out;                /* cross-fades and swaps (literal: Tailwind v4 redefines --ease-in-out) */
+  --motion-ease-pop: var(--ease-bounce);          /* entrances that land: radio dot, badge, star */
+  --motion-ease-drawer: cubic-bezier(0.32, 0.72, 0, 1); /* drag release on sheets, carousels */
+  --motion-distance-enter: var(--distance-micro); /* small travel for rows, labels, helper text */
+  --motion-blur-swap: var(--blur-small);          /* cross-blur on swaps */
+}
+
+/* Reduced motion: spatial tokens go neutral, timing stays so state
+   changes still read. Every recipe also ships its own guard. */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-press-scale: 1;
+    --motion-press-scale-icon: 1;
+    --motion-distance-enter: 0px;
+    --motion-blur-swap: 0px;
+    --motion-ease-pop: var(--motion-ease);
+  }
+}

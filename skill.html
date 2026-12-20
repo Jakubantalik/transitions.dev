@@ -38,20 +38,20 @@
   <meta property="og:site_name" content="Transitions.dev" />
   <meta property="og:url" content="https://transitions.dev/skill.html" />
   <meta property="og:locale" content="en_US" />
-  <meta property="og:title" content="Transitions.dev Skill — Teach your AI about product motion" />
+  <meta property="og:title" content="Transitions.dev Skills: a set of skills for UI motion" />
   <meta property="og:description" content="Transitions.dev Skill teaches your AI about product motion. Works with Claude Code, Cursor, GitHub Copilot, Codex, and Gemini CLI." />
-  <meta property="og:image" content="https://transitions.dev/assets/og-skill.jpg?v=1" />
-  <meta property="og:image:secure_url" content="https://transitions.dev/assets/og-skill.jpg?v=1" />
+  <meta property="og:image" content="https://transitions.dev/assets/og-skill.jpg?v=2" />
+  <meta property="og:image:secure_url" content="https://transitions.dev/assets/og-skill.jpg?v=2" />
   <meta property="og:image:type" content="image/jpeg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content="Transitions.dev Skill — Teach your AI about product motion" />
+  <meta property="og:image:alt" content="Transitions.dev Skills: a set of skills for UI motion" />
 
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Transitions.dev Skill — Teach your AI about product motion" />
+  <meta name="twitter:title" content="Transitions.dev Skills: a set of skills for UI motion" />
   <meta name="twitter:description" content="Transitions.dev Skill teaches your AI about product motion. Works with Claude Code, Cursor, GitHub Copilot, Codex, and Gemini CLI." />
-  <meta name="twitter:image" content="https://transitions.dev/assets/og-skill.jpg?v=1" />
-  <meta name="twitter:image:alt" content="Transitions.dev Skill — Teach your AI about product motion" />
+  <meta name="twitter:image" content="https://transitions.dev/assets/og-skill.jpg?v=2" />
+  <meta name="twitter:image:alt" content="Transitions.dev Skills: a set of skills for UI motion" />
 
   <link rel="preload" as="font" type="font/woff2" href="assets/fonts/inter-latin.woff2" crossorigin />
   <link rel="stylesheet" href="assets/fonts/fonts.css" />
@@ -87,7 +87,7 @@
           "inLanguage": "en",
           "primaryImageOfPage": {
             "@type": "ImageObject",
-            "url": "https://transitions.dev/assets/og-skill.jpg?v=1",
+            "url": "https://transitions.dev/assets/og-skill.jpg?v=2",
             "width": 1200,
             "height": 630
           }
@@ -4011,6 +4011,770 @@
     @media (max-width: 380px) {
       .nav-get-pro { padding: 0 10px; font-size: 13px; }
     }
+
+    /* ============================================================ */
+    /* Skill cards + detail dialogs                                 */
+    /* ============================================================ */
+    /* Three skill cards under the hero. They borrow the library
+       .card surface (radius, fill, ring, dark material) and swap its
+       fixed 320x344 box for a fluid grid cell. Each card links to
+       its own page, skill-detail.html?skill=<id>. */
+    .skill-cards-section {
+      width: 100%;
+      max-width: 1100px;
+      margin: 8px auto 0;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      scroll-margin-top: 80px;
+    }
+    .skill-cards-head {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .skill-cards-note {
+      margin: 0;
+      font-size: 14px;
+      line-height: 22px;
+      color: #3f3f3f;
+    }
+    html[data-theme="dark"] .skill-cards-note { color: #cfcfcf; }
+    /* Five cards: Pro and Library side by side on a wide first row,
+       then Polish, Design system and Generative three across. */
+    .skill-cards {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+      gap: 16px;
+    }
+    .skill-cards > .skill-card { grid-column: span 2; }
+    .skill-cards > .skill-card:nth-child(-n + 2) { grid-column: span 3; }
+    .card.skill-card {
+      text-decoration: none;
+      appearance: none;
+      border: 0;
+      margin: 0;
+      padding: 12px;
+      width: auto;
+      height: auto;
+      min-height: 0;
+      max-height: none;
+      display: flex;
+      flex-direction: column;
+      font: inherit;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+      transition:
+        box-shadow 0.15s ease,
+        background-color 0.2s ease,
+        transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .card.skill-card:active { transform: scale(0.99); transition-duration: 0.15s, 0.2s, 80ms; }
+    .card.skill-card:focus-visible {
+      outline: 2px solid var(--icon-color);
+      outline-offset: 2px;
+    }
+    .skill-card-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 200px;
+      border-radius: 14px;
+      overflow: hidden;
+      background: var(--stage-bg);
+      color: var(--text);
+    }
+    .skill-card-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      box-shadow: inset 0 0 0 1px var(--stage-border);
+      pointer-events: none;
+    }
+    html[data-theme="dark"] .skill-card-stage { background: #131313; }
+    html[data-theme="dark"] .skill-card-stage::after {
+      box-shadow: inset 0 0 0 1px rgba(191, 192, 203, 0.08);
+    }
+    .skill-card-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 16px 8px 6px;
+    }
+    .skill-card-text {
+      flex: 1 1 auto;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .skill-card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+    .skill-card > .skill-pill {
+      position: absolute;
+      top: 22px;
+      left: 22px;
+      z-index: 1;
+    }
+    /* Subtitles are exact copy, so they wrap to a second line on
+       narrow cards instead of being cut off. */
+    .skill-card-text .card-subtitle {
+      text-wrap: pretty;
+    }
+    /* Titles are exact copy too: they wrap rather than being cut off. */
+    .skill-card-title-row .card-title {
+      text-wrap: pretty;
+    }
+    .skill-card-arrow {
+      flex: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(0, 0, 0, 0.04);
+      color: var(--icon-color-muted);
+      transition:
+        background-color 150ms ease,
+        color 150ms ease,
+        transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="dark"] .skill-card-arrow { background: rgba(255, 255, 255, 0.06); }
+    .skill-card-arrow svg { width: 16px; height: 16px; display: block; }
+    @media (hover: hover) {
+      .card.skill-card:hover .skill-card-arrow {
+        color: var(--icon-color);
+        background: rgba(0, 0, 0, 0.06);
+        transform: translateX(2px);
+      }
+      html[data-theme="dark"] .card.skill-card:hover .skill-card-arrow { background: rgba(255, 255, 255, 0.1); }
+    }
+
+    /* Status pill: "Free", plus a variant with a breathing dot. */
+    .skill-pill {
+      flex: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 20px;
+      padding: 0 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+      line-height: 20px;
+      white-space: nowrap;
+      color: #3f3f3f;
+      background: rgba(0, 0, 0, 0.05);
+    }
+    html[data-theme="dark"] .skill-pill { color: #cfcfcf; background: rgba(255, 255, 255, 0.08); }
+    .skill-pill--progress { color: #8a5300; background: rgba(245, 158, 11, 0.14); }
+    html[data-theme="dark"] .skill-pill--progress { color: #f6c063; background: rgba(245, 158, 11, 0.16); }
+    .skill-pill-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: currentColor;
+      animation: skill-pill-breathe 1.6s ease-in-out infinite;
+    }
+    @keyframes skill-pill-breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+
+    /* Pro pill: the site's blue "Pro" badge (pro-client.js .card-pro-badge). */
+    .skill-pill--pro {
+      height: 18px;
+      padding: 0 6px;
+      border-radius: 50px;
+      line-height: 1.4;
+      background: rgba(0, 115, 255, 0.06);
+      color: rgba(0, 83, 227, 0.8);
+      box-shadow:
+        0 1px 3px rgba(0, 0, 0, 0.04),
+        inset 0 0 0 1px rgba(0, 101, 208, 0.1),
+        inset 0 -1px 0 0 rgba(0, 0, 0, 0.06),
+        inset 0 0 0 1px rgba(196, 196, 196, 0.1);
+    }
+    html[data-theme="dark"] .skill-pill--pro {
+      background: rgba(0, 115, 255, 0.16);
+      color: rgba(122, 168, 255, 0.95);
+    }
+    .skill-card > .skill-pill--pro { top: 23px; }
+
+    /* Card thumbnails: real library prototypes, not mockups, all held
+       still (nothing animates or loops). Pro and Library are mini bentos
+       of their transitions at rest. Polish is a menu with its motion
+       tokens pinned around it. Design system shows a still from the
+       design system video;
+       Generative is a still of the ui-generation runtime's overlay.
+       Classes and variables carry an skx- prefix so they never meet the
+       rest of the page. The cards are links, so the demos are spans that
+       take no pointer input. */
+    .skill-card-stage {
+      --skx-pv6r: 50%;
+      --skx-pv6b: 150%;
+      --skx-pv6d: 0.7;
+      --skx-pv6q: 6px;
+      --skx-p16-text-muted: rgba(15, 15, 15, 0.8);
+      --skx-p16-text-active: #0f0f0f;
+      --skx-p16-bar-bg: #f1f1f1;
+      --skx-p16-pill-bg: #ffffff;
+    }
+    html[data-theme="dark"] .skill-card-stage {
+      --skx-p16-text-muted: rgba(193, 193, 193, 0.8);
+      --skx-p16-text-active: #fff;
+      --skx-p16-bar-bg: #202020;
+      --skx-p16-pill-bg: #454545;
+    }
+    .skx-demo { pointer-events: none; user-select: none; }
+
+    /* Pro: Get Pro button, from library.html (pro-preview-css). */
+    .skx-pv6u{appearance:none;border:0;cursor:pointer;position:relative;display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:50px;background:var(--surface-bg);box-shadow:0 0 0 1px rgba(0,0,0,0.06) inset,0 -1px 0 0 rgba(0,0,0,0.10) inset,0 0 0 1px rgba(0,0,0,0.06) inset,0 1px 3px 0 rgba(0,0,0,0.04);font-family:var(--font-sans);font-weight:500;font-size:13px;line-height:1.4;color:var(--text);white-space:nowrap;user-select:none;overflow:hidden;-webkit-tap-highlight-color:transparent;}
+    html[data-theme="dark"] .skx-pv6u{box-shadow:var(--material-shadow);}
+    .skx-pv6u::before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background-image:url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.88'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(0.34726 -1.3118e-7 8.6482e-7 0.89585 33.5 21)'><stop stop-color='rgba(0,110,245,1)' offset='0'/><stop stop-color='rgba(0,110,245,0)' offset='1'/></radialGradient></defs></svg>"),url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.5'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-1.3 0.25 -1.2633 -2.7471 33.5 21)'><stop stop-color='rgba(0,110,245,1)' offset='0'/><stop stop-color='rgba(0,110,245,0)' offset='1'/></radialGradient></defs></svg>"),url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)' opacity='0.4'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(1.05 -0.8 0.46018 3.6184 33.5 21)'><stop stop-color='rgba(204,0,167,1)' offset='0'/><stop stop-color='rgba(170,0,204,0)' offset='0.71709'/></radialGradient></defs></svg>"),url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.51067 -3.3275e-16 -4.3352e-14 -1.1396 33.5 21)'><stop stop-color='rgba(204,0,167,1)' offset='0'/><stop stop-color='rgba(170,0,204,0)' offset='1'/></radialGradient></defs></svg>"),url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.45 -0.75 1.9052 -0.7091 33.5 21)'><stop stop-color='rgba(255,173,85,1)' offset='0'/><stop stop-color='rgba(255,173,85,0)' offset='1'/></radialGradient></defs></svg>"),url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(1.25 -0.35 -0.4013 3.5959 33.5 21)'><stop stop-color='rgba(0,204,68,1)' offset='0'/><stop stop-color='rgba(0,196,102,0.75)' offset='0.25'/><stop stop-color='rgba(0,187,136,0.5)' offset='0.5'/><stop stop-color='rgba(0,170,204,0)' offset='1'/></radialGradient></defs></svg>"),url("data:image/svg+xml;utf8,<svg viewBox='0 0 67 42' xmlns='http://www.w3.org/2000/svg' preserveAspectRatio='none'><rect x='0' y='0' height='100%' width='100%' fill='url(%23grad)'/><defs><radialGradient id='grad' gradientUnits='userSpaceOnUse' cx='0' cy='0' r='10' gradientTransform='matrix(-0.87391 0.73043 -4.1482 -1.9503 33.5 21)'><stop stop-color='rgba(0,170,204,1)' offset='0'/><stop stop-color='rgba(0,170,204,0)' offset='1'/></radialGradient></defs></svg>");background-size:180% 180%,180% 180%,180% 180%,180% 180%,180% 180%,180% 180%,180% 180%;background-repeat:no-repeat;-webkit-mask-image:radial-gradient(ellipse 46% 46% at 50% 50%,transparent var(--skx-pv6r),black calc(var(--skx-pv6r) + var(--skx-pv6b)));mask-image:radial-gradient(ellipse 46% 46% at 50% 50%,transparent var(--skx-pv6r),black calc(var(--skx-pv6r) + var(--skx-pv6b)));opacity:var(--skx-pv6d);filter:saturate(1.3) blur(var(--skx-pv6q));background-position:100% 0%,0% 50%,100% 50%,0% 100%,0% 0%,50% 0%,50% 100%;}
+    .skx-pv6m{position:relative;z-index:1;}
+
+    /* Library: Tabs sliding (Prototype 16), held on its first tab. The
+       active tab carries the indicator pill itself, so nothing moves. */
+    .skx-p16-tabs {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px;
+      border-radius: 48px;
+      background: var(--skx-p16-bar-bg);
+    }
+    .skx-p16-tab {
+      position: relative;
+      box-sizing: border-box;
+      display: inline-flex;
+      align-items: center;
+      height: 30px;
+      padding: 4px 12px;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      color: var(--skx-p16-text-muted);
+      border-radius: 48px;
+      white-space: nowrap;
+    }
+    .skx-p16-tab[data-active="true"] {
+      color: var(--skx-p16-text-active);
+      background: var(--skx-p16-pill-bg);
+    }
+
+    /* Design system: a still of the component board from the design
+       system transitions video. The image is light only, so dark mode
+       dims it a little. */
+    .skx-ds-cover {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: inherit;
+      display: block;
+    }
+    html[data-theme="dark"] .skx-ds-cover { filter: brightness(0.86); }
+
+    /* Generative: a still of the ui-generation runtime (skills/
+       transitions-ui-generation/ui-generation.js, variant "generation")
+       tracing this card, taken at t+1.30s: the dotted wireframe, corner
+       handles and size labels, with the card faint underneath. The
+       overlay markup is the runtime's own; ui-generation.css styles it
+       for light and dark. */
+    .skx-gen-card {
+      box-sizing: border-box;
+      width: 172px;
+      padding: 12px;
+      border-radius: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      text-align: left;
+      font-family: var(--font-sans);
+      background: var(--surface-bg);
+      color: var(--text);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.07),
+        0 8px 32px -4px rgba(0, 0, 0, 0.08),
+        0 1px 3px 0 rgba(0, 0, 0, 0.07);
+    }
+    html[data-theme="dark"] .skx-gen-card {
+      background: #1d1d1d;
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.08), 0 8px 32px -4px rgba(0, 0, 0, 0.4);
+    }
+    .skx-gen-head { display: flex; align-items: center; gap: 8px; }
+    .skx-gen-avatar {
+      flex: none;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #d9d9d9, #f2f2f2);
+    }
+    html[data-theme="dark"] .skx-gen-avatar { background: linear-gradient(135deg, #3a3a3a, #262626); }
+    .skx-gen-name { display: block; font-size: 12px; line-height: 16px; font-weight: 500; }
+    .skx-gen-meta { display: block; font-size: 11px; line-height: 14px; color: var(--text-muted); }
+    .skx-gen-amount {
+      font-size: 20px;
+      line-height: 24px;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      font-variant-numeric: tabular-nums;
+    }
+    .skx-gen-btn {
+      height: 28px;
+      border-radius: 28px;
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 500;
+      background: #17181c;
+      color: #fff;
+    }
+    html[data-theme="dark"] .skx-gen-btn { background: #fff; color: #0d0d0d; }
+    .skx-gen-still { position: relative; display: block; }
+    .skx-gen-still .skx-gen-card { opacity: 0.16; }
+    .skx-gen-still .t-gen { left: 0; top: 0; width: 172px; height: 126px; z-index: auto; }
+
+    /* Library: a mini bento of real free transitions, in the style of
+       the "What you will get" bento on pro.html: small library cards
+       laid out on a fixed track that is centred in the stage, so the
+       stage crops the outer cards at every width. Menu dropdown (open),
+       Tabs sliding (on Plan), Number subtle change and Notification badge,
+       each in its resting state from library.html. */
+    .skx-bento {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 620px;
+      height: 220px;
+      transform: translate(-50%, -50%);
+    }
+    .skx-mini {
+      position: absolute;
+      display: block;
+      box-sizing: border-box;
+      padding: 6px;
+      border-radius: 16px;
+      background: var(--card-bg);
+      box-shadow:
+        var(--card-shadow),
+        inset 0 0 0 1px var(--card-border),
+        inset 0 -1px 0 0 var(--card-border);
+    }
+    html[data-theme="dark"] .skx-mini {
+      background: #181818;
+      box-shadow:
+        0 1px 3px 0 rgba(0, 0, 0, 0.04),
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+        inset 0 0 0 1px rgba(196, 196, 196, 0.07);
+    }
+    .skx-mini-stage {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      height: 100%;
+      border-radius: 11px;
+      background: var(--stage-bg);
+      overflow: hidden;
+    }
+    html[data-theme="dark"] .skx-mini-stage { background: #131313; }
+    .skx-mini--dropdown { left: 8px;   top: 60px;  width: 172px; height: 150px; }
+    .skx-mini--tabs     { left: 196px; top: 16px;  width: 228px; height: 112px; }
+    .skx-mini--number   { left: 196px; top: 144px; width: 228px; height: 112px; }
+    .skx-mini--bell     { left: 440px; top: 52px;  width: 172px; height: 150px; }
+    .skx-mini-menu {
+      position: relative;
+      display: block;
+      width: 128px;
+      height: 76px;
+      border-radius: 10px;
+      background: var(--material-bg);
+      box-shadow: var(--material-shadow);
+    }
+    .skx-mini-sk {
+      position: absolute;
+      left: 11px;
+      height: 8px;
+      border-radius: 3px;
+      background: var(--skeleton);
+    }
+    .skx-mini-sk--1 { top: 14px; width: 94px; }
+    .skx-mini-sk--2 { top: 34px; width: 71px; }
+    .skx-mini-sk--3 { top: 54px; width: 105px; }
+    .skx-mini-number {
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 30px;
+      line-height: 36px;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+    }
+    /* The number card is cropped by the stage's bottom edge, so its
+       figure sits near the top of the mini stage. */
+    .skx-mini--number .skx-mini-stage { align-items: flex-start; padding-top: 10px; box-sizing: border-box; }
+    /* Phones: shrink the track so the outer cards still peek in. */
+    @media (max-width: 639px) {
+      .skx-bento { transform: translate(-50%, -50%) scale(0.74); }
+    }
+    .skx-mini-bell {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 40px;
+      color: var(--text);
+      background: var(--material-bg);
+      box-shadow:
+        0 1px 0 0 rgba(0, 0, 0, 0.04),
+        0 0 0 1px rgba(0, 0, 0, 0.04),
+        0 2px 3px 0 rgba(0, 0, 0, 0.04);
+    }
+    html[data-theme="dark"] .skx-mini-bell {
+      background: #181818;
+      box-shadow:
+        inset 0 1px 0 0 rgba(255, 255, 255, 0.04),
+        inset 0 0 0 1px rgba(196, 196, 196, 0.08);
+    }
+    .skx-mini-bell svg { width: 16px; height: 16px; display: block; }
+    .skx-mini-badge {
+      position: absolute;
+      top: -6px;
+      right: -8px;
+      width: 20px;
+      height: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background-image: linear-gradient(-51.52deg, rgb(238, 41, 51) 13.929%, rgb(236, 2, 72) 112.7%);
+      color: #ffffff;
+      font-family: var(--font-sans);
+      font-weight: 500;
+      font-size: 11.744px;
+      line-height: 1;
+      box-shadow:
+        0 0.338px 1.351px 0 rgba(0, 0, 0, 0.17),
+        0 0.676px 2.703px 0 rgba(0, 0, 0, 0.04),
+        inset 0 -0.338px 0 0 rgba(0, 0, 0, 0.16);
+    }
+
+    /* Pro: the same mini bento with Pro transitions from the pro.html
+       bento, each at rest: Card stack (pro2, resting fan), Toast (p22,
+       open), Organic shimmer (pro3, band held mid sweep) and the Get Pro
+       button (pv6, glow held on one frame). */
+    .skill-card-stage--pro {
+      --skx-pro3-band-span: 26%;
+      --skx-pro3-shimmer-opacity: 1;
+      --skx-pro3-glow-blur: 20px;
+      --skx-pro3-glow-strength: 0.7;
+      --skx-pro3-ring-strength: 1;
+    }
+    /* The outer cards are cropped, so each one's preview sits toward
+       the stage's visible side. */
+    .skx-mini--shimmer { left: 8px;   top: 60px;  width: 172px; height: 150px; }
+    .skx-mini--toast   { left: 196px; top: 16px;  width: 228px; height: 112px; }
+    .skx-mini--getpro  { left: 196px; top: 144px; width: 228px; height: 112px; }
+    .skx-mini--stack   { left: 440px; top: 52px;  width: 172px; height: 150px; }
+    .skx-mini--shimmer .skx-mini-stage { justify-content: flex-end; padding-right: 12px; box-sizing: border-box; }
+    .skx-mini--stack .skx-mini-stage { justify-content: flex-start; padding-left: 8px; box-sizing: border-box; }
+    .skx-mini--getpro .skx-mini-stage { align-items: flex-start; padding-top: 12px; box-sizing: border-box; }
+    .skx-pro2-stack { position: relative; display: block; width: 120px; height: 120px; flex-shrink: 0; }
+    .skx-pro2-card {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 78px;
+      height: 78px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: var(--card-bg);
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.06),
+        0 2px 6px rgba(0, 0, 0, 0.05),
+        0 4px 42px rgba(0, 0, 0, 0.06);
+      translate: var(--cx) var(--cy);
+      rotate: var(--rot);
+      opacity: var(--card-op, 1);
+    }
+    .skx-pro2-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .skx-p22-toast {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 188px;
+      height: 42px;
+      padding: 0 14px;
+      box-sizing: border-box;
+      border-radius: 52px;
+      background: var(--surface-bg);
+      box-shadow: var(--material-shadow);
+    }
+    html[data-theme="dark"] .skx-p22-toast { background: #1d1d1d; }
+    .skx-p22-avatar { flex: 0 0 auto; width: 20px; height: 20px; border-radius: 50%; background: var(--skeleton); }
+    .skx-p22-bar { width: 118px; height: 12px; border-radius: 4px; background: var(--skeleton); }
+    .skx-mini--shimmer .skx-pro3-square { width: 116px; height: 116px; }
+    /* Organic shimmer (pro3, from pro.html): wavy colour band plus a phase-locked edge beam. */
+    .skx-pro3-square {
+      position: relative;
+      width: 142px;
+      height: 142px;
+      border-radius: 12px;
+      background: #eeeeee;
+      overflow: hidden;
+      isolation: isolate;
+      flex-shrink: 0;
+    }
+    html[data-theme="dark"] .skx-pro3-square { background: #222226; }
+    .skx-pro3-shimmer {
+      position: absolute;
+      inset: -20px;
+      filter: url(#skx-pro3-warp-band) blur(5px);
+      opacity: var(--skx-pro3-shimmer-opacity);
+      pointer-events: none;
+    }
+    .skx-pro3-shimmer-band {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 90px 70px at 20% 15%, rgba(40, 140, 255, 0.14), transparent),
+        radial-gradient(ellipse 80px 60px at 65% 25%, rgba(255, 50, 100, 0.13), transparent),
+        radial-gradient(ellipse 70px 80px at 30% 55%, rgba(50, 200, 80, 0.12), transparent),
+        radial-gradient(ellipse 90px 70px at 75% 65%, rgba(180, 40, 240, 0.13), transparent),
+        radial-gradient(ellipse 70px 60px at 45% 85%, rgba(255, 120, 40, 0.12), transparent),
+        radial-gradient(ellipse 60px 60px at 10% 85%, rgba(30, 185, 170, 0.11), transparent),
+        linear-gradient(rgba(90, 90, 100, 0.05), rgba(90, 90, 100, 0.05));
+      -webkit-mask-image: linear-gradient(
+        135deg, transparent 0%,
+        transparent calc(50% - var(--skx-pro3-band-span) * 0.8),
+        rgba(255, 255, 255, 0.25) calc(50% - var(--skx-pro3-band-span) * 0.45),
+        rgba(255, 255, 255, 0.7) calc(50% - var(--skx-pro3-band-span) * 0.18),
+        white 50%,
+        rgba(255, 255, 255, 0.7) calc(50% + var(--skx-pro3-band-span) * 0.18),
+        rgba(255, 255, 255, 0.25) calc(50% + var(--skx-pro3-band-span) * 0.45),
+        transparent calc(50% + var(--skx-pro3-band-span) * 0.8),
+        transparent 100%);
+      -webkit-mask-size: 280% 280%; -webkit-mask-repeat: no-repeat; -webkit-mask-position: 100% 100%;
+      mask-image: linear-gradient(
+        135deg, transparent 0%,
+        transparent calc(50% - var(--skx-pro3-band-span) * 0.8),
+        rgba(255, 255, 255, 0.25) calc(50% - var(--skx-pro3-band-span) * 0.45),
+        rgba(255, 255, 255, 0.7) calc(50% - var(--skx-pro3-band-span) * 0.18),
+        white 50%,
+        rgba(255, 255, 255, 0.7) calc(50% + var(--skx-pro3-band-span) * 0.18),
+        rgba(255, 255, 255, 0.25) calc(50% + var(--skx-pro3-band-span) * 0.45),
+        transparent calc(50% + var(--skx-pro3-band-span) * 0.8),
+        transparent 100%);
+      mask-size: 280% 280%; mask-repeat: no-repeat; mask-position: 100% 100%;
+      -webkit-mask-position: 50% 50%; mask-position: 50% 50%;
+      pointer-events: none;
+    }
+    .skx-pro3-edge {
+      position: absolute;
+      inset: -20px;
+      z-index: 1;
+      opacity: var(--skx-pro3-glow-strength);
+      pointer-events: none;
+      -webkit-mask-image: linear-gradient(
+        135deg, transparent 0%,
+        transparent calc(50% - var(--skx-pro3-band-span) * 1.4),
+        rgba(255, 255, 255, 0.06) calc(50% - var(--skx-pro3-band-span) * 1),
+        rgba(255, 255, 255, 0.18) calc(50% - var(--skx-pro3-band-span) * 0.6),
+        rgba(255, 255, 255, 0.45) calc(50% - var(--skx-pro3-band-span) * 0.25),
+        white 50%,
+        rgba(255, 255, 255, 0.5) calc(50% + var(--skx-pro3-band-span) * 0.18),
+        transparent calc(50% + var(--skx-pro3-band-span) * 0.35),
+        transparent 100%);
+      -webkit-mask-size: 280% 280%; -webkit-mask-repeat: no-repeat; -webkit-mask-position: 100% 100%;
+      mask-image: linear-gradient(
+        135deg, transparent 0%,
+        transparent calc(50% - var(--skx-pro3-band-span) * 1.4),
+        rgba(255, 255, 255, 0.06) calc(50% - var(--skx-pro3-band-span) * 1),
+        rgba(255, 255, 255, 0.18) calc(50% - var(--skx-pro3-band-span) * 0.6),
+        rgba(255, 255, 255, 0.45) calc(50% - var(--skx-pro3-band-span) * 0.25),
+        white 50%,
+        rgba(255, 255, 255, 0.5) calc(50% + var(--skx-pro3-band-span) * 0.18),
+        transparent calc(50% + var(--skx-pro3-band-span) * 0.35),
+        transparent 100%);
+      mask-size: 280% 280%; mask-repeat: no-repeat; mask-position: 100% 100%;
+      -webkit-mask-position: 50% 50%; mask-position: 50% 50%;
+    }
+    .skx-pro3-edge-ring, .skx-pro3-edge-glow, .skx-pro3-edge-bloom {
+      position: absolute; inset: 20px; border-radius: 12px; pointer-events: none;
+    }
+    .skx-pro3-edge-ring {
+      padding: 1px;
+      opacity: var(--skx-pro3-ring-strength);
+      background:
+        radial-gradient(ellipse 42px 24px at 33% -7.4%, rgba(255, 50, 100, 0.62), transparent),
+        radial-gradient(ellipse 36px 21px at 12% -5%, rgba(40, 140, 255, 0.48), transparent),
+        radial-gradient(ellipse 24px 42px at 2.1% 68.3%, rgba(50, 200, 80, 0.55), transparent),
+        radial-gradient(ellipse 12px 21px at 2.1% 68.3%, rgba(30, 185, 170, 0.44), transparent),
+        radial-gradient(ellipse 108px 19px at 74.4% 100%, rgba(100, 70, 255, 0.58), transparent),
+        radial-gradient(ellipse 51px 16px at 55% 100%, rgba(40, 140, 255, 0.51), transparent),
+        radial-gradient(ellipse 44px 19px at 93.9% 0%, rgba(255, 120, 40, 0.65), transparent),
+        radial-gradient(ellipse 16px 25px at 100% 27.1%, rgba(240, 50, 180, 0.5), transparent),
+        radial-gradient(ellipse 31px 29px at 100% 27.1%, rgba(180, 40, 240, 0.56), transparent),
+        linear-gradient(rgba(90, 90, 100, 0.22), rgba(90, 90, 100, 0.22));
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      mask-composite: exclude;
+    }
+    .skx-pro3-edge-glow {
+      background:
+        radial-gradient(ellipse 39px 21px at 33% -7.4%, rgba(255, 50, 100, 0.34), transparent),
+        radial-gradient(ellipse 33px 18px at 12% -5%, rgba(40, 140, 255, 0.28), transparent),
+        radial-gradient(ellipse 21px 39px at 2.1% 68.3%, rgba(50, 200, 80, 0.3), transparent),
+        radial-gradient(ellipse 9px 18px at 2.1% 68.3%, rgba(30, 185, 170, 0.25), transparent),
+        radial-gradient(ellipse 104px 17px at 74.4% 100%, rgba(100, 70, 255, 0.32), transparent),
+        radial-gradient(ellipse 48px 13px at 55% 100%, rgba(40, 140, 255, 0.28), transparent),
+        radial-gradient(ellipse 41px 17px at 93.9% 0%, rgba(255, 120, 40, 0.35), transparent),
+        radial-gradient(ellipse 13px 23px at 100% 27.1%, rgba(240, 50, 180, 0.28), transparent),
+        radial-gradient(ellipse 28px 26px at 100% 27.1%, rgba(180, 40, 240, 0.3), transparent),
+        radial-gradient(ellipse 36px 36px at 0% 0%, rgba(90, 90, 100, 0.14), transparent 70%),
+        radial-gradient(ellipse 36px 36px at 100% 0%, rgba(90, 90, 100, 0.14), transparent 70%),
+        radial-gradient(ellipse 36px 36px at 0% 100%, rgba(90, 90, 100, 0.14), transparent 70%),
+        radial-gradient(ellipse 36px 36px at 100% 100%, rgba(90, 90, 100, 0.14), transparent 70%);
+      box-shadow: inset 0 0 14px 1px rgba(90, 90, 100, 0.12);
+      filter: blur(2px);
+      -webkit-mask-image:
+        linear-gradient(white, transparent 44px, transparent calc(100% - 44px), white),
+        linear-gradient(to right, white, transparent 44px, transparent calc(100% - 44px), white);
+      -webkit-mask-composite: source-over;
+      mask-image:
+        linear-gradient(white, transparent 44px, transparent calc(100% - 44px), white),
+        linear-gradient(to right, white, transparent 44px, transparent calc(100% - 44px), white);
+      mask-composite: add;
+    }
+    .skx-pro3-edge-bloom {
+      background:
+        radial-gradient(ellipse 55px 31px at 33% -7.4%, rgba(255, 50, 100, 0.4), transparent),
+        radial-gradient(ellipse 47px 27px at 12% -5%, rgba(40, 140, 255, 0.34), transparent),
+        radial-gradient(ellipse 31px 55px at 2.1% 68.3%, rgba(50, 200, 80, 0.38), transparent),
+        radial-gradient(ellipse 140px 25px at 74.4% 100%, rgba(100, 70, 255, 0.4), transparent),
+        radial-gradient(ellipse 66px 20px at 55% 100%, rgba(40, 140, 255, 0.35), transparent),
+        radial-gradient(ellipse 58px 25px at 93.9% 0%, rgba(255, 120, 40, 0.44), transparent),
+        radial-gradient(ellipse 40px 38px at 100% 27.1%, rgba(180, 40, 240, 0.38), transparent);
+      box-shadow: inset 0 0 calc(var(--skx-pro3-glow-blur) * 3) calc(var(--skx-pro3-glow-blur) / 2) rgba(90, 90, 100, 0.1);
+      filter: blur(var(--skx-pro3-glow-blur));
+      -webkit-mask-image:
+        linear-gradient(white, transparent 26px, transparent calc(100% - 26px), white),
+        linear-gradient(to right, white, transparent 26px, transparent calc(100% - 26px), white);
+      -webkit-mask-composite: source-over;
+      mask-image:
+        linear-gradient(white, transparent 26px, transparent calc(100% - 26px), white),
+        linear-gradient(to right, white, transparent 26px, transparent calc(100% - 26px), white);
+      mask-composite: add;
+    }
+
+    /* Polish: a still thumbnail. A menu surface with the motion tokens
+       the Polish skill tunes it to pinned around it, real names and
+       values from skills/transitions-polish (_root.css). */
+    .skx-tok-thumb {
+      position: relative;
+      display: block;
+      width: 300px;
+      height: 168px;
+    }
+    .skx-tok-surface {
+      position: absolute;
+      left: 50px;
+      top: 24px;
+      width: 200px;
+      height: 112px;
+      border-radius: 12px;
+      background: var(--material-bg);
+      box-shadow: var(--material-shadow);
+    }
+    .skx-tok-sk {
+      position: absolute;
+      left: 16px;
+      height: 12px;
+      border-radius: 4px;
+      background: var(--skeleton);
+    }
+    .skx-tok-sk--1 { top: 22px; width: 148px; }
+    .skx-tok-sk--2 { top: 50px; width: 112px; }
+    .skx-tok-sk--3 { top: 78px; width: 166px; }
+    .skx-tok {
+      position: absolute;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+      line-height: 22px;
+      white-space: nowrap;
+      color: #3f3f3f;
+      background: #ffffff;
+      box-shadow:
+        0 0 0 1px rgba(0, 0, 0, 0.08),
+        0 2px 6px -1px rgba(0, 0, 0, 0.08);
+    }
+    .skx-tok i {
+      font-style: normal;
+      color: #8b8b8b;
+      font-variant-numeric: tabular-nums;
+    }
+    html[data-theme="dark"] .skx-tok {
+      color: #e4e4e4;
+      background: #262626;
+      box-shadow:
+        0 0 0 1px rgba(255, 255, 255, 0.09),
+        0 2px 8px -1px rgba(0, 0, 0, 0.5);
+    }
+    html[data-theme="dark"] .skx-tok i { color: #9a9a9a; }
+    .skx-tok--dur   { right: 0;    top: 8px; }
+    .skx-tok--ease  { left: 0;     top: 58px; }
+    .skx-tok--scale { right: 0;    top: 92px; }
+    .skx-tok--blur  { left: 22px;  bottom: 2px; }
+    .skx-tok--dist  { right: 30px; bottom: 2px; }
+
+    @media (max-width: 1080px) {
+      .skill-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .skill-cards > .skill-card,
+      .skill-cards > .skill-card:nth-child(-n + 2) { grid-column: auto; }
+      /* The odd card out takes the whole last row. */
+      .skill-cards > .skill-card:last-child:nth-child(odd) { grid-column: 1 / -1; }
+    }
+    @media (max-width: 639px) {
+      .skill-cards { grid-template-columns: 1fr; gap: 12px; }
+      .skill-cards > .skill-card:last-child:nth-child(odd) { grid-column: auto; }
+      .skill-cards-section { margin-top: 0; }
+      .skill-card-stage { height: 180px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .skill-pill-dot { animation: none; }
+      .card.skill-card,
+      .skill-card-arrow { transition: none; }
+    }
   </style>
 
   <!-- Analytics: GoatCounter (privacy-friendly, no cookies). -->
@@ -4071,7 +4835,7 @@
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/library.html"><span class="nav-products-name">Library</span><span class="nav-products-hint">Production-ready UI transitions</span></a>
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/builder.html"><span class="nav-products-name">Builder</span><span class="nav-products-hint">Build components with the AI agent</span></a>
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/agent.html"><span class="nav-products-name">Motion Agent</span><span class="nav-products-hint">Find and fix janky motion in your app</span></a>
-              <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html" aria-current="page"><span class="nav-products-name">Motion Skill</span><span class="nav-products-hint">Teach your coding agent the transitions</span></a>
+              <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html" aria-current="page"><span class="nav-products-name">Motion skills</span><span class="nav-products-hint">Teach your coding agent the transitions</span></a>
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/mcp.html"><span class="nav-products-name">MCP</span><span class="nav-products-hint">The Builder&#39;s agent in your coding agent</span></a>
             </div>
           </div>
@@ -4365,204 +5129,163 @@
       </div>
     </div>
 
-    <section class="skill-content" aria-label="Skill contents">
-      <div class="skill-section" id="installation">
-        <h2 class="skill-section-title">Installation</h2>
-        <p class="skill-section-note" style="font-size: 14px; line-height: 22px; color: var(--text);">Run these in a terminal at your project's root folder, or paste them to your coding agent and it runs them for you.</p>
-        <div class="get-started-grid">
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Skill</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="install-cmd">npx skills add Jakubantalik/transitions.dev</code>
-                <button type="button" class="card-copy" aria-label="Copy install command" data-copy-target="#install-cmd">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Installs the main skill with the library of 50+ production-ready transitions. Works with Claude Code, Cursor, GitHub Copilot, Codex and Gemini CLI.
-            </p>
-          </div>
-
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Polish skill</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="install-cmd-polish">npx skills add Jakubantalik/transitions.dev -s transitions-polish</code>
-                <button type="button" class="card-copy" aria-label="Copy install polish skill command" data-copy-target="#install-cmd-polish">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              An add-on that aligns motion you already have to the transitions.dev token scale. Works alongside the main skill or on its own.
-            </p>
-          </div>
-
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Pro skill</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="install-cmd-pro-skill">npx transitions-dev skill</code>
-                <button type="button" class="card-copy" aria-label="Copy install Pro skill command" data-copy-target="#install-cmd-pro-skill">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Installs the Pro transitions as an agent skill, with CSS, React and TypeScript for every recipe. Needs a <a href="/pro.html">Transitions Pro</a> plan: it opens your browser once to confirm your account, then drops the recipes into your skills directory.
-            </p>
-          </div>
-
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Pro recipes</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="install-cmd-pro-recipes">npx transitions-dev add --pro</code>
-                <button type="button" class="card-copy" aria-label="Copy add Pro recipes command" data-copy-target="#install-cmd-pro-recipes">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Copies every Pro recipe straight into <code>./transitions/</code>. Signs you in through the browser the first time. Prefer the free set? Use <code>npx transitions-dev add --free</code>.
-            </p>
-          </div>
-        </div>
+    <section class="skill-cards-section" id="installation" aria-labelledby="skills-heading">
+      <div class="skill-cards-head">
+        <h2 class="skill-section-title" id="skills-heading">Skills</h2>
+        <p class="skill-cards-note">Five skills for your coding agent. Open one to see what is inside and how to install and run it.</p>
       </div>
-
-      <div class="skill-section" id="commands">
-        <h2 class="skill-section-title">Commands</h2>
-        <p class="skill-section-note" style="font-size: 14px; line-height: 22px; color: var(--text);">Type them to your agent, or say it in plain words: each command lists the phrases that route to it.</p>
-        <div class="get-started-grid">
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Reveal</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="cmd-reveal">transitions reveal</code>
-                <button type="button" class="card-copy" aria-label="Copy transitions reveal command" data-copy-target="#cmd-reveal">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Lists every transition in the skill as a numbered text list, handy when you have forgotten what is in the catalog. "List all transitions" or "what transitions are available" route here too.
-            </p>
-          </div>
-
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Review</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="cmd-review">transitions review</code>
-                <button type="button" class="card-copy" aria-label="Copy transitions review command" data-copy-target="#cmd-review">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Scans the whole project for ad-hoc transitions, hardcoded durations and custom keyframes, then prints a per-file list of where a transition from the library would slot in. Read-only, nothing gets edited. Also triggers on "review my project" or "audit my animations".
-            </p>
-          </div>
-
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Apply</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="cmd-apply">transitions apply</code>
-                <button type="button" class="card-copy" aria-label="Copy transitions apply command" data-copy-target="#cmd-apply">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Detects the best-fit transition for your current cursor context, proposes it with a one-line rationale, then installs it after you confirm. Name a transition to skip the detection, for example <code>transitions apply menu-dropdown</code>. Also triggers on "add the right transition here".
-            </p>
-          </div>
-
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Refine</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="cmd-refine">transitions refine</code>
-                <button type="button" class="card-copy" aria-label="Copy transitions refine command" data-copy-target="#cmd-refine">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Scans the whole project for ad-hoc transitions, hardcoded durations and custom keyframes, then suggests the matching motion token to reference, judged by what each token is for rather than the raw number. Read-only, nothing gets edited. Also triggers on "replace hardcoded durations with motion tokens" or "tokenize my animations".
-            </p>
-          </div>
-
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Polish</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="cmd-polish">transitions polish</code>
-                <button type="button" class="card-copy" aria-label="Copy transitions polish command" data-copy-target="#cmd-polish">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Layers the open and close, hover in and out, and stagger and delay rules on top of the token matching from <code>transitions refine</code>, plus explicit distance coverage. Read-only, nothing gets edited. Needs the Polish skill installed. Also triggers on "polish my transitions" or "align to the motion tokens".
-            </p>
-          </div>
-        </div>
-      </div>
-
-      <div class="skill-section" id="try-it">
-        <h2 class="skill-section-title">Try it</h2>
-        <div class="get-started-grid">
-          <div class="gs-step">
-            <div class="gs-step-block">
-              <div class="gs-step-head">
-                <span class="gs-step-label">Prompts</span>
-              </div>
-              <div class="skill-code-row">
-                <code id="prompt-1">Update dropdowns transition based on transitions-dev skill</code>
-                <button type="button" class="card-copy" aria-label="Copy prompt" data-copy-target="#prompt-1">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-              <div class="skill-code-row">
-                <code id="prompt-2">Update all icon swap transitions based on transitions-dev skill</code>
-                <button type="button" class="card-copy" aria-label="Copy prompt" data-copy-target="#prompt-2">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-              <div class="skill-code-row">
-                <code id="prompt-3">Update all modals transitions based on transitions-dev skill</code>
-                <button type="button" class="card-copy" aria-label="Copy prompt" data-copy-target="#prompt-3">
-                  <svg class="icon-copy" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" /></svg><svg class="icon-check" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12" /></svg>
-                </button>
-              </div>
-            </div>
-            <p class="skill-section-note">
-              Paste one to your agent in a project that has the skill installed. It picks the matching recipe, adapts it to your selectors and shows the diff.
-            </p>
-          </div>
-        </div>
+      <div class="skill-cards">
+        <a class="card skill-card" href="skill-detail.html?skill=pro">
+          <span class="skill-card-stage skill-card-stage--pro" aria-hidden="true">
+            <span class="skx-demo skx-bento">
+              <span class="skx-mini skx-mini--stack">
+                <span class="skx-mini-stage">
+                  <span class="skx-pro2-stack">
+                    <span class="skx-pro2-card" style="--cx: 10.87px; --cy: 19.77px; --rot: -8deg; --card-op: 0.5; z-index: 1;"><img src="assets/proto-images/Untitled2.jpg" alt="" loading="lazy" decoding="async" /></span>
+                    <span class="skx-pro2-card" style="--cx: 29.47px; --cy: 18.37px; --rot: 4deg; --card-op: 0.5; z-index: 0;"><img src="assets/proto-images/Untitled.jpg" alt="" loading="lazy" decoding="async" /></span>
+                    <span class="skx-pro2-card" style="--cx: 21px; --cy: 21px; --rot: 0deg; z-index: 2;"><img src="assets/proto-images/photo-1773236759289-251d9687b6e3.avif" alt="" loading="lazy" decoding="async" /></span>
+                  </span>
+                </span>
+              </span>
+              <span class="skx-mini skx-mini--toast">
+                <span class="skx-mini-stage">
+                  <span class="skx-p22-toast"><span class="skx-p22-avatar"></span><span class="skx-p22-bar"></span></span>
+                </span>
+              </span>
+              <span class="skx-mini skx-mini--getpro">
+                <span class="skx-mini-stage"><span class="skx-pv6u"><span class="skx-pv6m">Get Pro</span></span></span>
+              </span>
+              <span class="skx-mini skx-mini--shimmer">
+                <span class="skx-mini-stage">
+                  <span class="skx-pro3-square">
+                    <span class="skx-pro3-shimmer"><span class="skx-pro3-shimmer-band"></span></span>
+                    <span class="skx-pro3-edge">
+                      <span class="skx-pro3-edge-bloom"></span>
+                      <span class="skx-pro3-edge-glow"></span>
+                      <span class="skx-pro3-edge-ring"></span>
+                    </span>
+                  </span>
+                  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+                    <filter id="skx-pro3-warp-band" x="-40%" y="-40%" width="180%" height="180%">
+                      <feTurbulence type="fractalNoise" baseFrequency="0.009 0.015" numOctaves="2" seed="7" result="n"/>
+                      <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G"/>
+                    </filter>
+                  </svg>
+                </span>
+              </span>
+            </span>
+          </span>
+          <span class="skill-card-meta">
+            <span class="skill-card-text">
+              <span class="skill-card-title-row"><span class="card-title">Transitions Library Pro skill</span></span>
+              <span class="card-subtitle">Skill with all 66 Free and Pro transitions</span>
+            </span>
+            <span class="skill-card-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+          <span class="skill-pill skill-pill--pro">Pro</span>
+        </a>
+        <a class="card skill-card" href="skill-detail.html?skill=library">
+          <span class="skill-card-stage skill-card-stage--library" aria-hidden="true">
+            <span class="skx-demo skx-bento">
+              <span class="skx-mini skx-mini--dropdown">
+                <span class="skx-mini-stage">
+                  <span class="skx-mini-menu">
+                    <span class="skx-mini-sk skx-mini-sk--1"></span>
+                    <span class="skx-mini-sk skx-mini-sk--2"></span>
+                    <span class="skx-mini-sk skx-mini-sk--3"></span>
+                  </span>
+                </span>
+              </span>
+              <span class="skx-mini skx-mini--tabs">
+                <span class="skx-mini-stage">
+                  <span class="skx-p16-tabs">
+                    <span class="skx-p16-tab" data-active="true">Plan</span>
+                    <span class="skx-p16-tab" data-active="false">Debug</span>
+                    <span class="skx-p16-tab" data-active="false">Ask</span>
+                  </span>
+                </span>
+              </span>
+              <span class="skx-mini skx-mini--number">
+                <span class="skx-mini-stage"><span class="skx-mini-number">1,284</span></span>
+              </span>
+              <span class="skx-mini skx-mini--bell">
+                <span class="skx-mini-stage">
+                  <span class="skx-mini-bell">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6.23612 14C6.70621 14.4149 7.3237 14.6667 8 14.6667C8.6763 14.6667 9.29379 14.4149 9.76388 14M12 5.33333C12 4.27247 11.5786 3.25505 10.8284 2.50491C10.0783 1.75476 9.06087 1.33333 8 1.33333C6.93913 1.33333 5.92172 1.75476 5.17157 2.50491C4.42143 3.25505 4 4.27247 4 5.33333C4 7.39346 3.48031 8.80397 2.89978 9.73694C2.41008 10.5239 2.16524 10.9174 2.17422 11.0272C2.18416 11.1487 2.20991 11.1951 2.30785 11.2677C2.39631 11.3333 2.79506 11.3333 3.59257 11.3333H12.4074C13.2049 11.3333 13.6037 11.3333 13.6921 11.2677C13.7901 11.1951 13.8158 11.1487 13.8258 11.0272C13.8348 10.9174 13.5899 10.5239 13.1002 9.73694C12.5197 8.80397 12 7.39346 12 5.33333Z"/></svg>
+                    <span class="skx-mini-badge">1</span>
+                  </span>
+                </span>
+              </span>
+            </span>
+          </span>
+          <span class="skill-card-meta">
+            <span class="skill-card-text">
+              <span class="skill-card-title-row"><span class="card-title">Transitions Library skill</span></span>
+              <span class="card-subtitle">Skill with all free 51 transitions</span>
+            </span>
+            <span class="skill-card-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+          <span class="skill-pill">Free</span>
+        </a>
+        <a class="card skill-card" href="skill-detail.html?skill=polish">
+          <span class="skill-card-stage skill-card-stage--polish" aria-hidden="true">
+            <span class="skx-demo skx-tok-thumb">
+              <span class="skx-tok-surface">
+                <span class="skx-tok-sk skx-tok-sk--1"></span>
+                <span class="skx-tok-sk skx-tok-sk--2"></span>
+                <span class="skx-tok-sk skx-tok-sk--3"></span>
+              </span>
+              <span class="skx-tok skx-tok--dur">duration-fast <i>250ms</i></span>
+              <span class="skx-tok skx-tok--ease">ease-smooth-out</span>
+              <span class="skx-tok skx-tok--scale">scale-medium <i>0.97</i></span>
+              <span class="skx-tok skx-tok--blur">blur-small <i>2px</i></span>
+              <span class="skx-tok skx-tok--dist">distance-base <i>8px</i></span>
+            </span>
+          </span>
+          <span class="skill-card-meta">
+            <span class="skill-card-text">
+              <span class="skill-card-title-row"><span class="card-title">Transitions Polish skill</span></span>
+              <span class="card-subtitle">Tune existing motion to the token scale</span>
+            </span>
+            <span class="skill-card-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+          <span class="skill-pill">Free</span>
+        </a>
+        <a class="card skill-card" href="skill-detail.html?skill=design-system">
+          <span class="skill-card-stage skill-card-stage--ds" aria-hidden="true">
+            <img class="skx-ds-cover" src="assets/skill-ds-preview.jpg" alt="" width="1164" height="600" loading="lazy" decoding="async" />
+          </span>
+          <span class="skill-card-meta">
+            <span class="skill-card-text">
+              <span class="skill-card-title-row"><span class="card-title">Design system motion skill</span></span>
+              <span class="card-subtitle">Motion skill for design system</span>
+            </span>
+            <span class="skill-card-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+        </a>
+        <a class="card skill-card" href="skill-detail.html?skill=generative">
+          <span class="skill-card-stage skill-card-stage--generative" aria-hidden="true">
+            <span class="skx-demo skx-gen-still">
+              <span class="skx-gen-card">
+                <span class="skx-gen-head">
+                  <span class="skx-gen-avatar"></span>
+                  <span><span class="skx-gen-name">Balance</span><span class="skx-gen-meta">Updated just now</span></span>
+                </span>
+                <span class="skx-gen-amount">$4,280.00</span>
+                <span class="skx-gen-btn">Send money</span>
+              </span>
+              <span class="t-gen" style="--gen-dot: 1.5px; --gen-guide-dot: 1.6px;"><svg class="t-gen-svg" width="172.00" height="126.00" viewBox="0 0 172.00 126.00"><defs><clipPath id="skx-gen-clip"><rect x="-54" y="-999.00" width="280" height="3125.00"></rect></clipPath><linearGradient id="skx-gen-glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" class="t-gen-glow-stop" stop-opacity="0"></stop><stop offset="1" class="t-gen-glow-stop" stop-opacity="0.12"></stop></linearGradient></defs><g><circle cx="-30" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="-15" r="0.81" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="0" r="0.84" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="15" r="0.88" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="30" r="0.92" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="45" r="0.98" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="60" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="75" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="90" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="105" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="120" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="135" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="150" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="-30" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="-15" cy="-30" r="0.87" class="t-gen-dot" opacity="0.16"></circle><circle cx="-15" cy="-15" r="1.01" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="0" r="1.08" class="t-gen-dot is-lit" opacity="0.33"></circle><circle cx="-15" cy="15" r="1.16" class="t-gen-dot is-lit" opacity="0.37"></circle><circle cx="-15" cy="30" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="45" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="60" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="75" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="90" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="105" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="120" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="135" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="-15" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="-15" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="0" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="0" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="0" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="75" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="90" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="105" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="120" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="0" cy="135" r="0.82" class="t-gen-dot" opacity="0.40"></circle><circle cx="0" cy="150" r="0.84" class="t-gen-dot" opacity="0.23"></circle><circle cx="0" cy="165" r="0.82" class="t-gen-dot" opacity="0.06"></circle><circle cx="15" cy="-30" r="0.83" class="t-gen-dot" opacity="0.16"></circle><circle cx="15" cy="-15" r="0.94" class="t-gen-dot" opacity="0.33"></circle><circle cx="15" cy="0" r="1.17" class="t-gen-dot is-lit" opacity="0.57"></circle><circle cx="15" cy="15" r="1.35" class="t-gen-dot is-lit" opacity="0.86"></circle><circle cx="15" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="15" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="15" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="15" cy="75" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="15" cy="90" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="15" cy="105" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="15" cy="120" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="15" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="15" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="15" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="30" cy="-30" r="0.82" class="t-gen-dot" opacity="0.16"></circle><circle cx="30" cy="-15" r="0.88" class="t-gen-dot" opacity="0.33"></circle><circle cx="30" cy="0" r="1.00" class="t-gen-dot" opacity="0.50"></circle><circle cx="30" cy="15" r="1.09" class="t-gen-dot is-lit" opacity="0.50"></circle><circle cx="30" cy="30" r="1.20" class="t-gen-dot is-lit" opacity="0.62"></circle><circle cx="30" cy="45" r="1.32" class="t-gen-dot is-lit" opacity="0.81"></circle><circle cx="30" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="30" cy="75" r="0.81" class="t-gen-dot" opacity="0.50"></circle><circle cx="30" cy="90" r="0.81" class="t-gen-dot" opacity="0.50"></circle><circle cx="30" cy="105" r="0.81" class="t-gen-dot" opacity="0.50"></circle><circle cx="30" cy="120" r="0.81" class="t-gen-dot" opacity="0.50"></circle><circle cx="30" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="30" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="30" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="45" cy="-30" r="0.93" class="t-gen-dot" opacity="0.16"></circle><circle cx="45" cy="-15" r="1.18" class="t-gen-dot is-lit" opacity="0.39"></circle><circle cx="45" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="45" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="45" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="45" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="45" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="45" cy="75" r="0.86" class="t-gen-dot" opacity="0.50"></circle><circle cx="45" cy="90" r="1.10" class="t-gen-dot is-lit" opacity="0.50"></circle><circle cx="45" cy="105" r="1.10" class="t-gen-dot is-lit" opacity="0.50"></circle><circle cx="45" cy="120" r="0.96" class="t-gen-dot" opacity="0.50"></circle><circle cx="45" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="45" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="45" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="60" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="60" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="60" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="60" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="60" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="60" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="60" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="60" cy="75" r="0.86" class="t-gen-dot" opacity="0.50"></circle><circle cx="60" cy="90" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="60" cy="105" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="60" cy="120" r="0.96" class="t-gen-dot" opacity="0.50"></circle><circle cx="60" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="60" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="60" cy="165" r="0.81" class="t-gen-dot" opacity="0.06"></circle><circle cx="75" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="75" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="75" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="75" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="75" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="75" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="75" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="75" cy="75" r="0.86" class="t-gen-dot" opacity="0.50"></circle><circle cx="75" cy="90" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="75" cy="105" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="75" cy="120" r="0.96" class="t-gen-dot" opacity="0.50"></circle><circle cx="75" cy="135" r="0.83" class="t-gen-dot" opacity="0.40"></circle><circle cx="75" cy="150" r="0.85" class="t-gen-dot" opacity="0.23"></circle><circle cx="75" cy="165" r="0.83" class="t-gen-dot" opacity="0.06"></circle><circle cx="90" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="90" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="90" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="90" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="90" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="90" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="90" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="90" cy="75" r="0.86" class="t-gen-dot" opacity="0.50"></circle><circle cx="90" cy="90" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="90" cy="105" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="90" cy="120" r="0.96" class="t-gen-dot" opacity="0.50"></circle><circle cx="90" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="90" cy="150" r="0.82" class="t-gen-dot" opacity="0.23"></circle><circle cx="90" cy="165" r="0.82" class="t-gen-dot" opacity="0.06"></circle><circle cx="105" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="105" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="105" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="105" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="105" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="105" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="105" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="105" cy="75" r="0.86" class="t-gen-dot" opacity="0.50"></circle><circle cx="105" cy="90" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="105" cy="105" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="105" cy="120" r="0.96" class="t-gen-dot" opacity="0.50"></circle><circle cx="105" cy="135" r="0.97" class="t-gen-dot" opacity="0.40"></circle><circle cx="105" cy="150" r="0.97" class="t-gen-dot" opacity="0.23"></circle><circle cx="105" cy="165" r="0.87" class="t-gen-dot" opacity="0.06"></circle><circle cx="120" cy="-30" r="0.95" class="t-gen-dot" opacity="0.16"></circle><circle cx="120" cy="-15" r="1.18" class="t-gen-dot is-lit" opacity="0.39"></circle><circle cx="120" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="120" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="120" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="120" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="120" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="120" cy="75" r="0.86" class="t-gen-dot" opacity="0.50"></circle><circle cx="120" cy="90" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="120" cy="105" r="1.31" class="t-gen-dot is-lit" opacity="0.80"></circle><circle cx="120" cy="120" r="0.96" class="t-gen-dot" opacity="0.50"></circle><circle cx="120" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="120" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="120" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="135" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="135" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="135" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="135" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="135" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="135" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="135" cy="60" r="0.81" class="t-gen-dot" opacity="0.50"></circle><circle cx="135" cy="75" r="0.92" class="t-gen-dot" opacity="0.50"></circle><circle cx="135" cy="90" r="1.09" class="t-gen-dot is-lit" opacity="0.50"></circle><circle cx="135" cy="105" r="1.33" class="t-gen-dot is-lit" opacity="0.83"></circle><circle cx="135" cy="120" r="0.95" class="t-gen-dot" opacity="0.50"></circle><circle cx="135" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="135" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="135" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="150" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="150" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="150" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="150" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="150" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="150" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="150" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="150" cy="75" r="0.83" class="t-gen-dot" opacity="0.50"></circle><circle cx="150" cy="90" r="0.96" class="t-gen-dot" opacity="0.50"></circle><circle cx="150" cy="105" r="1.16" class="t-gen-dot is-lit" opacity="0.57"></circle><circle cx="150" cy="120" r="1.42" class="t-gen-dot is-lit" opacity="0.96"></circle><circle cx="150" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="150" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="150" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="165" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="165" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="165" cy="0" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="15" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="30" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="45" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="60" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="75" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="90" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="105" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="120" r="0.80" class="t-gen-dot" opacity="0.50"></circle><circle cx="165" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="165" cy="150" r="0.81" class="t-gen-dot" opacity="0.23"></circle><circle cx="165" cy="165" r="0.82" class="t-gen-dot" opacity="0.06"></circle><circle cx="180" cy="-30" r="0.80" class="t-gen-dot" opacity="0.16"></circle><circle cx="180" cy="-15" r="0.80" class="t-gen-dot" opacity="0.33"></circle><circle cx="180" cy="0" r="0.80" class="t-gen-dot" opacity="0.41"></circle><circle cx="180" cy="15" r="0.80" class="t-gen-dot" opacity="0.41"></circle><circle cx="180" cy="30" r="0.85" class="t-gen-dot" opacity="0.41"></circle><circle cx="180" cy="45" r="0.96" class="t-gen-dot" opacity="0.41"></circle><circle cx="180" cy="60" r="1.09" class="t-gen-dot is-lit" opacity="0.41"></circle><circle cx="180" cy="75" r="1.26" class="t-gen-dot is-lit" opacity="0.59"></circle><circle cx="180" cy="90" r="0.80" class="t-gen-dot" opacity="0.41"></circle><circle cx="180" cy="105" r="0.80" class="t-gen-dot" opacity="0.41"></circle><circle cx="180" cy="120" r="0.80" class="t-gen-dot" opacity="0.41"></circle><circle cx="180" cy="135" r="0.80" class="t-gen-dot" opacity="0.40"></circle><circle cx="180" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="180" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="195" cy="-30" r="0.85" class="t-gen-dot" opacity="0.16"></circle><circle cx="195" cy="-15" r="0.96" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="0" r="1.09" class="t-gen-dot is-lit" opacity="0.24"></circle><circle cx="195" cy="15" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="30" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="45" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="60" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="75" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="90" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="105" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="120" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="135" r="0.80" class="t-gen-dot" opacity="0.24"></circle><circle cx="195" cy="150" r="0.80" class="t-gen-dot" opacity="0.23"></circle><circle cx="195" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle><circle cx="210" cy="-30" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="-15" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="0" r="0.81" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="15" r="0.82" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="30" r="0.85" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="45" r="0.87" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="60" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="75" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="90" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="105" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="120" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="135" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="150" r="0.80" class="t-gen-dot" opacity="0.07"></circle><circle cx="210" cy="165" r="0.80" class="t-gen-dot" opacity="0.06"></circle></g><path d="M0 -44V170.00" class="t-gen-guide t-gen-guide--dashed" opacity="0.00" transform="translate(216.00 0)"></path><path d="M-44.00 0.00L216.00 0.00" class="t-gen-guide" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 270; stroke-dashoffset: -1.3;"></path><path d="M172.00 -44.00L172.00 170.00" class="t-gen-guide" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 224; stroke-dashoffset: -1.3;"></path><path d="M216.00 126.00L-44.00 126.00" class="t-gen-guide" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 270; stroke-dashoffset: -1.3;"></path><path d="M0.00 170.00L0.00 -44.00" class="t-gen-guide" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 224; stroke-dashoffset: -1.3;"></path><text x="0" y="-10" class="t-gen-label" opacity="0.90">172 × 126   t+1.30s</text><g clip-path="url(#skx-gen-clip)" class="t-gen-wireframe" opacity="1.00"><path d="M86.00 0.00H158.00A14.00 14.00 0 0 1 172.00 14.00V112.00A14.00 14.00 0 0 1 158.00 126.00H86.00" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 295.99; stroke-dashoffset: -1.6;"></path><circle r="1.8719999999999999" class="t-gen-head" opacity="0" cx="88.79" cy="126.00"></circle><path d="M86.00 0.00H14.00A14.00 14.00 0 0 0 0.00 14.00V112.00A14.00 14.00 0 0 0 14.00 126.00H86.00" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 295.99; stroke-dashoffset: -1.6;"></path><circle r="1.8719999999999999" class="t-gen-head" opacity="0" cx="83.21" cy="126.00"></circle><path d="M24.00 15.00H24.00A12.00 12.00 0 0 1 36.00 27.00V27.00A12.00 12.00 0 0 1 24.00 39.00H24.00" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 47.7; stroke-dashoffset: -1.6;"></path><path d="M24.00 15.00H24.00A12.00 12.00 0 0 0 12.00 27.00V27.00A12.00 12.00 0 0 0 24.00 39.00H24.00" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 47.7; stroke-dashoffset: -1.6;"></path><circle r="1.6" class="t-gen-head" opacity="0" cx="28.03" cy="38.31"></circle><circle r="1.6" class="t-gen-head" opacity="0" cx="19.97" cy="38.31"></circle><path d="M44.00 20.62H89.73" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 55.73; stroke-dashoffset: -1.6;"></path><circle cx="44.00" cy="20.62" r="1.1199999999999999" class="t-gen-head" opacity="1"></circle><circle cx="89.73" cy="20.62" r="1.1199999999999999" class="t-gen-head" opacity="1"></circle><circle r="1.6" class="t-gen-head" opacity="0" cx="87.20" cy="20.62"></circle><path d="M44.00 35.78H135.13" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 101.13; stroke-dashoffset: -1.6;"></path><circle cx="44.00" cy="35.78" r="1.1199999999999999" class="t-gen-head" opacity="1"></circle><circle cx="135.13" cy="35.78" r="1.1199999999999999" class="t-gen-head" opacity="1"></circle><circle r="1.6" class="t-gen-head" opacity="0" cx="130.40" cy="35.78"></circle><path d="M12.00 65.22H111.59" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 109.59; stroke-dashoffset: -1.6;"></path><circle cx="12.00" cy="65.22" r="1.1199999999999999" class="t-gen-head" opacity="1"></circle><circle cx="111.59" cy="65.22" r="1.1199999999999999" class="t-gen-head" opacity="0"></circle><circle r="1.6" class="t-gen-head" opacity="1" cx="108.00" cy="65.22"></circle><path d="M86.00 86.00H146.00A14.00 14.00 0 0 1 160.00 100.00V100.00A14.00 14.00 0 0 1 146.00 114.00H86.00" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 173.99; stroke-dashoffset: -1.6;"></path><path d="M86.00 86.00H26.00A14.00 14.00 0 0 0 12.00 100.00V100.00A14.00 14.00 0 0 0 26.00 114.00H86.00" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 173.99; stroke-dashoffset: -1.6;"></path><circle r="1.6" class="t-gen-head" opacity="1" cx="91.59" cy="114.00"></circle><circle r="1.6" class="t-gen-head" opacity="1" cx="80.41" cy="114.00"></circle><path d="M50.26 100.87H121.74" class="t-gen-wire" style="opacity: 1; stroke-dasharray: 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 4.8, 0, 81.48; stroke-dashoffset: -1.6;"></path><circle cx="50.26" cy="100.87" r="1.1199999999999999" class="t-gen-head" opacity="1"></circle><circle cx="121.74" cy="100.87" r="1.1199999999999999" class="t-gen-head" opacity="0"></circle><circle r="1.6" class="t-gen-head" opacity="1" cx="112.66" cy="100.87"></circle></g><path d="M-4.00 15.00L52.00 15.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 66; stroke-dashoffset: -1.3;"></path><path d="M36.00 -1.00L36.00 55.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 66; stroke-dashoffset: -1.3;"></path><path d="M52.00 39.00L-4.00 39.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 66; stroke-dashoffset: -1.3;"></path><path d="M12.00 55.00L12.00 -1.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 66; stroke-dashoffset: -1.3;"></path><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(12.00 15.00) scale(1.00)"></rect><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(36.00 15.00) scale(1.00)"></rect><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(36.00 39.00) scale(1.00)"></rect><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(12.00 39.00) scale(1.00)"></rect><text x="12.00" y="10.00" class="t-gen-label t-gen-label--small" opacity="0.90">24 × 24</text><path d="M-4.00 86.00L176.00 86.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 190; stroke-dashoffset: -1.3;"></path><path d="M160.00 70.00L160.00 130.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 70; stroke-dashoffset: -1.3;"></path><path d="M176.00 114.00L-4.00 114.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 190; stroke-dashoffset: -1.3;"></path><path d="M12.00 130.00L12.00 70.00" class="t-gen-guide" opacity="0" style="opacity: 0.5; stroke-dasharray: 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 6.5, 0, 70; stroke-dashoffset: -1.3;"></path><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(12.00 86.00) scale(1.00)"></rect><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(160.00 86.00) scale(1.00)"></rect><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(160.00 114.00) scale(1.00)"></rect><rect x="-2" y="-2" width="4" height="4" class="t-gen-handle" transform="translate(12.00 114.00) scale(1.00)"></rect><text x="12.00" y="81.00" class="t-gen-label t-gen-label--small" opacity="0.90">147 × 28</text><circle r="1.6" class="t-gen-flyer" opacity="0" cx="103.16" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="68.84" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="115.42" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="56.58" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="127.67" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="44.33" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="139.93" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="32.07" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="152.19" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="19.81" cy="0.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="164.22" cy="1.45"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="7.78" cy="1.45"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="171.62" cy="10.73"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.38" cy="10.73"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="22.96"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="22.96"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="35.22"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="35.22"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="47.47"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="47.47"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="59.73"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="59.73"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="71.99"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="71.99"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="84.24"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="84.24"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="96.50"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="96.50"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="172.00" cy="108.76"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="0.00" cy="108.76"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="169.20" cy="120.40"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="2.80" cy="120.40"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="158.72" cy="125.98"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="13.28" cy="125.98"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="146.47" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="25.53" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="134.21" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="37.79" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="121.95" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="50.05" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="109.70" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="62.30" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="97.44" cy="126.00"></circle><circle r="1.6" class="t-gen-flyer" opacity="0" cx="74.56" cy="126.00"></circle><path class="t-gen-reticle" opacity="1.00" d="M45.26 94.75V87.75H52.26M119.74 87.75H126.74V94.75M126.74 105.25V112.25H119.74M52.26 112.25H45.26V105.25"></path><text class="t-gen-label t-gen-label--tag" opacity="1.00" x="45.26" y="83.75">text 71×15</text><rect x="-2.5" y="-2.5" width="5" height="5" class="t-gen-handle" transform="translate(0.00 0.00) scale(1.00)"></rect><rect x="-2.5" y="-2.5" width="5" height="5" class="t-gen-handle" transform="translate(172.00 0.00) scale(1.00)"></rect><rect x="-2.5" y="-2.5" width="5" height="5" class="t-gen-handle" transform="translate(172.00 126.00) scale(1.00)"></rect><rect x="-2.5" y="-2.5" width="5" height="5" class="t-gen-handle" transform="translate(0.00 126.00) scale(1.00)"></rect><text class="t-gen-label t-gen-label--small" opacity="1" x="118.66" y="95.87">113·101</text><g opacity="0.00" transform="translate(0 -3.00)"><rect x="0" y="-28" width="172" height="28" fill="url(#skx-gen-glow)"></rect><path d="M-18 0H190.00" class="t-gen-guide t-gen-guide--scan" style="stroke-dashoffset: -1.61;"></path><circle cx="0" cy="0" r="2.3" class="t-gen-head"></circle><circle cx="172" cy="0" r="2.3" class="t-gen-head"></circle></g></svg></span>
+            </span>
+          </span>
+          <span class="skill-card-meta">
+            <span class="skill-card-text">
+              <span class="skill-card-title-row"><span class="card-title">Generative effects skill</span></span>
+              <span class="card-subtitle">Generative UI effects</span>
+            </span>
+            <span class="skill-card-arrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 3.5L10.5 8 6 12.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </span>
+          <span class="skill-pill">Free</span>
+        </a>
       </div>
     </section>
 
@@ -5177,5 +5900,6 @@
   <script src="assets/cmdk-search.js?v=5" defer></script>
   <script src="assets/brand-mark.js?v=4" defer></script>
   <script src="assets/nav-products.js?v=17" defer></script>
+  <link rel="stylesheet" href="skills/transitions-ui-generation/ui-generation.css" />
 </body>
 </html>
