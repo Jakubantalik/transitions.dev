@@ -50,7 +50,7 @@ The same transitions are packaged as an installable agent skill so AI coding too
 npx skills add Jakubantalik/transitions.dev
 ```
 
-Skill source lives in [`skills/transitions-dev/`](./skills/transitions-dev) — `SKILL.md`, eighteen per-transition reference files (`01-card-resize.md` … `18-texts-reveal.md`), and `_root.css` (the universal install block on its own).
+Skill source lives in [`skills/transitions-dev/`](./skills/transitions-dev) — `SKILL.md`, 54 per-transition reference files (`01-card-resize.md` … `54-table-sort-reorder.md`), and `_root.css` (the universal install block on its own).
 
 The same command also installs [`skills/transitions-ui-generation/`](./skills/transitions-ui-generation): it makes any UI appear as if an agent is generating it. A dotted wireframe is drawn from the element's own structure, then the real UI is revealed. It has two modes, `skeleton` and `skeleton-texts` (with an agent log, the motion CSS being written and a step line), and one dependency-free runtime for any framework. Preview it with [`demo.html`](./skills/transitions-ui-generation/demo.html).
 
@@ -83,7 +83,7 @@ Without `--llm`, you can instead run `/refine live` in your editor to back the p
 
 ## Files
 
-- `index.html` — main showcase page with all eighteen transitions and per-card "copy CSS" buttons.
+- `index.html` — main showcase page with all the transitions and per-card "copy CSS" buttons.
 - `prototypes.html` — interactive playground for each transition with live tuning controls (durations, distances, easings).
 - `skill.html` — landing page for the agent skill (install instructions + side-by-side compare embed).
 - `example.html` — modal demo with a side-by-side "generic AI output" vs "with Transitions.dev skill" toggle, embedded inside `skill.html` as an iframe.
