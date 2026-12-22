@@ -88,6 +88,12 @@
     return { group: "Transitions", label: t[0], hint: t[3] ? "Pro transition" : "Transition", href: "/detail.html?t=" + t[1], thumb: t[2], pro: !!t[3], cats: t[4], terms: t[5] };
   });
 
+  // How many transitions a category pill shows, for its count badge.
+  // Community pages in from the API, so it keeps its New badge instead.
+  function catCount(key) {
+    return transitions.filter(function (t) { return key === "all" || t.cats.indexOf(key) >= 0; }).length;
+  }
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
       return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
@@ -198,7 +204,7 @@
         '<div class="cmdk-lib-chips" role="tablist" aria-label="Filter by category">' +
           GROUPS.map(function (g, i) {
             return '<button type="button" class="cmdk-lib-chip" data-cat="' + g[0] + '" data-active="' + (i === 0) + '" role="tab" aria-selected="' + (i === 0) + '">' + g[1] +
-              (g[0] === "community" ? '<span class="nav-new-badge">New</span>' : "") + "</button>";
+              (g[0] === "community" ? '<span class="nav-new-badge">New</span>' : '<span class="filter-count">' + catCount(g[0]) + "</span>") + "</button>";
           }).join("") +
         "</div>" +
         '<div class="cmdk-list cmdk-lib-list" role="listbox" aria-label="Results"></div>' +

@@ -1698,6 +1698,44 @@
     }
     html[data-theme="dark"] .cards-filter:hover { background: rgba(255, 255, 255, 0.08); }
     html[data-theme="dark"] .cards-filter[data-active="true"] { background: rgba(255, 255, 255, 0.14); color: #fbfbfb; }
+    /* Count badge after each pill's label (filled in right after the grid):
+       a grey take on the nav's New badge, 9px from the pill's right edge
+       as from its top. */
+    .cards-filter:has(.filter-count) { padding-right: 9px; }
+    .cards-filter .filter-count {
+      display: inline-flex;
+      align-items: center;
+      height: 18px;
+      margin-left: 6px;
+      padding: 0 6px;
+      border-radius: 50px;
+      background: rgba(0, 0, 0, 0.05);
+      font-size: 11px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: rgba(38, 38, 38, 0.55);
+    }
+    html[data-theme="dark"] .cards-filter .filter-count { background: rgba(255, 255, 255, 0.08); color: rgba(251, 251, 251, 0.55); }
+    /* With the badges the pills need about 755px, more than the toolbar
+       gives them below about 845px. There they stay one scrolling strip,
+       as on narrow screens (max-width: 740px), instead of wrapping onto a
+       second line. Scoped to the toolbar to outrank community.css's
+       .cards-filters, which loads later on the homepage. */
+    @media (min-width: 741px) and (max-width: 880px) {
+      .cards-toolbar .cards-filters {
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+        padding: 2px;
+        margin: -2px;
+        -webkit-overflow-scrolling: touch;
+        -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+        mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+      }
+      .cards-toolbar .cards-filters::-webkit-scrollbar { display: none; }
+      .cards-toolbar .cards-filter:last-child { margin-right: 36px; }
+    }
     .cards-sort-anchor { flex: none; }
     .cards-sort {
       appearance: none;
@@ -8082,7 +8120,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/nav-products.css?v=15" />
-  <link rel="stylesheet" href="assets/cmdk-search.css?v=4" />
+  <link rel="stylesheet" href="assets/cmdk-search.css?v=5" />
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -10155,6 +10193,27 @@
       </article>
 
     </section>
+    <script>
+    /* Count badges on the category pills: how many cards each pill shows,
+       read from the grid above so new cards count themselves. Runs as soon
+       as the grid is parsed, so the pills do not widen later on. */
+    (function () {
+      var cards = Array.prototype.slice.call(document.querySelectorAll("#components .card[data-seq]"));
+      Array.prototype.forEach.call(document.querySelectorAll("#cards-toolbar .cards-filter"), function (t) {
+        var key = t.getAttribute("data-filter");
+        var n = cards.filter(function (c) {
+          return key === "all" ||
+            (key === "pro"
+              ? c.getAttribute("data-pro") === "true"
+              : (c.getAttribute("data-cat") || "").split(" ").indexOf(key) !== -1);
+        }).length;
+        var b = document.createElement("span");
+        b.className = "filter-count";
+        b.textContent = n;
+        t.appendChild(b);
+      });
+    })();
+    </script>
 
     <!-- ─── Sponsors (Figma 2332:82735) — homepage only. Card 1 keeps
          the existing "Take the course" pill (external-link icon with a
@@ -22409,7 +22468,7 @@ back.addEventListener("click", function () { set(cur - 1, "back"); });
 </script>
   <!-- Pro platform client: mounts Pro badges on data-pro cards, reads auth state. -->
   <script src="assets/pro-client.js?v=82" defer></script>
-  <script src="assets/cmdk-search.js?v=5" defer></script>
+  <script src="assets/cmdk-search.js?v=6" defer></script>
   <script src="assets/brand-mark.js?v=4" defer></script>
   <script src="assets/nav-products.js?v=17" defer></script>
 </body>

@@ -62,6 +62,31 @@ html[data-theme="dark"] .cmdk-lib-chip[data-active="true"] { background: rgba(25
   html[data-theme="dark"] .cmdk-lib-chip:hover { background: rgba(255, 255, 255, 0.08); }
   html[data-theme="dark"] .cmdk-lib-chip[data-active="true"]:hover { background: rgba(255, 255, 255, 0.14); }
 }
+/* Count badge after the label: a grey take on the New badge, 9px from the
+   chip's right edge as from its top, like the library page's pills. */
+.cmdk-lib-chip:has(.filter-count) { padding-right: 9px; }
+.cmdk-lib-chip .filter-count {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(38, 38, 38, 0.55);
+}
+html[data-theme="dark"] .cmdk-lib-chip .filter-count { background: rgba(255, 255, 255, 0.08); color: rgba(251, 251, 251, 0.55); }
+/* With the badges the chips run past the panel, so the row's right edge
+   fades out like the library's narrow-screen strip, and the last chip can
+   scroll fully clear of the fade (14px padding + 22px = 36px). */
+.cmdk-lib-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.cmdk-lib-chip:last-child { margin-right: 22px; }
 .cmdk-lib-chip:focus-visible { outline: 2px solid var(--text-muted, #6c6c6c); outline-offset: 2px; }
 .cmdk-lib .cmdk-lib-list { max-height: min(60vh, 520px); padding: 0 8px 10px; }
 .cmdk-lib .cmdk-group-label { text-transform: none; letter-spacing: 0; font-size: 12px; }
