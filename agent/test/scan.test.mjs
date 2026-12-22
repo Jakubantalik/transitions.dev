@@ -87,3 +87,13 @@ test("reduced-motion guard anywhere in project silences the project rule", () =>
   const findings = runRules([load("bad.css", ".css"), load("good.css", ".css")]);
   assert.ok(!findings.some((f) => f.rule === "no-reduced-motion"));
 });
+
+import { resolveVars, cssSources } from "../lib/css.mjs";
+
+test("resolveVars does not throw on empty var() and cssSources computes exact style offset", () => {
+  assert.equal(resolveVars("var()", new Map()).value, "var()");
+  assert.equal(resolveVars("var(  )", new Map()).value, "var(  )");
+  const html = `<style id="x">x</style>`;
+  const sources = cssSources({ ext: ".html", content: html });
+  assert.equal(sources[0].offset, html.indexOf(">") + 1);
+});
