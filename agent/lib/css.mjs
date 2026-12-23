@@ -15,7 +15,7 @@ export function cssSources(file) {
     const styleRe = /<style\b[^>]*>([\s\S]*?)<\/style>/gi;
     let m;
     while ((m = styleRe.exec(file.content))) {
-      out.push({ text: m[1], offset: m.index + m[0].indexOf(m[1]) });
+      out.push({ text: m[1], offset: m.index + m[0].indexOf(">") + 1 });
     }
   }
   if (JSXISH.has(file.ext) || MARKUP.has(file.ext)) {
@@ -250,7 +250,7 @@ export function resolveVars(value, props, depth = 0) {
       }
       const inner = value.slice(i + 4, j);
       const comma = splitList(inner);
-      const name = comma[0].trim();
+      const name = (comma[0] || "").trim();
       const fallback = inner.includes(",") ? inner.slice(inner.indexOf(",") + 1).trim() : "";
       const def = props.get(name);
       if (def) {
