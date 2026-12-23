@@ -630,6 +630,24 @@ html[data-theme="dark"] .cm-chip, html[data-theme="dark"] .cm-sort-btn {
 @media (hover: hover) and (pointer: fine) { html[data-theme="dark"] .cm-chip:hover, html[data-theme="dark"] .cm-sort-btn:hover { background: rgba(255, 255, 255, 0.08); } }
 html[data-theme="dark"] .cm-chip[aria-selected="true"], html[data-theme="dark"] .cm-sort-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.14); color: #fbfbfb; }
 .cm-chip:focus-visible, .cm-sort-btn:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
+/* Count badge after a chip's label (feed.js fills it from the feed's
+   counts): the library pills' grey badge, 9px from the right edge as from
+   the top. The chip's 4px gap plus 2px gives the pills' 6px. */
+.cm-chip:has(.filter-count) { padding-right: 9px; }
+.cm-chip .filter-count {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(38, 38, 38, 0.55);
+}
+html[data-theme="dark"] .cm-chip .filter-count { background: rgba(255, 255, 255, 0.08); color: rgba(251, 251, 251, 0.55); }
 .cm-sort-anchor { flex: none; }
 .cm-sort-ico { display: none; }
 

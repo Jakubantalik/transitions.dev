@@ -502,6 +502,7 @@
             ? '<div class="cm-empty"><strong>No components match.</strong>Try other words or <button type="button" class="cm-link" data-clear-filters>clear the filters</button>.</div>'
             : '<div class="cm-empty"><strong>Nothing here yet.</strong>Be the first: <a class="cm-link" href="builder.html">build a component</a> and publish it.</div>';
         }
+        if (r.counts) paintCounts(r.counts);
         r.items.forEach(function (c, i) {
           var el = C.card(c);
           el.style.animationDelay = Math.min(i, 8) * 40 + "ms";
@@ -520,6 +521,18 @@
     var sortLabel = document.getElementById("cm-sort-label");
     var chips = Array.prototype.slice.call(document.querySelectorAll("#cm-types .cm-chip"));
     function filtered() { return !!(filters.q || filters.type || filters.since); }
+    // Count badges: the first page of every search carries how many
+    // components each chip would show under the same search and time.
+    function paintCounts(counts) {
+      chips.forEach(function (c) {
+        var n = counts[c.getAttribute("data-type") || "all"];
+        var b = c.querySelector(".filter-count");
+        if (typeof n !== "number") { if (b) b.remove(); return; }
+        if (!b) { b = document.createElement("span"); b.className = "filter-count"; c.appendChild(b); }
+        b.textContent = n;
+      });
+      edges();
+    }
     function paintTools() {
       qInput.value = filters.q;
       qClear.hidden = !filters.q;
