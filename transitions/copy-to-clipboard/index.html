@@ -3,24 +3,25 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Copy to clipboard — CSS transition | Transitions.dev</title>
-  <meta name="description" content="Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in." />
+  <title>Copy to clipboard animation in CSS and React | Transitions.dev</title>
+  <meta name="description" content="Copy to clipboard: Icon swaps to a check, then back. Copy-paste CSS and React, with reduced-motion support built in." />
   <link rel="canonical" href="https://transitions.dev/transitions/copy-to-clipboard/" />
   <meta name="robots" content="index, follow" />
 
   <meta property="og:type" content="article" />
   <meta property="og:site_name" content="Transitions.dev" />
-  <meta property="og:title" content="Copy to clipboard — Transitions.dev" />
-  <meta property="og:description" content="Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta property="og:title" content="Copy to clipboard animation | Transitions.dev" />
+  <meta property="og:description" content="Copy to clipboard: Icon swaps to a check, then back. Copy-paste CSS and React, with reduced-motion support built in." />
   <meta property="og:url" content="https://transitions.dev/transitions/copy-to-clipboard/" />
   <meta property="og:image" content="https://transitions.dev/assets/og-main.jpg" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Copy to clipboard — Transitions.dev" />
-  <meta name="twitter:description" content="Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in." />
+  <meta name="twitter:title" content="Copy to clipboard animation | Transitions.dev" />
+  <meta name="twitter:description" content="Copy to clipboard: Icon swaps to a check, then back. Copy-paste CSS and React, with reduced-motion support built in." />
   <meta name="twitter:image" content="https://transitions.dev/assets/og-main.jpg" />
 
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-  <script type="application/ld+json">{"@context": "https://schema.org", "@type": "TechArticle", "headline": "Copy to clipboard \u2014 CSS transition", "description": "Copy to clipboard: Icon swaps to a check, tooltip says Copied. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/copy-to-clipboard/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik"}, "hasPart": {"@type": "SoftwareSourceCode", "name": "Copy to clipboard CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}</script>
+  <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "TechArticle", "headline": "Copy to clipboard: CSS and React transition", "description": "Copy to clipboard: Icon swaps to a check, then back. Copy-paste CSS and React, with reduced-motion support built in.", "url": "https://transitions.dev/transitions/copy-to-clipboard/", "isPartOf": {"@type": "WebSite", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "author": {"@type": "Person", "name": "Jakub Antalik", "url": "https://jakubantalik.com"}, "publisher": {"@type": "Organization", "name": "Transitions.dev", "url": "https://transitions.dev/"}, "image": "https://transitions.dev/assets/og-main.jpg", "dateModified": "2026-12-19", "hasPart": {"@type": "SoftwareSourceCode", "name": "Copy to clipboard CSS", "programmingLanguage": "CSS", "codeSampleType": "full solution"}}, {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://transitions.dev/"}, {"@type": "ListItem", "position": 2, "name": "Transitions", "item": "https://transitions.dev/transitions/"}, {"@type": "ListItem", "position": 3, "name": "Copy to clipboard", "item": "https://transitions.dev/transitions/copy-to-clipboard/"}]}]}</script>
+  <link rel="alternate" type="text/markdown" href="/transitions/copy-to-clipboard.md" />
 
   <!-- Theme boot: same key the rest of the site uses, applied before
        paint so the page never flashes the wrong theme. -->
@@ -109,6 +110,9 @@
       border-radius: 48px; background: var(--chip-bg); color: var(--text);
       font-size: 13px; text-decoration: none;
     }
+    .facts ul { margin: 0; padding-left: 20px; }
+    .facts li { font-size: 14px; line-height: 22px; color: var(--text-muted); margin: 6px 0; }
+    .facts a, .facts strong { color: var(--text); font-weight: 500; }
     footer { margin-top: 56px; font-size: 13px; color: var(--text-muted); }
     footer a { color: var(--text); text-decoration: none; }
   </style>
@@ -125,7 +129,7 @@
     </header>
     <p class="crumb"><a href="/">Home</a> / <a href="/transitions/">Transitions</a></p>
     <h1>Copy to clipboard</h1>
-    <p class="lede">Icon swaps to a check, tooltip says Copied</p>
+    <p class="lede">Icon swaps to a check, then back</p>
     <div class="cta-row">
       <a class="btn btn--primary" href="/detail.html?t=copy-to-clipboard">Open the live demo</a>
       <a class="btn btn--secondary" href="/skill.html">Install with the Skill</a>
