@@ -85,7 +85,7 @@ Without `--llm`, you can instead run `/refine live` in your editor to back the p
 
 ## Files
 
-- `index.html` — main showcase page with all eighteen transitions and per-card "copy CSS" buttons.
+- `index.html` — main showcase page with all the transitions and per-card "copy CSS" buttons.
 - `prototypes.html` — interactive playground for each transition with live tuning controls (durations, distances, easings).
 - `skill.html` — landing page for the agent skill (install instructions + side-by-side compare embed).
 - `example.html` — modal demo with a side-by-side "generic AI output" vs "with Transitions.dev skill" toggle, embedded inside `skill.html` as an iframe.
