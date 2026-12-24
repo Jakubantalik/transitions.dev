@@ -8262,8 +8262,8 @@
        so the two surfaces stay identical. */
     .detail-tabs.proto-modal-tabs { align-self: flex-start; margin-bottom: 0; }
 
-    /* Tabs row with the Copy prompt pill on the right (libraries.dev
-       detail-page component, restyled to this site's flat chips). */
+    /* Tabs row with the actions on the right: Get Pro, then Remix and Copy
+       prompt as round icon buttons named by their tooltips. */
     .detail-head-row {
       display: flex;
       align-items: center;
@@ -8275,10 +8275,11 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
+      width: 36px;
       height: 36px;
-      padding: 0 14px;
+      padding: 0;
       border: 0;
-      border-radius: 50px;
+      border-radius: 50%;
       /* Fill + shadow copied from the home page category tabs (.cards-filter). */
       background: #fff;
       box-shadow:
@@ -8308,13 +8309,27 @@
     html[data-theme="dark"] .detail-prompt:hover { background: rgba(255, 255, 255, 0.08); }
     html[data-theme="dark"] .detail-prompt:active { background: rgba(255, 255, 255, 0.14); }
     .detail-prompt:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
-    .detail-prompt-label { display: inline-block; }
     .detail-actions { display: flex; align-items: center; gap: 8px; }
+    /* Get Pro: the nav pill's blue (.nav-get-pro). Hidden for paying visitors. */
+    .detail-get-pro {
+      display: inline-flex; align-items: center; justify-content: center;
+      height: 36px; padding: 0 16px; border-radius: 50px;
+      background: rgba(0, 115, 255, 0.08); color: #0053e3;
+      font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+      text-decoration: none; white-space: nowrap;
+      transition: background 150ms; -webkit-tap-highlight-color: transparent;
+    }
+    .detail-get-pro[hidden] { display: none; }
+    .detail-get-pro:hover { background: rgba(0, 115, 255, 0.14); }
+    .detail-get-pro:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
+    html[data-theme="dark"] .detail-get-pro { background: rgba(85, 207, 255, 0.14); color: #7cd4ff; }
+    html[data-theme="dark"] .detail-get-pro:hover { background: rgba(85, 207, 255, 0.22); }
     a.detail-prompt { text-decoration: none; }
     .detail-remix[hidden] { display: none; }
-    .detail-remix svg { width: 16px; height: 16px; margin-right: 8px; flex: none; }
-    /* Locked on Pro transitions for non-Pro viewers: muted, no copy,
-       tooltip on hover (same pill as the card copy tooltip). */
+    .detail-remix svg { width: 16px; height: 16px; flex: none; }
+    /* The tooltip (same pill as the card copy tooltip) names the button,
+       confirms the copy, and says why a Pro transition's prompt is locked
+       for non-Pro viewers: muted, no copy. */
     .detail-prompt { position: relative; }
     .detail-prompt[aria-disabled="true"] { cursor: default; color: var(--text-faint); }
     .detail-prompt[aria-disabled="true"]:hover,
@@ -8351,23 +8366,39 @@
         0 0 0 1px rgba(0, 0, 0, 0.06),
         0 1px 1px 0 rgba(0, 0, 0, 0.04);
     }
+    /* Last in the row: right-aligned, or the longer text leaves the window. */
+    button.detail-prompt .detail-prompt-tip { left: auto; right: 0; transform: none; }
     html[data-theme="dark"] .detail-prompt-tip {
       background: #181818;
       color: #e3e3e3;
       box-shadow: 0 1px 16px 0 rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(255, 255, 255, 0.08);
     }
     .detail-prompt[aria-disabled="true"]:hover .detail-prompt-tip,
-    .detail-prompt[aria-disabled="true"]:focus-visible .detail-prompt-tip {
+    .detail-prompt[data-copied="true"] .detail-prompt-tip,
+    .detail-prompt:focus-visible .detail-prompt-tip {
       opacity: 1;
       visibility: visible;
       transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
     }
+    /* Touch keeps :hover after a tap, so there the name stays away. */
+    @media (hover: hover) {
+      .detail-prompt:hover .detail-prompt-tip {
+        opacity: 1;
+        visibility: visible;
+        transition: opacity 150ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
+      }
+    }
+    .detail-prompt-tip [data-tip="copied"],
+    .detail-prompt-tip [data-tip="locked"],
+    .detail-prompt[data-copied="true"] [data-tip="name"],
+    .detail-prompt[aria-disabled="true"] [data-tip="name"] { display: none; }
+    .detail-prompt[data-copied="true"] [data-tip="copied"],
+    .detail-prompt[aria-disabled="true"] [data-tip="locked"] { display: inline; }
     .detail-prompt-ico {
       position: relative;
       flex: none;
       width: 16px;
       height: 16px;
-      margin-right: 8px;
     }
     .detail-prompt-ico svg {
       position: absolute;
@@ -9243,11 +9274,12 @@
               <button type="button" class="proto-modal-tab" role="tab" data-detail-tab="react" aria-selected="false">React</button>
             </div>
             <div class="detail-actions">
+            <a class="detail-get-pro" id="detail-get-pro" href="/pro.html" aria-label="Get Transitions Pro">Get Pro</a>
             <!-- Free transitions only: opens the transition in the Studio
                  (the Builder app) as a new component to remix. -->
-            <a class="detail-prompt detail-remix" id="detail-remix" href="studio.html" hidden>
+            <a class="detail-prompt detail-remix" id="detail-remix" href="studio.html" aria-label="Remix in the Builder" hidden>
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.25" stroke-linecap="round" stroke-linejoin="round"><path d="m18 14 4 4-4 4"/><path d="m18 2 4 4-4 4"/><path d="M2 18h1.973a4 4 0 0 0 3.3-1.7l5.454-7.6a4 4 0 0 1 3.3-1.7H22"/><path d="M2 6h1.972a4 4 0 0 1 3.6 2.2"/><path d="M22 18h-6.041a4 4 0 0 1-3.3-1.8l-.359-.45"/></svg>
-              Remix
+              <span class="detail-prompt-tip" role="tooltip">Remix</span>
             </a>
             <button type="button" class="detail-prompt" data-prompt-target="#agent-prompt" aria-label="Copy agent prompt">
               <span class="detail-prompt-ico" aria-hidden="true">
@@ -9256,8 +9288,7 @@
                 </svg>
                 <svg class="icon-check" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 8.46889L6.26923 11.58L12.5 4.58" /></svg>
               </span>
-              <span class="detail-prompt-label">Copy prompt</span>
-              <span class="detail-prompt-tip" role="tooltip">Available with Pro plan</span>
+              <span class="detail-prompt-tip" role="tooltip"><span data-tip="name">Copy prompt</span><span data-tip="copied">Copied</span><span data-tip="locked">Available with Pro plan</span></span>
             </button>
             </div>
           </div>
@@ -21569,6 +21600,10 @@ export function Surface({ open, children }) {
           // Unlock once auth resolves (pro-client.js dispatches pro:me).
           document.addEventListener("pro:me", function () {
             if (currentIndex >= 0) updateAgentPrompt(items[currentIndex]);
+            // Nothing left to sell once they pay, as with the nav pill.
+            var getProEl = document.getElementById("detail-get-pro");
+            var auth = window.TransitionsPro && window.TransitionsPro.state;
+            if (getProEl) getProEl.hidden = !!(auth && auth.authenticated && auth.pro);
           });
           Array.prototype.forEach.call(
             document.querySelectorAll("[data-prompt-target]"),

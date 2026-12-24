@@ -4289,9 +4289,8 @@
       width: 100%;
     }
     .pro-price-grid .pro-price-card { width: auto; }
-    /* Cards stretch to the tallest sibling; the CTA pins to the bottom so
-       all three buttons sit on one line. */
-    .pro-price-grid .pro-price-cta { margin-top: auto; }
+    /* Cards stretch to the tallest sibling; the CTA sits under the plan
+       pills, above the features, so it shows without scrolling the list. */
     /* "New" badge on the Business card (Figma 1673:35894): a light pill
        with a hairline ring, the label filled with the Figma wash and
        animated with the agent title's colour drift and hue turn
@@ -4684,10 +4683,9 @@
     .pro-price-seat { font-size: 13px; line-height: 18px; color: var(--text-muted); }
     /* Figma node 2361:84310 — hairline fades in from the left edge,
        peaks at center, fades out to the right (not a flat rule). */
-    /* 36px below the plan pills: the card's 24px gap plus 12px. */
     .pro-feature-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
     .pro-feature-link:hover { text-decoration-color: currentColor; }
-    .pro-feature-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .pro-feature-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     /* Balanced wrapping: two-line features break at even widths instead of
        leaving a one-word orphan on the second line. */
     .pro-feature { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; color: var(--text); text-wrap: balance; }
@@ -4738,6 +4736,13 @@
     }
     html[data-theme="dark"] .pro-price-cta:hover { background: #e8e8e8; }
     html[data-theme="dark"] .pro-price-cta:active { background: #d8d8d8; }
+    /* Free is the quiet option: the site's secondary button (.skill-btn--secondary). */
+    .pro-price-cta.pro-price-cta--secondary { background: #f5f5f5; color: #17181c; box-shadow: none; }
+    .pro-price-cta.pro-price-cta--secondary:hover { background: #ececec; }
+    .pro-price-cta.pro-price-cta--secondary:active { background: #e0e0e0; }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary { background: rgba(255, 255, 255, 0.08); color: #ededed; }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary:hover { background: rgba(255, 255, 255, 0.12); }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary:active { background: rgba(255, 255, 255, 0.14); }
 
     /* ── Purchasing-power-parity bar (Figma 2361:84298) — an informational gray
           bar below the pricing card; the discount auto-applies at checkout. ─── */
@@ -5715,6 +5720,7 @@
               <button type="button" class="plan-pill" data-cmp="agent">Free Motion Agent</button>
             </div>
           </div>
+          <a class="pro-price-cta pro-price-cta--secondary" href="#" data-plan="free">Start free</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Core transitions library with copy-ready snippets</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Free Transitions skill for Claude Code, Cursor and Codex</li>
@@ -5722,7 +5728,6 @@
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Free Motion Agent for personal use</span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Builder with 100 AI credits/mo to build and remix components<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="What are Builder credits?" aria-describedby="tip-builder-1">i</button><span class="cmp-tip" id="tip-builder-1" role="tooltip">About 5 new components or edits a month (about 20 credits each).</span></span></span></li>
           </ul>
-          <a class="pro-price-cta" href="#" data-plan="free">Start free</a>
         </div>
 
         <div class="pro-price-card" data-plan-card="solo">
@@ -5746,6 +5751,7 @@
               <button type="button" class="plan-pill" data-cmp="agent">Free Motion Agent</button>
             </div>
           </div>
+          <a class="pro-price-cta" href="#" data-plan="solo">Get Pro</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Solo and freelance license</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>66 production-ready transitions ready for React, Next.js, Typescript</li>
@@ -5756,7 +5762,6 @@
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Every future transition, free</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Commercial license, unlimited projects</li>
           </ul>
-          <a class="pro-price-cta" href="#" data-plan="solo">Get Pro</a>
         </div>
 
         <div class="pro-price-card" data-plan-card="team">
@@ -5780,6 +5785,7 @@
               <button type="button" class="plan-pill plan-pill--accent" data-cmp="agent">Full Motion Agent</button>
             </div>
           </div>
+          <a class="pro-price-cta" href="#" data-plan="team">Get Business</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>License for companies and teams</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Everything in Pro, for 5 seats, +$<span data-seat-price>12</span>/mo per extra seat</span></li>
@@ -5790,7 +5796,6 @@
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Commercial license for the whole team</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Priority support</li>
           </ul>
-          <a class="pro-price-cta" href="#" data-plan="team">Get Business</a>
         </div>
 
       </div>
