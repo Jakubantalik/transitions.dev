@@ -2,24 +2,26 @@
 
 Transitions.dev is an interactive collection of reusable CSS transitions. Each card on the index page demonstrates a different interaction pattern and ships a copy-ready, portable CSS snippet for each.
 
-Live site: https://transitions.dev/
+[Live library](https://transitions.dev/library.html) · [Reference for coding agents](https://transitions.dev/llms.txt) · [Agent skill](https://transitions.dev/skill.html) · [Motion Agent](https://transitions.dev/agent.html) · [Report an issue](https://github.com/Jakubantalik/transitions.dev/issues)
 
 ## Transitions
 
 | # | Name | What it shows |
 |---|------|---------------|
-| 1 | **Card resize** | Smooth card resize transition. |
-| 2 | **Number pop-in** | Digit flip with blur and stagger. |
-| 3 | **Notification badge** | Diagonal slide with spring pop-in. |
-| 4 | **Text states swap** | Text swap transition with blur. |
-| 5 | **Menu dropdown** | Origin-aware open / close transition. |
-| 6 | **Modal open / close** | Modal transition with scale. |
-| 7 | **Panel reveal** | Panel open / close transition. |
-| 8 | **Page side-by-side** | Forward / back page transition. |
-| 9 | **Icon swap** | Scale and blur icon swap. |
-| 10 | **Success check** | Confirmation icon with fade, rotate, blur, Y-bob, and SVG path draw. |
-| 11 | **Avatar group hover** | Hovered avatar springs up while neighbours follow with a falloff. |
-| 12 | **Error state shake** | Input shake on validation error with auto-revert to neutral. |
+| 1 | **[Card resize](https://transitions.dev/transitions/card-resize/)** | Smooth card resize transition. |
+| 2 | **[Number pop-in](https://transitions.dev/transitions/number-pop-in/)** | Digit flip with blur and stagger. |
+| 3 | **[Notification badge](https://transitions.dev/transitions/notification-badge/)** | Diagonal slide with spring pop-in. |
+| 4 | **[Text states swap](https://transitions.dev/transitions/text-states-swap/)** | Text swap transition with blur. |
+| 5 | **[Menu dropdown](https://transitions.dev/transitions/menu-dropdown/)** | Origin-aware open / close transition. |
+| 6 | **[Modal open / close](https://transitions.dev/transitions/modal-open-close/)** | Modal transition with scale. |
+| 7 | **[Panel reveal](https://transitions.dev/transitions/panel-reveal/)** | Panel open / close transition. |
+| 8 | **[Page side-by-side](https://transitions.dev/transitions/page-side-by-side/)** | Forward / back page transition. |
+| 9 | **[Icon swap](https://transitions.dev/transitions/icon-swap/)** | Scale and blur icon swap. |
+| 10 | **[Success check](https://transitions.dev/transitions/success-check/)** | Confirmation icon with fade, rotate, blur, Y-bob, and SVG path draw. |
+| 11 | **[Avatar group hover](https://transitions.dev/transitions/avatar-group-hover/)** | Hovered avatar springs up while neighbours follow with a falloff. |
+| 12 | **[Error state shake](https://transitions.dev/transitions/error-state-shake/)** | Input shake on validation error with auto-revert to neutral. |
+
+These are the first 12. The library has 66 transitions (51 free, 15 Pro): [see them all](https://transitions.dev/transitions/).
 
 Each card has a copy button that emits a self-contained CSS snippet: semantic CSS custom properties on `:root`, the transition rules namespaced under `t-*` classes, and a `@media (prefers-reduced-motion: reduce)` guard — so you can paste the snippet into any project and apply it to any component without pulling in demo-specific markup or sizing.
 
@@ -50,7 +52,7 @@ The same transitions are packaged as an installable agent skill so AI coding too
 npx skills add Jakubantalik/transitions.dev
 ```
 
-Skill source lives in [`skills/transitions-dev/`](./skills/transitions-dev) — `SKILL.md`, eighteen per-transition reference files (`01-card-resize.md` … `18-texts-reveal.md`), and `_root.css` (the universal install block on its own).
+Skill source lives in [`skills/transitions-dev/`](./skills/transitions-dev) — `SKILL.md`, 54 per-transition reference files (`01-card-resize.md` … `54-table-sort-reorder.md`), and `_root.css` (the universal install block on its own).
 
 The same command also installs [`skills/transitions-ui-generation/`](./skills/transitions-ui-generation): it makes any UI appear as if an agent is generating it. A dotted wireframe is drawn from the element's own structure, then the real UI is revealed. It has two modes, `skeleton` and `skeleton-texts` (with an agent log, the motion CSS being written and a step line), and one dependency-free runtime for any framework. Preview it with [`demo.html`](./skills/transitions-ui-generation/demo.html).
 

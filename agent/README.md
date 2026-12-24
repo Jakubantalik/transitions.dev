@@ -1,5 +1,7 @@
 # transitions-agent
 
+[Website](https://transitions.dev/agent.html) · [Reference for coding agents](https://transitions.dev/llms.txt) · [Live library](https://transitions.dev/library.html) · [Repository](https://github.com/Jakubantalik/transitions.dev) · [Report an issue](https://github.com/Jakubantalik/transitions.dev/issues)
+
 Scan your codebase for missing, janky, or inconsistent UI transitions. Get a motion score (0-100), findings with matching [transitions.dev](https://transitions.dev) recipes, AI-proposed fixes shown as diffs, and an optional pull request. Nothing is ever changed without your explicit confirmation, and nothing is ever pushed to your main branch.
 
 ## Terminal

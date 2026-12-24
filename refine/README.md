@@ -1,5 +1,7 @@
 # transitions-refine
 
+[Website](https://transitions.dev/refine.html) · [Reference for coding agents](https://transitions.dev/llms.txt) · [Live library](https://transitions.dev/library.html) · [Repository](https://github.com/Jakubantalik/transitions.dev) · [Report an issue](https://github.com/Jakubantalik/transitions.dev/issues)
+
 A live, agent-driven **Refine** panel for CSS and [Motion](https://motion.dev) transitions. One command injects a docked timeline + Refine panel onto your running app — no `npm install`, no source edits of your own — and every "Refine" click asks a coding agent to review the selected transition against the [transitions.dev](https://transitions.dev) motion tokens and suggest token-aligned values (or a whole-transition replacement from the library).
 
 The feedback shows up **in a panel that slides in from the right** — not in your chat — and you pick which suggestions to apply. Applied suggestions are **live overrides** (instant preview, reversible) — the same path as dragging the timeline bars. When you're happy, **Accept** writes those values back into your source via the agent.

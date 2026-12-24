@@ -1,5 +1,7 @@
 # transitions-dev
 
+[Live library](https://transitions.dev/library.html) · [Reference for coding agents](https://transitions.dev/llms.txt) · [Installation guide](https://transitions.dev/detail.html?doc=installation) · [Repository](https://github.com/Jakubantalik/transitions.dev) · [Report an issue](https://github.com/Jakubantalik/transitions.dev/issues)
+
 Install [transitions.dev](https://transitions.dev) CSS/React transitions into your project from the terminal. Free transitions work with no account; Pro transitions unlock after a passwordless browser sign-in.
 
 ```bash
