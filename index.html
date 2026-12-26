@@ -18096,18 +18096,28 @@ export function Surface({ open, children }) {
           name: "To-do reorder",
           usage:
             "    <ul class=\"t-reorder\">\n" +
-            "      <li class=\"t-reorder-item\">…</li>\n" +
-            "      <li class=\"t-reorder-item\">…</li>\n" +
+            "      <li class=\"t-reorder-item\">\n" +
+            "        Draft\n" +
+            "        <button type=\"button\" data-move=\"-1\" aria-label=\"Move Draft up\">Up</button>\n" +
+            "        <button type=\"button\" data-move=\"1\" aria-label=\"Move Draft down\">Down</button>\n" +
+            "      </li>\n" +
+            "      <li class=\"t-reorder-item\">\n" +
+            "        Review\n" +
+            "        <button type=\"button\" data-move=\"-1\" aria-label=\"Move Review up\">Up</button>\n" +
+            "        <button type=\"button\" data-move=\"1\" aria-label=\"Move Review down\">Down</button>\n" +
+            "      </li>\n" +
             "    </ul>\n" +
+            "    <span class=\"t-reorder-status\" role=\"status\"></span>\n" +
             "\n" +
-            "  Driven by pointer events (script below). While a row is held it\n" +
+            "  Drag a row or use its Up and Down buttons with a click, tap, Enter or Space.\n" +
+            "  Give each button a name that includes its task. While a row is held it\n" +
             "  carries `.is-dragging` and a --dy of the pointer's travel; the rows\n" +
             "  it passes take a transform of exactly one slot. On release the row\n" +
             "  gets `.is-settling` and a --rest of the distance to its new slot.\n" +
             "\n" +
             "  The DOM order only changes when the settle ends, and the inline\n" +
             "  transforms are cleared in the same frame, so the reorder itself is\n" +
-            "  never visible.\n" +
+            "  never visible. With reduced motion the drop commits immediately.\n" +
             "\n" +
             "  Rows must be positioned (`position: relative`), or the z-index on\n" +
             "  the dragged row is ignored and a row dragged downwards passes\n" +
@@ -18181,8 +18191,9 @@ export function Surface({ open, children }) {
         p38: {
           name: "Magnetic slider",
           usage:
+            "    <span id=\"quality-label\">Quality</span>\n" +
             "    <div class=\"t-mslider\" role=\"slider\" tabindex=\"0\"\n" +
-            "         aria-valuemin=\"1\" aria-valuemax=\"5\" aria-valuenow=\"3\">\n" +
+            "         aria-labelledby=\"quality-label\" aria-valuemin=\"1\" aria-valuemax=\"5\" aria-valuenow=\"3\">\n" +
             "      <div class=\"t-mslider-track\">\n" +
             "        <span class=\"t-mslider-dots\"></span>\n" +
             "        <span class=\"t-mslider-fill\"></span>\n" +
