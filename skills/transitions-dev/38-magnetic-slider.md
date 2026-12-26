@@ -9,8 +9,9 @@ Thumb and fill are written from one position value and carry the same spring, so
 ## HTML usage
 
 ```html
+<span id="quality-label">Quality</span>
 <div class="t-mslider" role="slider" tabindex="0"
-     aria-valuemin="1" aria-valuemax="5" aria-valuenow="3">
+     aria-labelledby="quality-label" aria-valuemin="1" aria-valuemax="5" aria-valuenow="3">
   <div class="t-mslider-track">
     <span class="t-mslider-dots"></span>
     <span class="t-mslider-fill"></span>
@@ -202,15 +203,17 @@ function release(e) {
 slider.addEventListener("pointerup", release);
 slider.addEventListener("pointercancel", release);
 
-// Keyboard: one stop per press, same spring as a release.
+// Arrow keys step through stops. Home and End jump to the bounds.
 slider.addEventListener("keydown", (e) => {
-  const step =
-    e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 :
-    e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
-  if (!step) return;
+  const next =
+    e.key === "Home" ? 0 :
+    e.key === "End" ? last :
+    e.key === "ArrowRight" || e.key === "ArrowUp" ? index + 1 :
+    e.key === "ArrowLeft" || e.key === "ArrowDown" ? index - 1 : null;
+  if (next === null) return;
   e.preventDefault();
   slider.classList.add("is-snapping");
-  commit(index + step);
+  commit(next);
   setTimeout(() => slider.classList.remove("is-snapping"), 420);
 });
 
