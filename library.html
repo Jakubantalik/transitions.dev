@@ -2220,9 +2220,8 @@
        70px above (after the cards grid) and 70px below (before the
        footer) per the Figma layout. The footer's own top padding is
        set to 0 because this section provides its own breathing room. */
-    /* ─── Sponsors (Figma 2332:82735) — two 106px cards: the course
-       recommendation (keeps the existing "Take the course" pill) and a
-       "Become a sponsor" slot. ─────────────────────────────────────── */
+    /* ─── Sponsors (Figma 2332:82735) — two 106px cards, one
+       per sponsor, each with a pill link on the right. ──────────────── */
     .sponsors {
       /* Matches .cards' rendered width exactly (320px × 3 + 24px × 2
          gaps = 1008px) so the section's edges line up with the card
@@ -10216,39 +10215,13 @@
     })();
     </script>
 
-    <!-- ─── Sponsors (Figma 2332:82735) — homepage only. Card 1 keeps
-         the existing "Take the course" pill (external-link icon with a
-         static frame + arrow group that leans up-right on hover). -->
+    <!-- ─── Sponsors (Figma 2332:82735) — homepage only. Two
+         cards: Invisible Details and our own Libraries.dev. Each pill has
+         the external-link icon ("link-external-01", Figma 356:346): a
+         static frame + arrow group that leans up-right on hover. -->
     <section class="sponsors" aria-label="Sponsors">
       <h2 class="sponsors-title">Sponsors</h2>
       <div class="sponsors-row">
-        <div class="sponsor-card sponsor-card--cta">
-          <div class="sponsor-card-text">
-            <p class="sponsor-card-headline">
-              For UI animation craft, I highly recommend <a href="https://animations.dev/" target="_blank">Emil Kowalski&rsquo;s course</a>.
-            </p>
-            <p class="sponsor-card-byline">Jakub Antalik, creator of Transitions.dev</p>
-          </div>
-          <a
-            class="course-cta-button"
-            href="https://animations.dev/"
-            target="_blank"
-          >
-            <span>Take the course</span>
-            <span class="course-cta-icon" aria-hidden="true">
-              <!-- "link-external-01" traced from Figma node 356:346 at
-                   native 16×16 (matches the asset pixel-for-pixel). The
-                   box stays anchored; the arrow group (chevron + line)
-                   translates 1.5px diagonally on hover. -->
-              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-                <path d="M7.5 2.5H4.5C3.39543 2.5 2.5 3.39543 2.5 4.5V11.5C2.5 12.6046 3.39543 13.5 4.5 13.5H11.5C12.6046 13.5 13.5 12.6046 13.5 11.5V8.5"/>
-                <g class="course-cta-arrow">
-                  <path d="M8.5 7.5L13.5 2.5M10 2.5H13.5V6"/>
-                </g>
-              </svg>
-            </span>
-          </a>
-        </div>
         <div class="sponsor-card sponsor-card--cta">
           <div class="sponsor-card-text">
             <p class="sponsor-card-headline">
@@ -10262,6 +10235,29 @@
             rel="noopener"
           >
             <span>Learn more</span>
+            <span class="course-cta-icon" aria-hidden="true">
+              <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M7.5 2.5H4.5C3.39543 2.5 2.5 3.39543 2.5 4.5V11.5C2.5 12.6046 3.39543 13.5 4.5 13.5H11.5C12.6046 13.5 13.5 12.6046 13.5 11.5V8.5"/>
+                <g class="course-cta-arrow">
+                  <path d="M8.5 7.5L13.5 2.5M10 2.5H13.5V6"/>
+                </g>
+              </svg>
+            </span>
+          </a>
+        </div>
+        <div class="sponsor-card sponsor-card--cta">
+          <div class="sponsor-card-text">
+            <p class="sponsor-card-headline">
+              <strong>Libraries.dev</strong>: Libraries and models for next-gen UI, ready to use with your agents.
+            </p>
+          </div>
+          <a
+            class="course-cta-button"
+            href="https://libraries.dev/?utm_source=transitions.dev&amp;utm_medium=sponsors"
+            target="_blank"
+            rel="noopener"
+          >
+            <span>Browse libraries</span>
             <span class="course-cta-icon" aria-hidden="true">
               <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M7.5 2.5H4.5C3.39543 2.5 2.5 3.39543 2.5 4.5V11.5C2.5 12.6046 3.39543 13.5 4.5 13.5H11.5C12.6046 13.5 13.5 12.6046 13.5 11.5V8.5"/>
