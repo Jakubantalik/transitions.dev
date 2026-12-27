@@ -175,3 +175,66 @@ test("an answer the model garbled is a failed run, not counted against the quota
   assert.equal((await res.json()).error, "model_unreadable");
   assert.equal(env.USAGE.m.size, 0, "nothing was counted");
 });
+
+const answers = async (text) => {
+  const ev = (o) => `event: ${o.type}\ndata: ${JSON.stringify(o)}\n\n`;
+  const model = http.createServer((req, res) => {
+    req.resume();
+    req.on("end", () => {
+      res.writeHead(200, { "content-type": "text/event-stream" });
+      res.end([
+        ev({ type: "message_start", message: {} }),
+        ev({ type: "content_block_delta", index: 0, delta: { type: "text_delta", text } }),
+        ev({ type: "message_delta", delta: { stop_reason: "end_turn" } }),
+      ].join(""));
+    });
+  });
+  await new Promise((r) => model.listen(0, r));
+  const kv = (init = {}) => { const m = new Map(Object.entries(init)); return { m, get: async (k, o) => (m.has(k) ? (o?.type === "json" ? JSON.parse(m.get(k)) : m.get(k)) : null), put: async (k, v) => { m.set(k, v); } }; };
+  const env = { LICENSES: kv({ lic: JSON.stringify({ plan: "free", active: true }) }), USAGE: kv(), ANTHROPIC_BASE_URL: `http://127.0.0.1:${model.address().port}` };
+  const request = new Request("http://worker/v1/agent/fix", {
+    method: "POST",
+    headers: { authorization: "Bearer lic" },
+    body: JSON.stringify({ mode: "polish", files: [{ path: "a.css", content: ".a { transition: all 1s; }\n" }], findings: [{ path: "a.css", rule: "transition-all" }] }),
+  });
+  const error = console.error;
+  console.error = () => {};
+  try {
+    const res = await worker.fetch(request, env, { waitUntil() {} });
+    return { status: res.status, body: await res.json(), counted: env.USAGE.m.size > 0 };
+  } finally {
+    console.error = error;
+    model.close();
+  }
+};
+const EDIT = { path: "a.css", find: "all 1s", replace: "opacity 1s" };
+const FIXED = [{ path: "a.css", content: ".a { transition: opacity 1s; }\n" }];
+
+test("an answer without a list of edits is a failed run, not counted", async () => {
+  for (const text of ["{}", '{"summary": "done"}', '{"edits": {}}', "null", "[1, 2]", "[{}]", JSON.stringify(EDIT)]) {
+    const { status, body, counted } = await answers(text);
+    assert.equal(status, 502, text);
+    assert.equal(body.error, "model_unreadable", text);
+    assert.equal(counted, false, text);
+  }
+});
+
+test("a bare list of edits is applied like one inside an object", async () => {
+  for (const text of [JSON.stringify([EDIT]), "```json\n" + JSON.stringify([EDIT]) + "\n```", "Here it is:\n" + JSON.stringify([EDIT])]) {
+    const { status, body, counted } = await answers(text);
+    assert.equal(status, 200, text);
+    assert.deepEqual(body.files, FIXED, text);
+    assert.equal(counted, true, text);
+  }
+});
+
+test("an explicit empty list and the older whole-file shape stay valid", async () => {
+  const none = await answers('{"summary": "nothing to fix", "edits": []}');
+  assert.equal(none.status, 200);
+  assert.deepEqual(none.body.files, []);
+  const whole = await answers(JSON.stringify({ files: FIXED }));
+  assert.equal(whole.status, 200);
+  assert.deepEqual(whole.body.files, FIXED);
+  const prose = await answers("Fixed [one] thing:\n" + JSON.stringify({ edits: [EDIT] }));
+  assert.deepEqual(prose.body.files, FIXED);
+});
