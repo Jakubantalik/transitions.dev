@@ -10,7 +10,8 @@
 //   3. Pulls every --pX-* declaration out of the :root { … } block to use
 //      as the "default value" for each tunable variable.
 //   4. Renders SKILL.md, _root.css, and the per-transition reference docs
-//      using the templates in build/templates/.
+//      using the templates in build/templates/. Standalone reference docs
+//      remain their own source of truth and are included without rewriting.
 
 import fs from "node:fs";
 import path from "node:path";
@@ -364,6 +365,11 @@ The natural way to turn the "v" into a "^" is to morph the chevron's SVG \`d\` b
     when: "Tiny inline loaders built from a 4×4 matrix of 2px dots. All four variants share one colour-pulse keyframe; a per-dot delay table gives each its motion character — a column scan, a randomized-looking twinkle, a perimeter orbit, a centre-out pulse. Rounded variants drop the four corner dots.\n\nUse where a spinner would be too loud: alongside a status line, inside a compact button, in a table cell. The loader whispers." },
   { key: "p34", file: "32-banner-stacking", summary: "Stack banners like toasts — new ones rise in, older ones push back",
     when: "Sonner-style banner / toast stacking. Each new banner rises in with the **toast** motion (rise + cross-blur + slight scale) while older banners push back — smaller, higher, dimmer — instead of leaving; the fourth arrival sends the oldest out. Hovering the stack fans it into a readable list.\n\nUse over a single **toast** when notifications can overlap: the stack keeps the newest legible while acknowledging the queue behind it." },
+  // These recipes are maintained directly in the reference docs, not in
+  // PROTO_TEMPLATES. Keep their implementations intact when rebuilding.
+  { standalone: true, name: "Text morph", file: "33-text-morph", summary: "Keep the letters two labels share and cross-blur only the part that changes, easing its width" },
+  { standalone: true, name: "Text swap soft", file: "34-text-swap-soft", summary: "Cross-blur a value into the new one in place, both at once, with no movement" },
+  { standalone: true, name: "Donut chart", file: "35-donut-chart", summary: "Ring segments with even gaps and rounded corners that morph to new values" },
   { key: "p37", file: "37-to-do-reorder", summary: "Drag a row to reorder a list, with the rows it passes opening a slot",
     when: "Sortable lists: to-do items, playlist tracks, board columns, settings rows. The dragged row lifts and follows the pointer exactly while the rows it passes slide one slot aside, so the gap it will land in is always visible.\n\nThe DOM order changes only when the drop finishes, and the inline transforms are cleared in the same frame, so the reorder itself is never seen. Rows must be positioned or the dragged row passes behind its later siblings." },
   { key: "p38", file: "38-magnetic-slider", summary: "Snap a slider to the nearest stop on release, overshooting slightly",
@@ -1104,8 +1110,22 @@ function renderRootBlock(varsList) {
 
 // ── Reference files ───────────────────────────────────────────────
 const generated = [];
+const standaloneRoots = new Map();
+for (const entry of ORDER.filter((entry) => entry.standalone)) {
+  const reference = fs.readFileSync(path.join(skillDir, `${entry.file}.md`), "utf8");
+  const root = reference.match(/```css\r?\n:root \{\r?\n([\s\S]*?)\r?\n\}\r?\n```/);
+  if (!root || !root[1].trim()) {
+    throw new Error(`extract.mjs: ${entry.file}.md missing :root defaults`);
+  }
+  standaloneRoots.set(entry.file, root[1].replace(/\r/g, ""));
+}
+
+function recipeName(entry) {
+  return entry.standalone ? entry.name : PROTO_TEMPLATES[entry.key].name;
+}
 
 for (const entry of ORDER) {
+  if (entry.standalone) continue;
   const tpl = PROTO_TEMPLATES[entry.key];
   if (!tpl) throw new Error(`extract.mjs: PROTO_TEMPLATES.${entry.key} missing`);
 
@@ -1147,8 +1167,12 @@ const allDecls = [
   "",
 ];
 for (const entry of ORDER) {
+  allDecls.push(`  /* ${recipeName(entry)} */`);
+  if (entry.standalone) {
+    allDecls.push(standaloneRoots.get(entry.file));
+    continue;
+  }
   const tpl = PROTO_TEMPLATES[entry.key];
-  allDecls.push(`  /* ${tpl.name} */`);
   for (const [semantic, internal] of tpl.vars) {
     allDecls.push(`  ${semantic}: ${defaultFor(internal)};`);
   }
@@ -1160,13 +1184,13 @@ generated.push(path.relative(repoRoot, rootPath));
 
 // ── SKILL.md ─────────────────────────────────────────────────────
 const tableRows = ORDER.map((entry) => {
-  const tpl = PROTO_TEMPLATES[entry.key];
-  return `| **${tpl.name}** | ${entry.summary}. | [${entry.file}.md](./${entry.file}.md) |`;
+  return `| **${recipeName(entry)}** | ${entry.summary}. | [${entry.file}.md](./${entry.file}.md) |`;
 }).join("\n");
 
 const skillMd = renderTemplate("skill.md.tmpl", {
   table: tableRows,
-  fileList: ORDER.map((e) => `- [${e.file}.md](./${e.file}.md) — ${PROTO_TEMPLATES[e.key].name}`).join("\n"),
+  fileList: ORDER.map((e) => `- [${e.file}.md](./${e.file}.md) — ${recipeName(e)}`).join("\n"),
+  recipeCount: ORDER.length,
   motionTokens: motionTokensDoc,
 });
 const skillPath = path.join(skillDir, "SKILL.md");
