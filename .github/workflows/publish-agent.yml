@@ -1,8 +1,11 @@
 name: Publish Agent
 
-# Publishes the agent/ package (transitions-agent) to npm using the REFINE
-# repository secret as the npm auth token. Runs on demand, and automatically
-# when agent/ changes on main (skips if the version is already published).
+# Publishes the agent/ package (transitions-agent) to npm. Runs on demand, and
+# automatically when agent/ changes on main (skips if already published).
+#
+# Uses npm trusted publishing: npm trusts this repository and this workflow's
+# filename, so there is no token. Renaming the file breaks publishing until the
+# package's Trusted Publisher setting on npmjs.com is updated.
 
 on:
   workflow_dispatch:
@@ -17,12 +20,13 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: read
+      id-token: write # npm trusted publishing (OIDC)
     steps:
       - uses: actions/checkout@v4
 
       - uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24 # trusted publishing needs npm 11.5.1 or later
           registry-url: "https://registry.npmjs.org"
 
       - name: Run tests
@@ -47,5 +51,3 @@ jobs:
         if: steps.check.outputs.exists == 'false'
         working-directory: agent
         run: npm publish --access public
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.AGENT }}
