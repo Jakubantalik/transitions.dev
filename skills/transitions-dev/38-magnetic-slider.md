@@ -9,7 +9,8 @@ Thumb and fill are written from one position value and carry the same spring, so
 ## HTML usage
 
 ```html
-<div class="t-mslider" role="slider" tabindex="0"
+<p id="quality-label">Quality</p>
+<div class="t-mslider" role="slider" tabindex="0" aria-labelledby="quality-label"
      aria-valuemin="1" aria-valuemax="5" aria-valuenow="3">
   <div class="t-mslider-track">
     <span class="t-mslider-dots"></span>
@@ -19,6 +20,10 @@ Thumb and fill are written from one position value and carry the same spring, so
   <span class="t-mslider-thumb"></span>
 </div>
 ```
+
+Give the slider a name via its visible label. Use a unique label ID
+for each instance. Arrow keys move one stop; Home and End jump to
+the first and last stop.
 
 Two layers move together: the thumb on a translate (--x) and the
 fill on a clip-path inset (--cut), both written from the same
@@ -202,15 +207,17 @@ function release(e) {
 slider.addEventListener("pointerup", release);
 slider.addEventListener("pointercancel", release);
 
-// Keyboard: one stop per press, same spring as a release.
+// Arrow keys step, Home / End choose the endpoints.
 slider.addEventListener("keydown", (e) => {
-  const step =
-    e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 :
-    e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
-  if (!step) return;
+  const next =
+    e.key === "Home" ? 0 :
+    e.key === "End" ? last :
+    e.key === "ArrowRight" || e.key === "ArrowUp" ? index + 1 :
+    e.key === "ArrowLeft" || e.key === "ArrowDown" ? index - 1 : null;
+  if (next === null) return;
   e.preventDefault();
   slider.classList.add("is-snapping");
-  commit(index + step);
+  commit(next);
   setTimeout(() => slider.classList.remove("is-snapping"), 420);
 });
 

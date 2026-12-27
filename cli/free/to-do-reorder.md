@@ -10,23 +10,34 @@ The DOM order changes only when the drop finishes, and the inline transforms are
 
 ```html
 <ul class="t-reorder">
-  <li class="t-reorder-item">…</li>
-  <li class="t-reorder-item">…</li>
+  <li class="t-reorder-item">
+    <span class="t-reorder-handle" aria-hidden="true">⠿</span>
+    <span data-reorder-label>Plan introduction</span>
+    <button type="button" data-reorder-move="-1" aria-label="Move Plan introduction up">↑</button>
+    <button type="button" data-reorder-move="1" aria-label="Move Plan introduction down">↓</button>
+  </li>
+  <li class="t-reorder-item">
+    <span class="t-reorder-handle" aria-hidden="true">⠿</span>
+    <span data-reorder-label>Review examples</span>
+    <button type="button" data-reorder-move="-1" aria-label="Move Review examples up">↑</button>
+    <button type="button" data-reorder-move="1" aria-label="Move Review examples down">↓</button>
+  </li>
 </ul>
+<p data-reorder-status role="status"></p>
 ```
 
-Driven by pointer events (script below). While a row is held it
-carries `.is-dragging` and a --dy of the pointer's travel; the rows
-it passes take a transform of exactly one slot. On release the row
-gets `.is-settling` and a --rest of the distance to its new slot.
+Drag the handle or use the native move buttons with a click, tap,
+Enter or Space. Keep each button name tied to its item. A polite
+status announces the new position; focus stays on the move button.
+Style your rows and buttons as part of your layout; keep a visible
+focus indicator. The status element is optional.
 
-The DOM order only changes when the settle ends, and the inline
-transforms are cleared in the same frame, so the reorder itself is
-never visible.
+For the drag motion, use equally tall rows. The dragged row follows
+the pointer; neighboring rows open a slot. Drop commits after the
+settle, or immediately under reduced motion. Cancel keeps the old order.
 
-Rows must be positioned (`position: relative`), or the z-index on
-the dragged row is ignored and a row dragged downwards passes
-behind its later siblings.
+Rows must be positioned (`position: relative`), or the dragged row's
+z-index has no effect.
 
 ## Tunable variables
 
@@ -83,6 +94,24 @@ The `:root` defaults below match the live tuning on [transitions.dev](https://tr
     box-shadow var(--reorder-lift-dur) var(--reorder-ease);
   will-change: transform;
 }
+.t-reorder-item:has(.t-reorder-handle) {
+  cursor: auto;
+  touch-action: auto;
+  user-select: auto;
+  -webkit-user-select: auto;
+}
+.t-reorder-handle {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 24px;
+  min-block-size: 24px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.t-reorder-item.is-dragging .t-reorder-handle { cursor: grabbing; }
+.t-reorder-item [aria-disabled="true"] { opacity: 0.55; }
 /* The row under the pointer is off the flow's clock entirely, so it
    tracks the finger 1:1 instead of easing behind it. */
 .t-reorder-item.is-dragging {
@@ -119,95 +148,145 @@ The `@media (prefers-reduced-motion: reduce)` guard at the bottom of the snippet
 ## JavaScript orchestration
 
 ```js
-// Pointer-driven reorder. The dragged row rides a transform and the
-// rows it passes take exactly one slot of offset; the DOM order only
-// changes when the drop finishes, so the reorder itself is never seen.
+/* Transitions.dev — To-do reorder. Move buttons are the no-drag path. */
 const list = document.querySelector(".t-reorder");
+const status = list.nextElementSibling?.matches("[data-reorder-status]")
+  ? list.nextElementSibling : null;
+const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)");
 let drag = null;
-let pending = null; // a drop still playing out its settle
+let pending = null;
 
-const slot = () => {
-  const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
-  return list.children[0].getBoundingClientRect().height + gap;
+const getRows = () => Array.from(list.children)
+  .filter((row) => row.matches(".t-reorder-item"));
+const controls = "[data-reorder-move]";
+const duration = (name, fallback) => {
+  const value = getComputedStyle(list).getPropertyValue(name).trim();
+  const time = parseFloat(value);
+  return Number.isFinite(time)
+    ? Math.max(0, value.endsWith("ms") || !value.endsWith("s") ? time : time * 1000)
+    : fallback;
 };
-const ms = (name, fb) => {
-  const v = parseFloat(
-    getComputedStyle(document.documentElement).getPropertyValue(name)
-  );
-  return Number.isFinite(v) ? v : fb;
-};
+
+function syncControls() {
+  const rows = getRows();
+  rows.forEach((row, i) => {
+    row.querySelectorAll(controls).forEach((button) => {
+      const next = i + Number(button.dataset.reorderMove);
+      button.setAttribute("aria-disabled", String(next < 0 || next >= rows.length));
+    });
+  });
+}
+
+function moveRow(rows, from, to) {
+  if (to === from) return;
+  const item = rows[from];
+  const focus = item.contains(document.activeElement) ? document.activeElement : null;
+  list.insertBefore(item, rows[to > from ? to + 1 : to] || null);
+  syncControls();
+  // Moving the focused row can blur its button. Keep it usable for repeated moves.
+  focus?.focus({ preventScroll: true });
+  const name = item.querySelector("[data-reorder-label]")?.textContent.trim();
+  if (status && name) status.textContent = `${name} moved to position ${to + 1} of ${rows.length}.`;
+}
+
+function clearDrag(d) {
+  d.item.classList.remove("is-dragging", "is-settling");
+  d.rows.forEach((row) => {
+    row.style.transform = "";
+    row.style.removeProperty("--dy");
+    row.style.removeProperty("--rest");
+  });
+}
+
+function finishPending() {
+  if (!pending) return;
+  const { d, timer } = pending;
+  pending = null;
+  clearTimeout(timer);
+  d.rows.forEach((row) => { row.style.transition = "none"; });
+  moveRow(d.rows, d.from, d.to);
+  clearDrag(d);
+  void list.offsetHeight; // Flush the new order before restoring transitions.
+  d.rows.forEach((row) => { row.style.transition = ""; });
+}
+
+list.addEventListener("click", (e) => {
+  const button = e.target.closest(controls);
+  if (!button || drag) return;
+  finishPending();
+  const rows = getRows();
+  const from = rows.indexOf(button.closest(".t-reorder-item"));
+  const step = Number(button.dataset.reorderMove);
+  const to = from + step;
+  if (from < 0 || Math.abs(step) !== 1 || to < 0 || to >= rows.length) return;
+  moveRow(rows, from, to);
+});
 
 list.addEventListener("pointerdown", (e) => {
+  if (drag || e.button !== 0 || !e.isPrimary) return;
   const item = e.target.closest(".t-reorder-item");
-  if (!item || e.button !== 0) return;
-  // Grabbing again mid-settle would let the old drop's cleanup wipe the
-  // new drag's transforms, so commit it first.
-  if (pending) { clearTimeout(pending.timer); pending.run(); }
-  const rows = Array.from(list.children);
-  drag = {
-    item,
-    rows,
-    from: rows.indexOf(item),
-    to: rows.indexOf(item),
-    startY: e.clientY,
-    step: slot(),
-  };
-  // Capture keeps the drag alive when the pointer leaves the row, but it
-  // throws for a pointer the element never saw. The drag works without
-  // it, so a failure here must not cost the lift.
+  if (!item || item.parentElement !== list) return;
+  const handle = item.querySelector(".t-reorder-handle");
+  // In older markup the row remains the handle, except for real controls.
+  if (handle ? !handle.contains(e.target) : e.target.closest(
+    'button, input, a[href], select, textarea, label, [contenteditable], [tabindex], [role="button"]'
+  )) return;
+  finishPending();
+  const rows = getRows();
+  const from = rows.indexOf(item);
+  const gap = parseFloat(getComputedStyle(list).rowGap) || 0;
+  const step = item.getBoundingClientRect().height + gap;
+  if (!step) return;
+  drag = { item, rows, from, to: from, step, startY: e.clientY, id: e.pointerId };
   try { item.setPointerCapture(e.pointerId); } catch {}
   item.classList.add("is-dragging");
   item.style.setProperty("--dy", "0px");
 });
 
-list.addEventListener("pointermove", (e) => {
-  if (!drag) return;
-  const dy = e.clientY - drag.startY;
-  drag.item.style.setProperty("--dy", dy + "px");
-
-  // Half a slot of travel commits to the next index.
-  const to = Math.max(
-    0,
-    Math.min(drag.rows.length - 1, drag.from + Math.round(dy / drag.step))
-  );
-  if (to === drag.to) return;
-  drag.to = to;
-
-  drag.rows.forEach((row, i) => {
-    if (row === drag.item) return;
+document.addEventListener("pointermove", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  const dy = e.clientY - d.startY;
+  d.item.style.setProperty("--dy", dy + "px");
+  const to = Math.max(0, Math.min(d.rows.length - 1, d.from + Math.round(dy / d.step)));
+  if (to === d.to) return;
+  d.to = to;
+  d.rows.forEach((row, i) => {
+    if (row === d.item) return;
     let shift = 0;
-    if (drag.from < to && i > drag.from && i <= to) shift = -drag.step;
-    if (drag.from > to && i >= to && i < drag.from) shift = drag.step;
+    if (d.from < to && i > d.from && i <= to) shift = -d.step;
+    if (d.from > to && i >= to && i < d.from) shift = d.step;
     row.style.transform = `translateY(${shift}px)`;
   });
 });
 
-function end() {
-  if (!drag) return;
+document.addEventListener("pointerup", (e) => {
+  if (!drag || e.pointerId !== drag.id) return;
   const d = drag;
   drag = null;
+  const drop = duration("--reorder-drop", 260);
+  if (reducedMotion.matches || !drop) {
+    pending = { d, timer: null };
+    finishPending();
+    return;
+  }
   d.item.classList.remove("is-dragging");
   d.item.style.setProperty("--rest", (d.to - d.from) * d.step + "px");
   d.item.classList.add("is-settling");
+  pending = { d, timer: setTimeout(finishPending, drop) };
+});
 
-  const run = () => {
-    if (!pending) return;
-    pending = null;
-    const ref = d.rows[d.to > d.from ? d.to + 1 : d.to];
-    list.insertBefore(d.item, ref || null);
-    d.rows.forEach((row) => {
-      row.style.transition = "none";
-      row.style.transform = "";
-      row.style.removeProperty("--dy");
-      row.style.removeProperty("--rest");
-    });
-    d.item.classList.remove("is-settling");
-    void list.offsetHeight; // flush before transitions come back
-    d.rows.forEach((row) => { row.style.transition = ""; });
-  };
-  pending = { run, timer: setTimeout(run, ms("--reorder-drop", 260)) };
+function cancelDrag(e) {
+  if (!drag || e.pointerId !== drag.id) return;
+  const d = drag;
+  drag = null;
+  clearDrag(d);
 }
-list.addEventListener("pointerup", end);
-list.addEventListener("pointercancel", end);
+document.addEventListener("pointercancel", cancelDrag);
+list.addEventListener("lostpointercapture", cancelDrag);
+reducedMotion.addEventListener("change", () => {
+  if (reducedMotion.matches) finishPending();
+});
+syncControls();
 ```
 

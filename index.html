@@ -18096,22 +18096,33 @@ export function Surface({ open, children }) {
           name: "To-do reorder",
           usage:
             "    <ul class=\"t-reorder\">\n" +
-            "      <li class=\"t-reorder-item\">…</li>\n" +
-            "      <li class=\"t-reorder-item\">…</li>\n" +
+            "      <li class=\"t-reorder-item\">\n" +
+            "        <span class=\"t-reorder-handle\" aria-hidden=\"true\">⠿</span>\n" +
+            "        <span data-reorder-label>Plan introduction</span>\n" +
+            "        <button type=\"button\" data-reorder-move=\"-1\" aria-label=\"Move Plan introduction up\">↑</button>\n" +
+            "        <button type=\"button\" data-reorder-move=\"1\" aria-label=\"Move Plan introduction down\">↓</button>\n" +
+            "      </li>\n" +
+            "      <li class=\"t-reorder-item\">\n" +
+            "        <span class=\"t-reorder-handle\" aria-hidden=\"true\">⠿</span>\n" +
+            "        <span data-reorder-label>Review examples</span>\n" +
+            "        <button type=\"button\" data-reorder-move=\"-1\" aria-label=\"Move Review examples up\">↑</button>\n" +
+            "        <button type=\"button\" data-reorder-move=\"1\" aria-label=\"Move Review examples down\">↓</button>\n" +
+            "      </li>\n" +
             "    </ul>\n" +
+            "    <p data-reorder-status role=\"status\"></p>\n" +
             "\n" +
-            "  Driven by pointer events (script below). While a row is held it\n" +
-            "  carries `.is-dragging` and a --dy of the pointer's travel; the rows\n" +
-            "  it passes take a transform of exactly one slot. On release the row\n" +
-            "  gets `.is-settling` and a --rest of the distance to its new slot.\n" +
+            "  Drag the handle or use the native move buttons with a click, tap,\n" +
+            "  Enter or Space. Keep each button name tied to its item. A polite\n" +
+            "  status announces the new position; focus stays on the move button.\n" +
+            "  Style your rows and buttons as part of your layout; keep a visible\n" +
+            "  focus indicator. The status element is optional.\n" +
             "\n" +
-            "  The DOM order only changes when the settle ends, and the inline\n" +
-            "  transforms are cleared in the same frame, so the reorder itself is\n" +
-            "  never visible.\n" +
+            "  For the drag motion, use equally tall rows. The dragged row follows\n" +
+            "  the pointer; neighboring rows open a slot. Drop commits after the\n" +
+            "  settle, or immediately under reduced motion. Cancel keeps the old order.\n" +
             "\n" +
-            "  Rows must be positioned (`position: relative`), or the z-index on\n" +
-            "  the dragged row is ignored and a row dragged downwards passes\n" +
-            "  behind its later siblings.",
+            "  Rows must be positioned (`position: relative`), or the dragged row's\n" +
+            "  z-index has no effect.",
           vars: [
             ["--reorder-shift",     "--p37-shift-dur"],
             ["--reorder-lift-dur",  "--p37-lift-dur"],
@@ -18147,6 +18158,24 @@ export function Surface({ open, children }) {
             "    box-shadow var(--reorder-lift-dur) var(--reorder-ease);\n" +
             "  will-change: transform;\n" +
             "}\n" +
+            ".t-reorder-item:has(.t-reorder-handle) {\n" +
+            "  cursor: auto;\n" +
+            "  touch-action: auto;\n" +
+            "  user-select: auto;\n" +
+            "  -webkit-user-select: auto;\n" +
+            "}\n" +
+            ".t-reorder-handle {\n" +
+            "  display: inline-grid;\n" +
+            "  place-items: center;\n" +
+            "  min-inline-size: 24px;\n" +
+            "  min-block-size: 24px;\n" +
+            "  cursor: grab;\n" +
+            "  touch-action: none;\n" +
+            "  user-select: none;\n" +
+            "  -webkit-user-select: none;\n" +
+            "}\n" +
+            ".t-reorder-item.is-dragging .t-reorder-handle { cursor: grabbing; }\n" +
+            ".t-reorder-item [aria-disabled=\"true\"] { opacity: 0.55; }\n" +
             "/* The row under the pointer is off the flow's clock entirely, so it\n" +
             "   tracks the finger 1:1 instead of easing behind it. */\n" +
             ".t-reorder-item.is-dragging {\n" +
@@ -18181,7 +18210,8 @@ export function Surface({ open, children }) {
         p38: {
           name: "Magnetic slider",
           usage:
-            "    <div class=\"t-mslider\" role=\"slider\" tabindex=\"0\"\n" +
+            "    <p id=\"quality-label\">Quality</p>\n" +
+            "    <div class=\"t-mslider\" role=\"slider\" tabindex=\"0\" aria-labelledby=\"quality-label\"\n" +
             "         aria-valuemin=\"1\" aria-valuemax=\"5\" aria-valuenow=\"3\">\n" +
             "      <div class=\"t-mslider-track\">\n" +
             "        <span class=\"t-mslider-dots\"></span>\n" +
@@ -18190,6 +18220,10 @@ export function Surface({ open, children }) {
             "      </div>\n" +
             "      <span class=\"t-mslider-thumb\"></span>\n" +
             "    </div>\n" +
+            "\n" +
+            "  Give the slider a name via its visible label. Use a unique label ID\n" +
+            "  for each instance. Arrow keys move one stop; Home and End jump to\n" +
+            "  the first and last stop.\n" +
             "\n" +
             "  Two layers move together: the thumb on a translate (--x) and the\n" +
             "  fill on a clip-path inset (--cut), both written from the same\n" +
