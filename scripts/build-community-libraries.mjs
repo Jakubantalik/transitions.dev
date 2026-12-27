@@ -327,7 +327,7 @@ const part = (heading) => {
 const tokens = readFileSync(join(skillDir, "_root.css"), "utf8").split("/* Card resize */")[0].trim() + "\n}";
 const condensed = [
   "# Transitions.dev",
-  "Motion tokens and the 32 library transitions from transitions.dev. Reuse these tokens and patterns so components move like the library.",
+  "Motion tokens and the library transitions from transitions.dev. Reuse these tokens and patterns so components move like the library.",
   part("Quick reference").replace(/\s*\|\s*\[[^\]]+\]\([^)]+\)\s*\|/g, " |").replace(/\| Reference \|/, "|").replace(/\| --- \| --- \| --- \|/, "| --- | --- |"),
   part("Decision rules"),
   part("Motion tokens"),
@@ -340,7 +340,7 @@ const shipped = condensed.replace(/\s+\u2014\s+/g, ", ").replace(/\u2014/g, ", "
 writeFileSync(join(root, "assets/community/skills/transitions-dev.md"), shipped + "\n");
 console.log("wrote assets/community/skills/transitions-dev.md", shipped.length, "chars");
 
-// ── Recipes: the 32 transitions, for the Studio agent ─────────────────────────
+// ── Recipes: the transitions, for the Studio agent ─────────────────────────
 // The condensed skill above names the transitions; these carry how to build
 // them (markup, :root tokens, CSS, JS orchestration). The Studio sends the
 // few that match a request (assets/community/skills/recipes.json, picked by

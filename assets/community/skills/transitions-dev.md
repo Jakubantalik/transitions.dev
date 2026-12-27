@@ -1,6 +1,6 @@
 # Transitions.dev
 
-Motion tokens and the 32 library transitions from transitions.dev. Reuse these tokens and patterns so components move like the library.
+Motion tokens and the library transitions from transitions.dev. Reuse these tokens and patterns so components move like the library.
 
 ## Quick reference
 
@@ -39,6 +39,9 @@ Motion tokens and the 32 library transitions from transitions.dev. Reuse these t
 | **Streaming text** | Resolve streamed words one by one through a soft cross-blur. |
 | **Matrix dot loader** | Pulse a 4×4 dot matrix in scan / twinkle / orbit / pulse patterns. |
 | **Banner stacking** | Stack banners like toasts, new ones rise in, older ones push back. |
+| **Text morph** | Keep the letters two labels share and cross-blur only the part that changes, easing its width. |
+| **Text swap soft** | Cross-blur a value into the new one in place, both at once, with no movement. |
+| **Donut chart** | Ring segments with even gaps and rounded corners that morph to new values. |
 | **To-do reorder** | Drag a row to reorder a list, with the rows it passes opening a slot. |
 | **Magnetic slider** | Snap a slider to the nearest stop on release, overshooting slightly. |
 | **Button press and hover** | Dip a button on press and spring it back on release, with a fast hover in and a slower hover out. |
@@ -67,7 +70,10 @@ When the user asks for a transition, match against the visible UI element first,
 - **Surface that slides into a region of the page** → panel reveal.
 - **Two screens, list ↔ detail or step 1 ↔ step 2** → page side-by-side.
 - **Element changes width or height** → card resize.
-- **Element's text content changes in place** → text states swap.
+- **A label changes in place and the old and new text share letters at the start or end** (Copy code to Copied, Follow to Following) → text morph.
+- **Element's text content changes in place and the texts share nothing** (Processing to Done) → text states swap.
+- **Values update in place because the data behind a view changed** (a chart's period, a currency, a unit) → text swap soft for every value that changed.
+- **A donut or ring chart** → donut chart (even gaps, the smallest corner radius, morphs when its data changes).
 - **Two icons in the same slot** → icon swap.
 - **A number updates and the change should be noticed** → number pop-in.
 - **A number updates often and should stay quiet** (live stats, dashboards, tickers) → number subtle change.
@@ -99,7 +105,7 @@ If two transitions could fit, prefer the lower-overhead one (card resize over pa
 
 ## Motion tokens
 
-The shared motion scale behind the thirty-six transitions, the same tokens the [transitions.dev](https://transitions.dev) Motion tokens tab exposes. They ship at the top of [`_root.css`](./_root.css), so once it's imported you can reference any of them as `var(--…)` (e.g. `transition: transform var(--duration-fast) var(--ease-smooth-out)`).
+The shared motion scale behind the 54 transitions, the same tokens the [transitions.dev](https://transitions.dev) Motion tokens tab exposes. They ship at the top of [`_root.css`](./_root.css), so once it's imported you can reference any of them as `var(--…)` (e.g. `transition: transform var(--duration-fast) var(--ease-smooth-out)`).
 
 `transitions refine` maps each existing value to a usage below, then suggests the token to reference. Match on **usage**, not on the raw number, a 300ms modal close still maps to `--duration-quick` (150ms).
 
