@@ -303,7 +303,7 @@ export async function runFix(root, result, opts) {
   const proposed = (data.files || []).filter((f) => f.path && typeof f.content === "string")
     .map((f) => ({ ...f, content: withTokenFallbacks(f.content) }));
   if (!proposed.length) {
-    console.log(c.yellow("The service proposed no changes."));
+    console.log(c.yellow("The service proposed no changes.") + (data.summary ? " " + data.summary : ""));
     if (usageLine) console.log(c.dim(usageLine));
     return done(0, "no-changes", "the service proposed no changes");
   }

@@ -267,6 +267,9 @@ function modelFailure(e, detail) {
   if (e?.kind === "too_large") {
     return { status: 413, body: { error: "too_large", detail: "This run had more code than one fix can rewrite. " + counted + " Run it again with fewer files: the CLI retries with a smaller batch on its own." } };
   }
+  if (e?.kind === "unreadable") {
+    return { status: 502, body: { error: "model_unreadable", detail: "The AI answer could not be read. " + counted + " Try again." } };
+  }
   // Anthropic does not serve some regions (China, Hong Kong, Russia and
   // others) and answers 403 "Request not allowed" there. Say so plainly
   // instead of blaming our side. (Status 502 so every CLI shows the detail.)
@@ -370,19 +373,38 @@ async function proposeFixes(env, findings, files, mode, recipes, model, componen
     }
     truncated = true;
   } else {
-    const match = text.match(/\{[\s\S]*\}/);
-    if (!match) return { summary: "The model returned no changes.", files: [] };
-    try { parsed = JSON.parse(match[0]); } catch { return { summary: "The model response could not be parsed.", files: [] }; }
+    // No readable answer is a failed run, not an empty one: it is not counted.
+    parsed = readAnswer(text);
+    if (!parsed) {
+      const err = new Error("unreadable model answer");
+      err.kind = "unreadable";
+      throw err;
+    }
   }
-  const { files: changed, skipped, broken } = applyEdits(files, parsed.edits || []);
+  const { files: changed, skipped, broken } = applyEdits(files, Array.isArray(parsed.edits) ? parsed.edits : []);
   // Older answers in the whole-file shape still work.
-  for (const f of parsed.files || []) if (f && f.path && typeof f.content === "string" && !changed.some((c) => c.path === f.path)) changed.push(f);
+  for (const f of Array.isArray(parsed.files) ? parsed.files : []) if (f && f.path && typeof f.content === "string" && !changed.some((c) => c.path === f.path)) changed.push(f);
   let summary = parsed.summary || "";
   if (skipped.length) summary += (summary ? " " : "") + `Left unchanged because an edit did not match the file exactly: ${skipped.join(", ")}.`;
   if (broken.length) summary += (summary ? " " : "") + `Left unchanged because the edit would have broken the code: ${broken.join(", ")}.`;
   if (truncated) summary += (summary ? " " : "") + "The run hit its output limit, so only part of it was fixed. Run fix again to continue.";
   const notApplied = [...skipped, ...broken];
   return { summary, files: changed, ...(notApplied.length ? { skipped: notApplied } : {}), ...(truncated ? { truncated: true } : {}), spend };
+}
+
+// A finished answer: {"summary", "edits": [...]}, the older {"files": [...]},
+// or only the list of edits, which some answers send without the object around
+// it. Null when it holds none of these, so an answer without a list is never
+// taken for "nothing to change".
+export function readAnswer(text) {
+  const isEdit = (e) => e && typeof e.path === "string" && typeof e.find === "string" && typeof e.replace === "string";
+  for (const shape of [/\{[\s\S]*\}/, /\[[\s\S]*\]/]) {
+    let value;
+    try { value = JSON.parse(text.match(shape)?.[0] ?? ""); } catch { continue; }
+    if (Array.isArray(value)) return value.length && value.every(isEdit) ? { edits: value } : null;
+    if (Array.isArray(value.edits) || Array.isArray(value.files)) return value;
+  }
+  return null;
 }
 
 // A response cut off by the output limit: {"summary":"...","edits":[{...},{...},{...
