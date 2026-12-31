@@ -235,6 +235,55 @@
     @media (max-width: 1100px) { .bu-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } .bu-card:nth-child(3n) { border-right: 1px solid var(--c-line); } .bu-card:nth-child(2n) { border-right: none; } }
     @media (max-width: 640px) { .bu-grid { grid-template-columns: 1fr; } .bu-card { border-right: none !important; } }
 
+    /* Cancellations view. */
+    .cx-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px; border-bottom: 1px solid var(--c-line); }
+    .cx-bar .grow { flex: 1; }
+    .cx-mail { margin: 0 12px 12px; padding: 14px 16px; border-radius: 12px; background: var(--card-bg); box-shadow: var(--card-ring); display: flex; flex-direction: column; gap: 10px; }
+    .cx-mail pre { margin: 0; white-space: pre-wrap; font-family: inherit; font-size: 13px; line-height: 20px; color: var(--c-text); }
+    .cx-mail .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .cx-mail .note { font-size: 11px; line-height: 14px; color: var(--c-text-faint); }
+    .cx-table td { height: 48px; white-space: normal; }
+    .cx-used { font-size: 12px; line-height: 16px; color: var(--c-text-mut2); }
+    .cx-used.none { color: var(--err-fg); }
+    .cx-reason { font-size: 12px; line-height: 16px; color: var(--c-text); max-width: 280px; }
+
+    /* Emails view. */
+    @media (max-width: 1100px) { .crm-head { flex-wrap: wrap; height: auto; padding-top: 12px; padding-bottom: 12px; } .crm-head .crm-title { flex: 1 0 100%; } }
+    .em-note { padding: 12px 16px; border-bottom: 1px solid var(--c-line); font-size: 12px; line-height: 16px; color: var(--c-text-mut2); text-wrap: pretty; }
+    .em-table td { height: 40px; }
+    .em-table tr.is-on td { background: var(--row-sel); }
+    .em-table td.off, .em-table td.zero { color: var(--c-text-faint); }
+    .em-table .pct { margin-left: 6px; font-size: 11px; color: var(--c-text-faint); }
+    .em-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 16px 16px 8px; font-size: 13px; line-height: 16px; font-weight: 500; color: var(--c-text); }
+    .em-head span { font-weight: 400; font-size: 11px; color: var(--c-text-faint); }
+    .em-list td { height: 48px; }
+    .em-more { padding: 12px; display: flex; justify-content: center; }
+    .em-open { display: inline-flex; align-items: center; gap: 6px; height: 28px; margin: 0 -8px; padding: 0 8px; border: none; border-radius: 8px;
+      background: transparent; color: inherit; font: inherit; cursor: pointer; transition: background 0.12s ease; }
+    .em-open svg { width: 14px; height: 14px; color: var(--c-text-faint); opacity: 0; transition: opacity 0.12s ease; }
+    tr:hover .em-open svg, .em-open:focus-visible svg { opacity: 1; }
+    .em-open:hover { background: var(--c-sec); }
+    .em-open:hover svg { color: var(--c-text); }
+    /* Email preview: the email as sent, in a sandboxed frame. */
+    .em-modal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; padding: 24px; background: rgba(0, 0, 0, 0.32);
+      opacity: 0; transition: opacity 150ms var(--ease); }
+    .em-modal.is-open { opacity: 1; transition-duration: 200ms; }
+    .em-modal[hidden] { display: none; }
+    .em-dialog { width: min(100%, 680px); max-height: calc(100vh - 48px); display: flex; flex-direction: column; background: var(--card-bg);
+      border-radius: 14px; box-shadow: var(--menu-shadow); overflow: hidden; transform: scale(0.98); transition: transform 200ms var(--ease); }
+    .em-modal.is-open .em-dialog { transform: scale(1); }
+    .em-dhead { display: flex; align-items: flex-start; gap: 12px; padding: 14px 12px 12px 16px; border-bottom: 1px solid var(--c-line); }
+    .em-dhead div { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+    .em-dkind { font-size: 11px; line-height: 14px; color: var(--c-text-faint); }
+    .em-dsubj { font-size: 14px; line-height: 20px; font-weight: 500; color: var(--c-text); word-break: break-word; }
+    .em-dnote { font-size: 12px; line-height: 16px; color: var(--c-text-mut2); }
+    .em-dhead .btn-icon { margin: -6px 0 0; flex: none; }
+    .em-frame { flex: 1; width: 100%; min-height: 60vh; border: 0; background: #fff; display: block; }
+    .em-dmsg { padding: 56px 16px; text-align: center; color: var(--c-text-faint); font-size: 13px; }
+    @media (max-width: 640px) { .em-modal { padding: 0; place-items: end center; } .em-dialog { max-height: 92vh; border-radius: 14px 14px 0 0; } }
+    .err-dot.ok { background: #26953b; }
+    .err-dot.hit { background: #3097fd; }
+
     /* Errors view. */
     .err-sum { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 12px; border-bottom: 1px solid var(--c-line); }
     .err-chip { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 10px; border: none; border-radius: 36px; cursor: pointer;
@@ -259,6 +308,34 @@
     table.is-libraries .col-agent, table.is-libraries .col-fixes, table.is-libraries .col-community,
     table.is-libraries .col-errors, table.is-libraries .col-builder { display: none; }
     .product-seg { margin-right: 4px; }
+
+    /* Friends.dev view: hosting and rooms columns instead of the others. */
+    .col-fr { display: none; }
+    table.is-friends .col-fr { display: table-cell; }
+    table.is-friends .col-agent, table.is-friends .col-fixes, table.is-friends .col-community, table.is-friends .col-errors,
+    table.is-friends .col-builder, table.is-friends .col-studio { display: none; }
+    .btn-danger { display: inline-flex; align-items: center; justify-content: center; height: 32px; padding: 0 12px; border: none; border-radius: 8px;
+      background: var(--err-bg); color: var(--err-fg); font-size: 13px; font-weight: 500; cursor: pointer; transition: background 0.12s ease, scale 0.12s ease; }
+    .btn-danger:hover:not(:disabled) { background: rgba(192, 57, 43, 0.12); }
+    .btn-danger:active:not(:disabled) { scale: 0.97; }
+    .btn-danger:disabled { opacity: 0.5; cursor: default; }
+    .fr-confirm { display: flex; flex-direction: column; gap: 8px; padding: 12px; border-radius: 10px; background: var(--err-bg); }
+    .fr-confirm p { margin: 0; font-size: 12px; line-height: 17px; color: var(--c-text); }
+    .fr-confirm input { height: 32px; border: none; border-radius: 8px; padding: 0 10px; font-size: 13px; background: var(--c-field-bg); color: var(--c-text); outline: none; }
+    .fr-confirm input:focus { box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.14); }
+    .fr-confirm .row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .fr-msg { font-size: 12px; line-height: 16px; color: var(--c-text-mut2); }
+    .fr-msg.is-err { color: var(--err-fg); }
+    .rooms-table td { height: 48px; white-space: normal; }
+    .rooms-table td.when { white-space: nowrap; color: var(--c-text-mut2); }
+    .rooms-table tr.is-confirm td { background: var(--err-bg); }
+    .room-name { font-weight: 500; color: var(--c-text); }
+    .room-id { font-family: var(--mono); font-size: 11px; color: var(--c-text-faint); }
+    .room-state { display: inline-flex; align-items: center; gap: 6px; }
+    /* Requests (Friends.dev invite-only): approve asks on a neutral card, decline on the warning one. */
+    .fr-confirm.is-ok { background: var(--c-field-bg); }
+    .req-actions { display: flex; gap: 8px; justify-content: flex-end; }
+    .tab-count { margin-left: 6px; padding: 0 6px; border-radius: 9px; background: var(--c-blue-bg); color: var(--c-blue); font-size: 11px; font-variant-numeric: tabular-nums; }
 
     /* Range picker in the header: the Refine tool's select. */
     .range-select {
@@ -469,6 +546,7 @@
         <div class="seg product-seg" id="product-seg" role="tablist" aria-label="Product">
           <button type="button" role="tab" class="seg-btn is-active" data-product="transitions" aria-selected="true">Transitions</button>
           <button type="button" role="tab" class="seg-btn" data-product="libraries" aria-selected="false">Libraries</button>
+          <button type="button" role="tab" class="seg-btn" data-product="friends" aria-selected="false">Friends</button>
         </div>
         <select class="range-select" id="range" aria-label="Joined within">
           <option value="0">All time</option>
@@ -480,8 +558,12 @@
         <div class="seg view-seg" id="view-seg" role="tablist" aria-label="View">
           <button type="button" role="tab" class="seg-btn is-active" data-view="people" aria-selected="true">People</button>
           <button type="button" role="tab" class="seg-btn" data-view="daily" aria-selected="false">Daily</button>
+          <button type="button" role="tab" class="seg-btn" data-view="churn" aria-selected="false">Cancellations</button>
+          <button type="button" role="tab" class="seg-btn" data-view="emails" aria-selected="false" id="emails-tab">Emails</button>
           <button type="button" role="tab" class="seg-btn" data-view="builder" aria-selected="false" id="builder-tab">Builder</button>
           <button type="button" role="tab" class="seg-btn" data-view="errors" aria-selected="false" id="errors-tab">Errors</button>
+          <button type="button" role="tab" class="seg-btn" data-view="rooms" aria-selected="false" id="rooms-tab">Rooms</button>
+          <button type="button" role="tab" class="seg-btn" data-view="requests" aria-selected="false" id="requests-tab">Requests</button>
         </div>
         <button type="button" class="btn-sec" id="export-btn" title="Download the current view as CSV">
           <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2.5v7.5m0 0L5 7m3 3 3-3M3 12.5h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -497,6 +579,7 @@
           <div class="menu" id="menu" role="menu">
             <button type="button" class="menu-item" id="theme-item" role="menuitem">Appearance <span class="menu-value" id="theme-value"></span></button>
             <div class="menu-divider"></div>
+            <button type="button" class="menu-item" id="export-all-item" role="menuitem">Export numbers, both products (CSV)</button>
             <button type="button" class="menu-item" id="forget-item" role="menuitem">Forget token on this device</button>
           </div>
         </div>
@@ -506,9 +589,15 @@
       <div id="agent-band"></div>
       <div id="builder-band"></div>
       <div id="studio-band"></div>
+      <div id="free-band"></div>
+      <div id="friends-band"></div>
       <div id="daily-view" hidden></div>
       <div id="errors-view" hidden></div>
       <div id="builder-view" hidden></div>
+      <div id="churn-view" hidden></div>
+      <div id="rooms-view" hidden></div>
+      <div id="requests-view" hidden></div>
+      <div id="emails-view" hidden></div>
 
       <div class="toolbar" id="people-toolbar">
         <label class="field">
@@ -535,8 +624,12 @@
                 <th data-sort="builder_credits" class="num col-builder" title="Builder credits spent (1 credit = $0.01 of AI)">Credits<span class="arrow"></span></th>
                 <th data-sort="builder_last" class="col-builder" title="Last Builder draft or component">Last used<span class="arrow"></span></th>
                 <th data-sort="community" class="col-community" title="Community components and Builder drafts">Community<span class="arrow"></span></th>
+                <th data-sort="via" class="col-studio" title="How a free account signed up, and model downloads">Signed up via<span class="arrow"></span></th>
                 <th data-sort="studio" class="col-studio" title="Studio agent requests this month">Studio<span class="arrow"></span></th>
                 <th data-sort="studio_credits" class="num col-studio" title="Studio credits used this month (1 credit = $0.01 of AI)">Credits<span class="arrow"></span></th>
+                <th data-sort="fr_via" class="col-fr" title="Where the account was made: the command-line tool or the site">Signed up via<span class="arrow"></span></th>
+                <th data-sort="fr_keys" class="col-fr" title="Machine keys, and when the command-line tool last hosted">Hosting<span class="arrow"></span></th>
+                <th data-sort="fr_rooms" class="num col-fr" title="Cloud rooms made, and how many are open now">Rooms<span class="arrow"></span></th>
                 <th data-sort="errors" class="num col-errors" title="Errors in the last 30 days (Builder and Motion Agent)">Errors<span class="arrow"></span></th>
                 <th data-sort="paid" class="num">Paid<span class="arrow"></span></th>
                 <th data-sort="created" class="col-signup">Joined<span class="arrow"></span></th>
@@ -566,6 +659,17 @@
     </section>
   </main>
 
+  <!-- Email preview (Emails tab). -->
+  <div class="em-modal" id="em-modal" hidden>
+    <div class="em-dialog" role="dialog" aria-modal="true" aria-labelledby="em-dsubj">
+      <div class="em-dhead">
+        <div><span class="em-dkind" id="em-dkind"></span><span class="em-dsubj" id="em-dsubj"></span><span class="em-dnote" id="em-dnote"></span></div>
+        <button type="button" class="btn-icon" id="em-dclose" aria-label="Close"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></button>
+      </div>
+      <div id="em-dbody"></div>
+    </div>
+  </div>
+
   <script>
   (function () {
     "use strict";
@@ -574,16 +678,17 @@
     // Libraries.dev token falls back to the transitions.dev one).
     var PRODUCTS = {
       transitions: { label: "Transitions.dev", api: LOCAL ? "http://localhost:8787" : "https://api.transitions.dev" },
-      libraries: { label: "Libraries.dev", api: LOCAL ? "http://localhost:8790" : "https://api.libraries.dev" }
+      libraries: { label: "Libraries.dev", api: LOCAL ? "http://localhost:8790" : "https://api.libraries.dev" },
+      // Rooms are taken down on the relay, not the API.
+      friends: { label: "Friends.dev", api: LOCAL ? "http://localhost:8787" : "https://api.friends.dev", relay: LOCAL ? "http://localhost:8790" : "https://relay.friends.dev" }
     };
-    var product = (function () { try { return localStorage.getItem("tdev:crm-product") === "libraries" ? "libraries" : "transitions"; } catch (e) { return "transitions"; } })();
+    var product = (function () { try { var p = localStorage.getItem("tdev:crm-product"); return p === "libraries" || p === "friends" ? p : "transitions"; } catch (e) { return "transitions"; } })();
     var API = PRODUCTS[product].api;
     var TOKEN_KEY = "tdev:admin-token";
-    function tokenKey() { return product === "libraries" ? "tdev:admin-token:libraries" : TOKEN_KEY; }
+    function tokenKey() { return product === "transitions" ? TOKEN_KEY : "tdev:admin-token:" + product; }
     function loadToken() { return load(tokenKey()) || (product === "libraries" ? load(TOKEN_KEY) : null); }
     var PLAN_LABEL = { business: "Business", pro: "Pro", lifetime: "Lifetime", comp: "Comp", sponsor: "Sponsor", churned: "Churned", free: "Free" };
     var PLAN_ORDER = { business: 0, lifetime: 1, pro: 2, comp: 3, sponsor: 4, churned: 5, free: 6 };
-    var TR_ONLY_FILTERS = { agent: 1, "agent-fix": 1, makers: 1 };
     var FILTERS = [
       { id: "all", label: "All" },
       { id: "paying", label: "Paying" },
@@ -595,9 +700,22 @@
       { id: "agent-fix", label: "Agent fixes" },
       { id: "makers", label: "Makers" },
       { id: "studio", label: "Studio" },
+      { id: "downloads", label: "Downloads" },
+      { id: "comp", label: "Comp" },
+      { id: "hosts", label: "Hosting" },
+      { id: "blocked", label: "Blocked" },
       { id: "free", label: "Free" }
     ];
     var PAYING = { business: 1, pro: 1, lifetime: 1, sponsor: 1 };
+    // Each product's filters, in the order above.
+    var PRODUCT_FILTERS = {
+      transitions: ["all", "paying", "business", "pro", "lifetime", "churned", "agent", "agent-fix", "makers", "free"],
+      libraries: ["all", "paying", "business", "pro", "lifetime", "churned", "studio", "downloads", "free"],
+      friends: ["all", "paying", "pro", "comp", "churned", "hosts", "blocked", "free"]
+    };
+    var SPECIAL_FILTER = { all: 1, paying: 1, agent: 1, "agent-fix": 1, makers: 1, studio: 1, downloads: 1, hosts: 1, blocked: 1 };
+    // Friends.dev: a machine key that has hosted, or a cloud room.
+    function isHost(p) { return !!((p.keys && p.keys.last_used) || (p.rooms && p.rooms.total)); }
 
     var $ = function (id) { return document.getElementById(id); };
     var state = { data: null, filter: "all", q: "", sort: "created", dir: -1, selected: null, view: "people", day: null, range: 0 };
@@ -637,12 +755,22 @@
       if (!cc || cc.length !== 2) return "";
       return String.fromCodePoint.apply(null, cc.toUpperCase().split("").map(function (c) { return 127397 + c.charCodeAt(0); }));
     }
-    function planBadge(plan) { return '<span class="plan plan--' + esc(plan) + '">' + esc(PLAN_LABEL[plan] || plan) + "</span>"; }
+    // Friends.dev sells one plan, "Lite Cloud"; the API calls it pro.
+    function planName(plan) { return product === "friends" && plan === "pro" ? "Lite Cloud" : PLAN_LABEL[plan] || plan; }
+    function planBadge(plan) { return '<span class="plan plan--' + esc(plan) + '">' + esc(planName(plan)) + "</span>"; }
     var SRC_LABEL = { stripe: "from Stripe", team: "team name", domain: "email domain" };
     var KEY_SOURCE = { cli: "CLI signup", browser: "browser signup", account: "account page", purchase: "with a purchase" };
     // Anyone who used the Builder (even if every draft failed) or made a component.
     // Libraries.dev Studio credits: 1 credit = $0.01 of AI, same as Transitions.
     function studioCredits(usd) { return Math.round((usd || 0) * 100); }
+    // Libraries.dev free accounts: users.signup_source ("site", "model:<id>").
+    function SOURCE_LABEL(src) {
+      if (!src) return "";
+      if (src === "site") return "Site sign-up";
+      var m = /^model:(.+)$/.exec(src);
+      return m ? "Model: " + m[1].charAt(0).toUpperCase() + m[1].slice(1) : src;
+    }
+    function hasDownload(p) { return !!(p.downloads && p.downloads.n); }
     function hasStudio(p) { var s = p.studio; return !!(s && (s.requests_month || s.requests_prev_month || s.lifetime_usd)); }
     function isMaker(p) { var c = p.community; return !!(c && (c.made || c.drafts || c.failed)); }
     function hasAgent(p) { return !!(p.agent && (p.agent.key || p.agent.last_used)); }
@@ -702,8 +830,8 @@
       $("gate-err").hidden = !msg;
       $("gate-err").textContent = msg || "";
       var gh = document.querySelector(".gate-card h1");
-      if (gh) gh.textContent = product === "libraries" ? "Libraries.dev CRM" : "Transitions CRM";
-      $("gate-back").hidden = product !== "libraries";
+      if (gh) gh.textContent = product === "transitions" ? "Transitions CRM" : PRODUCTS[product].label + " CRM";
+      $("gate-back").hidden = product === "transitions";
       $("gate-token").focus();
     }
     function open(token) {
@@ -730,6 +858,7 @@
       var btn = $("refresh-btn");
       btn.classList.add("is-spinning");
       clearTimeout(pollT);
+      if (state.view === "emails") loadEmails();
       fetchCrm(token, true).then(function (data) { state.data = data; render(); })
         .catch(function (e) { if (e.message === "forbidden") { store(tokenKey(), null); showGate("The saved token no longer works."); } })
         .then(function () { btn.classList.remove("is-spinning"); });
@@ -761,7 +890,10 @@
         if (state.filter === "agent-fix" && !hasAgentFix(p)) return false;
         if (state.filter === "makers" && !isMaker(p)) return false;
         if (state.filter === "studio" && !hasStudio(p)) return false;
-        if (state.filter !== "all" && state.filter !== "paying" && state.filter !== "agent" && state.filter !== "agent-fix" && state.filter !== "makers" && state.filter !== "studio" && p.plan !== state.filter) return false;
+        if (state.filter === "downloads" && !hasDownload(p)) return false;
+        if (state.filter === "hosts" && !isHost(p)) return false;
+        if (state.filter === "blocked" && !p.blocked) return false;
+        if (!SPECIAL_FILTER[state.filter] && p.plan !== state.filter) return false;
         if (!q) return true;
         return [p.name, p.email, p.company, p.country, p.plan, p.community && p.community.handle].some(function (v) { return v && String(v).toLowerCase().indexOf(q) !== -1; });
       });
@@ -778,12 +910,16 @@
         builder_last: function (p) { var c = p.community; return (c && c.last_at) || ""; },
         errors: function (p) { var e = p.errors; return e ? e.count * 1e3 + e.count_7d : 0; },
         studio: function (p) { var s = p.studio; return s ? s.requests_month * 1e3 + s.requests_prev_month : -1; },
+        via: function (p) { return (p.downloads ? p.downloads.n * 1e3 : 0) + (p.signup_source ? 1 : 0); },
         studio_credits: function (p) { var s = p.studio; return s ? s.usd_month * 1e3 + s.usd_prev_month : -1; },
         community: function (p) { var c = p.community; return c ? c.pending * 1e6 + c.live * 1e3 + c.made + c.drafts / 1e3 : -1; },
         agent: function (p) { var a = p.agent; return a ? (a.fixes_month * 1e6 + (a.fixes_total || 0) * 1e3 + (a.last_used ? 1 : 0) + (a.key ? 0.5 : 0)) : -1; },
         created: function (p) { return p.created_at || ""; },
         last: function (p) { return p.last_sign_in || ""; },
-        country: function (p) { return p.country || "~"; }
+        country: function (p) { return p.country || "~"; },
+        fr_via: function (p) { return p.signup_source || "~"; },
+        fr_keys: function (p) { var k = p.keys; return k ? (k.last_used || "") + "|" + k.live : ""; },
+        fr_rooms: function (p) { var r = p.rooms; return r ? r.open * 1e4 + r.total : -1; }
       }[key];
       return rows.slice().sort(function (a, b) {
         var x = val(a), y = val(b);
@@ -797,7 +933,14 @@
       list.forEach(function (p) { for (var k in p.paid) revMap[k] = (revMap[k] || 0) + p.paid[k]; });
       var rev = paidText(revMap) || "$0";
       var span = state.range ? (state.range === 1 ? "last 24 hours" : "last " + state.range + " days") : "";
-      var cells = [
+      var cells = product === "friends" ? [
+        { label: span ? "Joined, " + span : "People", value: total, sub: (c.free || 0) + " free" },
+        { label: "Lite Cloud", value: c.pro || 0, dot: "#3097fd", sub: total ? Math.round((c.pro || 0) / total * 100) + "% of " + (span ? "them" : "all") + " pay" : "" },
+        { label: "Comp", value: c.comp || 0, dot: "#0e9aa7", sub: "free access we gave" },
+        { label: "Cancelled", value: c.churned || 0, sub: "used to pay" },
+        { label: "Blocked", value: list.filter(function (p) { return p.blocked; }).length, sub: "can't sign in or host" },
+        { label: span ? "Revenue from them" : "Revenue, all time", value: rev, sub: "net of refunds" }
+      ] : [
         { label: span ? "Joined, " + span : "People", value: total, sub: (c.free || 0) + " free" },
         { label: "Paying", value: paying, sub: total ? Math.round(paying / total * 100) + "% of " + (span ? "them" : "all") : "" },
         { label: "Business", value: c.business || 0, dot: "#a830fd" },
@@ -882,6 +1025,234 @@
           return '<div class="stat"><span class="stat-label">' + esc(c.label) + '</span><span class="stat-value">' + esc(c.value) + "</span>" + (c.html || "") + '<span class="stat-sub">' + esc(c.sub) + "</span></div>";
         }).join("") + "</div>";
     }
+    function renderFree() {
+      var el = $("free-band");
+      var f = state.data.free;
+      if (!f) { el.innerHTML = ""; return; }
+      var src = Object.keys(f.by_source || {}).sort(function (a, b) { return f.by_source[b] - f.by_source[a]; })
+        .map(function (k) { return f.by_source[k] + " " + SOURCE_LABEL(k).replace(/^Model: /, "").replace("Site sign-up", "site"); }).join(" · ");
+      var models = Object.keys(f.by_model || {}).map(function (m) { return f.by_model[m] + " " + m; }).join(" · ");
+      var paidFromFree = state.data.people.filter(function (p) { return p.signup_source && PAYING[p.plan]; }).length;
+      var cells = [
+        { label: "Free accounts", value: num(f.accounts), sub: src || "none yet" },
+        { label: "Model downloads", value: num(f.downloads), sub: num(f.downloads_30d) + " in the last 30 days" + (models ? " · " + models : "") },
+        { label: "Downloaders", value: num(f.downloaders), sub: f.accounts ? Math.round(f.downloaders / f.accounts * 100) + "% of free accounts" : "" },
+        { label: "Free to paid", value: num(paidFromFree), sub: f.accounts ? Math.round(paidFromFree / f.accounts * 100) + "% of free accounts now pay" : "" }
+      ];
+      el.innerHTML = '<div class="band-label"><strong>Libraries.dev free accounts</strong><span>model downloads and site sign-ups</span></div>' +
+        '<div class="stats stats--agent stats--four">' + cells.map(function (c) {
+          return '<div class="stat"><span class="stat-label">' + esc(c.label) + '</span><span class="stat-value">' + esc(c.value) + '</span><span class="stat-sub">' + esc(c.sub) + "</span></div>";
+        }).join("") + "</div>";
+    }
+    var FR_SOURCE = { cli: "Command line", site: "Site sign-up" };
+    function renderFriends() {
+      var el = $("friends-band"), d = state.data;
+      if (product !== "friends" || !d.rooms_summary) { el.innerHTML = ""; return; }
+      var k = d.keys || {}, r = d.rooms_summary;
+      var src = Object.keys(k.by_source || {}).map(function (x) { return k.by_source[x] + " " + (FR_SOURCE[x] || x).toLowerCase(); }).join(" · ");
+      var cells = [
+        { label: "Machine keys", value: num(k.live), sub: num(k.keys) + " made" + (src ? " · " + src : "") },
+        { label: "Hosted", value: num(k.active_7d) + " / " + num(k.active_30d), sub: "people, last 7 / 30 days" },
+        { label: "Open rooms", value: num(r.open), sub: num(r.total) + " cloud rooms made · " + plural(r.owners, "owner") },
+        { label: "New rooms", value: num(r.created_30d), sub: "last 30 days" },
+        { label: "Closed or removed", value: num(r.closed + r.removed), sub: num(r.taken_down) + " taken down by us" }
+      ];
+      el.innerHTML = '<div class="band-label"><strong>Friends.dev hosting</strong><span>machine keys and cloud rooms</span></div>' +
+        '<div class="stats stats--agent">' + cells.map(function (c) {
+          return '<div class="stat"><span class="stat-label">' + esc(c.label) + '</span><span class="stat-value">' + esc(c.value) + '</span><span class="stat-sub">' + esc(c.sub) + "</span></div>";
+        }).join("") + "</div>";
+    }
+    /* ─── Friends.dev actions ──────────────────────────────── */
+    // Block, unblock and take down. Each asks first, in place: blocking cancels
+    // the person's subscription at once, and a room taken down is gone for good.
+    function frCall(url, body) {
+      return fetch(url, { method: "POST", headers: { Authorization: "Bearer " + loadToken(), "Content-Type": "application/json" }, body: JSON.stringify(body) })
+        .then(function (r) {
+          return r.json().catch(function () { return {}; }).then(function (d) {
+            if (!r.ok) { var e = new Error(d.error || ("HTTP " + r.status)); e.status = r.status; e.data = d; throw e; }
+            return d;
+          });
+        });
+    }
+    function frReload() {
+      var token = loadToken(), forProduct = product;
+      return fetchCrm(token, true).then(function (data) { if (forProduct === product) { state.data = data; render(); } });
+    }
+    state.fr = { confirm: null, msg: "", err: false, roomsFilter: "open", roomConfirm: null };
+    function frPersonSection(p) {
+      var row = function (k, v) { return "<dt>" + esc(k) + "</dt><dd>" + v + "</dd>"; };
+      var k = p.keys, r = p.rooms, b = p.blocked, fr = state.fr;
+      var mine = (state.data.rooms || []).filter(function (x) { return x.owner === p.email; }).slice(0, 6);
+      var html = '</dl><div class="insp-divider"></div><div class="insp-section">Friends.dev</div><dl>' +
+        (p.signup_source ? row("Signed up via", esc(FR_SOURCE[p.signup_source] || p.signup_source)) : "") +
+        row("Machine keys", k && k.n ? esc(plural(k.live, "live key") + (k.n > k.live ? ", " + (k.n - k.live) + " revoked" : "")) : '<span class="muted">None</span>') +
+        row("Last hosted", k && k.last_used ? esc(ago(k.last_used)) : '<span class="muted">Never</span>') +
+        row("Cloud rooms", r && r.total ? esc(num(r.total) + " made, " + r.open + " open" + (r.last_at ? ", last " + ago(r.last_at) : "")) : '<span class="muted">None</span>') +
+        (mine.length ? row("Rooms", mine.map(function (x) {
+          return esc(x.name || x.id) + ' <span class="muted">' + esc(ROOM_STATE[x.status] || x.status) + "</span>";
+        }).join("<br>")) : "") +
+        row("Status", b ? '<span class="tag tag--warn">Blocked</span> <span class="muted">' + esc(ago(b.at)) + "</span>" : "Active") +
+        (b && b.reason ? row("Reason", esc(b.reason)) : "") + "</dl>";
+      var msg = fr.msg ? '<div class="fr-msg' + (fr.err ? " is-err" : "") + '">' + esc(fr.msg) + "</div>" : "";
+      if (fr.confirm === p.email && !b) {
+        html += '<div class="fr-confirm"><p>Blocking ' + esc(PAYING[p.plan] ? "cancels their Lite Cloud subscription now, " : "") +
+          "revokes every machine key, signs them out and stops them signing in again. Unblocking brings back neither a cancelled plan nor the keys.</p>" +
+          '<input type="text" id="fr-reason" placeholder="Reason, kept with the block" maxlength="300" autocomplete="off" />' +
+          '<div class="row"><button type="button" class="btn-danger" data-fr="block-yes">Block ' + esc(p.email) + '</button><button type="button" class="btn-ghost" data-fr="cancel">Cancel</button></div>' + msg + "</div>";
+      } else {
+        html += '<div class="insp-actions">' + (b
+          ? '<button type="button" class="btn-sec" data-fr="unblock">Unblock</button>'
+          : '<button type="button" class="btn-danger" data-fr="block">Block account</button>') + "</div>" + msg;
+      }
+      return html + "<dl>";
+    }
+    $("inspector").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-fr]");
+      if (!b || product !== "friends") return;
+      var act = b.getAttribute("data-fr"), email = state.selected, fr = state.fr;
+      if (act === "block") { fr.confirm = email; fr.msg = ""; renderInspector(); var i = $("fr-reason"); if (i) i.focus(); return; }
+      if (act === "cancel") { fr.confirm = null; fr.msg = ""; renderInspector(); return; }
+      var reason = act === "block-yes" ? ($("fr-reason").value || "").trim() : "";
+      if (act === "block-yes" && !reason) { fr.msg = "Write a reason first."; fr.err = true; renderInspector(); $("fr-reason").focus(); return; }
+      b.disabled = true; b.textContent = act === "unblock" ? "Unblocking…" : "Blocking…";
+      frCall(PRODUCTS.friends.api + "/admin/" + (act === "unblock" ? "unblock" : "block"), act === "unblock" ? { email: email } : { email: email, reason: reason })
+        .then(function (d) {
+          fr.confirm = null; fr.err = false;
+          fr.msg = act === "unblock" ? (d.wasBlocked ? "Unblocked. They can sign in again; a cancelled plan stays cancelled." : "They were not blocked.")
+            : "Blocked." + (d.subscriptionsCancelled ? " " + plural(d.subscriptionsCancelled, "subscription") + " cancelled." : "") +
+              (d.notCancelled && d.notCancelled.length ? " Not cancelled, check Stripe: " + d.notCancelled.join(", ") : "");
+          return frReload();
+        })
+        .catch(function (err) { fr.err = true; fr.msg = "Did not work: " + err.message; renderInspector(); });
+    });
+    /* ─── Rooms (Friends.dev) ───────────────────────────────── */
+    var ROOM_STATE = { open: "Open", closed: "Closed", removed: "Removed" };
+    var REMOVED_BY = { owner: "by the owner", takedown: "taken down", expired: "expired" };
+    function renderRooms() {
+      var el = $("rooms-view"), d = state.data, fr = state.fr;
+      var all = (d.rooms || []).slice().sort(function (a, b) { return (b.created_at || "").localeCompare(a.created_at || ""); });
+      var r = d.rooms_summary || {};
+      var list = fr.roomsFilter === "all" ? all : all.filter(function (x) { return x.status === fr.roomsFilter; });
+      var html = '<div class="cx-bar">' + [["open", "Open", r.open], ["closed", "Closed", r.closed], ["removed", "Removed", r.removed], ["all", "All", all.length]].map(function (c) {
+          return '<button type="button" class="err-chip' + (fr.roomsFilter === c[0] ? " is-on" : "") + '" data-rooms="' + c[0] + '">' + esc(c[1]) + " <b>" + num(c[2]) + "</b></button>";
+        }).join("") + '<span class="grow"></span>' + (fr.roomMsg ? '<span class="fr-msg' + (fr.roomErr ? " is-err" : "") + '">' + esc(fr.roomMsg) + "</span>" : "") + "</div>";
+      if (!list.length) { el.innerHTML = html + '<div class="empty">No rooms here.</div>'; return; }
+      html += '<div class="table-wrap"><table class="rooms-table"><thead><tr><th>Room</th><th>Owner</th><th>Status</th><th>Made</th><th>Ends</th><th></th></tr></thead><tbody>' +
+        list.map(function (x) {
+          var ends = x.status === "open" ? x.expires_at : x.removed_at || x.closed_at;
+          var confirm = fr.roomConfirm === x.id;
+          return '<tr data-room="' + esc(x.id) + '"' + (confirm ? ' class="is-confirm"' : "") + "><td><div class=\"agent-cell\"><span class=\"room-name\">" + esc(x.name || "Untitled room") + '</span><span class="room-id">' + esc(x.id) + "</span></div></td>" +
+            "<td>" + (x.owner ? '<span class="who-email" data-room-owner="' + esc(x.owner) + '" style="cursor:pointer">' + esc(x.owner) + "</span>" : '<span class="muted">Unknown</span>') + "</td>" +
+            '<td><span class="room-state"><span class="err-dot' + (x.status === "open" ? " ok" : x.removed_by === "takedown" ? " fail" : " info") + '"></span>' + esc(ROOM_STATE[x.status] || x.status) +
+              (x.removed_by ? ' <span class="muted">' + esc(REMOVED_BY[x.removed_by] || x.removed_by) + "</span>" : "") + "</span></td>" +
+            '<td class="when" title="' + esc(new Date(x.created_at).toLocaleString()) + '">' + esc(ago(x.created_at)) + "</td>" +
+            '<td class="when">' + (ends ? esc((x.status === "open" ? "expires " : "") + day(ends)) : "") + "</td>" +
+            "<td>" + (x.status === "removed" ? "" : confirm
+              ? '<div class="fr-confirm"><p>Closes everyone out and deletes the room for good.</p><input type="text" id="room-reason" placeholder="Reason" maxlength="300" autocomplete="off" />' +
+                '<div class="row"><button type="button" class="btn-danger" data-room-act="yes">Take down</button><button type="button" class="btn-ghost" data-room-act="cancel">Cancel</button></div></div>'
+              : '<button type="button" class="btn-danger" data-room-act="ask">Take down</button>') + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+      el.innerHTML = html;
+    }
+    $("rooms-view").addEventListener("click", function (e) {
+      var fr = state.fr, chip = e.target.closest("[data-rooms]");
+      if (chip) { fr.roomsFilter = chip.getAttribute("data-rooms"); fr.roomConfirm = null; renderRooms(); return; }
+      var owner = e.target.closest("[data-room-owner]");
+      if (owner) {
+        var email = owner.getAttribute("data-room-owner");
+        state.filter = "all"; state.day = null; state.q = email; $("search").value = email;
+        setView("people"); renderFilters(); renderDayFilter(); renderRows();
+        if (state.selected !== email) select(email);
+        return;
+      }
+      var b = e.target.closest("[data-room-act]");
+      if (!b) return;
+      var id = b.closest("tr[data-room]").getAttribute("data-room"), act = b.getAttribute("data-room-act");
+      if (act === "ask") { fr.roomConfirm = id; fr.roomMsg = ""; renderRooms(); var i = $("room-reason"); if (i) i.focus(); return; }
+      if (act === "cancel") { fr.roomConfirm = null; renderRooms(); return; }
+      var reason = ($("room-reason").value || "").trim();
+      if (!reason) { $("room-reason").focus(); $("room-reason").placeholder = "Write a reason first"; return; }
+      b.disabled = true; b.textContent = "Taking down…";
+      frCall(PRODUCTS.friends.relay + "/v1/admin/rooms/" + encodeURIComponent(id) + "/takedown", { reason: reason })
+        .then(function () { fr.roomConfirm = null; fr.roomErr = false; fr.roomMsg = "Room taken down."; return frReload(); })
+        .catch(function (err) {
+          // The relay answers 404 for a room that is already gone: nothing to do.
+          if (err.status === 404 && err.data && err.data.existed === false) {
+            fr.roomConfirm = null; fr.roomErr = false;
+            fr.roomMsg = err.data.takenDownBefore ? "That room was already taken down." : "That room was already gone.";
+            return frReload();
+          }
+          fr.roomErr = true; fr.roomMsg = "Did not work: " + err.message; renderRooms();
+        });
+    });
+    /* ─── Requests (Friends.dev invite-only) ─────────────────────── */
+    // Who asked for access on friends.dev. Approve emails them they're in;
+    // decline sends nothing. Each asks first, in place.
+    var REQ_STATE = { pending: "Waiting", approved: "Approved", declined: "Declined" };
+    state.fr.reqFilter = "pending"; state.fr.reqConfirm = null; state.fr.reqMsg = ""; state.fr.reqErr = false;
+    function paintRequestsTab() {
+      var n = product === "friends" && state.data && state.data.access_summary ? state.data.access_summary.pending : 0;
+      $("requests-tab").innerHTML = "Requests" + (n ? '<span class="tab-count">' + num(n) + "</span>" : "");
+    }
+    function renderRequests() {
+      var el = $("requests-view"), d = state.data, fr = state.fr;
+      var all = (d.access_requests || []).slice();
+      var s = d.access_summary || {};
+      var list = fr.reqFilter === "all" ? all : all.filter(function (x) { return x.status === fr.reqFilter; });
+      var html = '<div class="cx-bar">' + [["pending", "Waiting", s.pending], ["approved", "Approved", s.approved], ["declined", "Declined", s.declined], ["all", "All", all.length]].map(function (c) {
+          return '<button type="button" class="err-chip' + (fr.reqFilter === c[0] ? " is-on" : "") + '" data-req-filter="' + c[0] + '">' + esc(c[1]) + " <b>" + num(c[2] || 0) + "</b></button>";
+        }).join("") + '<span class="grow"></span>' + (fr.reqMsg ? '<span class="fr-msg' + (fr.reqErr ? " is-err" : "") + '">' + esc(fr.reqMsg) + "</span>" : "") + "</div>";
+      if (!d.access_requests) { el.innerHTML = html + '<div class="empty">This API does not list requests yet.</div>'; return; }
+      if (!list.length) { el.innerHTML = html + '<div class="empty">' + (fr.reqFilter === "pending" ? "Nobody is waiting." : "No requests here.") + "</div>"; return; }
+      html += '<div class="table-wrap"><table class="rooms-table"><thead><tr><th>Person</th><th>Use</th><th>Country</th><th>Asked</th><th>Status</th><th></th></tr></thead><tbody>' +
+        list.map(function (x) {
+          var c = fr.reqConfirm && fr.reqConfirm.email === x.email ? fr.reqConfirm.act : "";
+          var act = "";
+          if (c === "approve") {
+            act = '<div class="fr-confirm is-ok"><p>Lets ' + esc(x.name || x.email) + " sign in and host rooms, and emails them that they're in.</p>" +
+              '<div class="row"><button type="button" class="btn-primary" data-req-act="approve-yes">Approve</button><button type="button" class="btn-ghost" data-req-act="cancel">Cancel</button></div></div>';
+          } else if (c === "decline") {
+            act = '<div class="fr-confirm"><p>No email is sent. They stay unable to host; you can still approve them later.</p>' +
+              '<div class="row"><button type="button" class="btn-danger" data-req-act="decline-yes">Decline</button><button type="button" class="btn-ghost" data-req-act="cancel">Cancel</button></div></div>';
+          } else if (x.status === "pending") {
+            act = '<div class="req-actions"><button type="button" class="btn-sec" data-req-act="approve">Approve</button><button type="button" class="btn-danger" data-req-act="decline">Decline</button></div>';
+          } else if (x.status === "declined") {
+            act = '<div class="req-actions"><button type="button" class="btn-sec" data-req-act="approve">Approve</button></div>';
+          }
+          return '<tr data-req="' + esc(x.email) + '"' + (c === "decline" ? ' class="is-confirm"' : "") + '><td><div class="agent-cell"><span class="room-name">' + esc(x.name || "No name") + '</span><span class="who-email">' + esc(x.email) + "</span></div></td>" +
+            "<td>" + esc(x.use === "company" ? "Company" : "Personal") + "</td>" +
+            "<td>" + (x.country ? esc(x.country) : '<span class="muted">Unknown</span>') + "</td>" +
+            '<td class="when" title="' + esc(new Date(x.created_at).toLocaleString()) + '">' + esc(ago(x.created_at)) + "</td>" +
+            '<td><span class="room-state"><span class="err-dot' + (x.status === "approved" ? " ok" : x.status === "declined" ? " fail" : " hit") + '"></span>' + esc(REQ_STATE[x.status] || x.status) +
+              (x.decided_at ? ' <span class="muted">' + esc(ago(x.decided_at)) + "</span>" : "") + "</span></td>" +
+            "<td>" + act + "</td></tr>";
+        }).join("") + "</tbody></table></div>";
+      el.innerHTML = html;
+    }
+    $("requests-view").addEventListener("click", function (e) {
+      var fr = state.fr, chip = e.target.closest("[data-req-filter]");
+      if (chip) { fr.reqFilter = chip.getAttribute("data-req-filter"); fr.reqConfirm = null; renderRequests(); return; }
+      var b = e.target.closest("[data-req-act]");
+      if (!b) return;
+      var email = b.closest("tr[data-req]").getAttribute("data-req"), act = b.getAttribute("data-req-act");
+      if (act === "approve" || act === "decline") { fr.reqConfirm = { email: email, act: act }; fr.reqMsg = ""; renderRequests(); return; }
+      if (act === "cancel") { fr.reqConfirm = null; renderRequests(); return; }
+      var yes = act === "approve-yes";
+      b.disabled = true; b.textContent = yes ? "Approving…" : "Declining…";
+      frCall(PRODUCTS.friends.api + "/admin/access/" + (yes ? "approve" : "decline"), { email: email })
+        .then(function (d) {
+          fr.reqConfirm = null; fr.reqErr = false;
+          fr.reqMsg = yes ? (d.alreadyApproved ? email + " already had access." : "Approved " + email + ". They've been emailed.") : "Declined " + email + ".";
+          return frReload();
+        })
+        .catch(function (err) {
+          fr.reqConfirm = null; fr.reqErr = true;
+          fr.reqMsg = err.message === "already_approved" ? email + " already has access. Block the account to take it back."
+            : err.message === "account_blocked" ? email + " is blocked. Unblock first."
+            : "Did not work: " + err.message;
+          renderRequests();
+        });
+    });
     function renderStudio() {
       var el = $("studio-band");
       var s = state.data.studio;
@@ -938,18 +1309,22 @@
         makers: list.filter(isMaker).length
       };
       count.studio = list.filter(hasStudio).length;
+      count.downloads = list.filter(hasDownload).length;
+      count.hosts = list.filter(isHost).length;
+      count.blocked = list.filter(function (p) { return p.blocked; }).length;
       $("filters").innerHTML = FILTERS.filter(function (f) {
-        return product === "libraries" ? !TR_ONLY_FILTERS[f.id] : f.id !== "studio";
+        return PRODUCT_FILTERS[product].indexOf(f.id) !== -1;
       }).map(function (f) {
         var n = f.id in count ? count[f.id] : (c[f.id] || 0);
         return '<button type="button" role="tab" class="seg-btn' + (state.filter === f.id ? " is-active" : "") + '" data-filter="' + f.id +
-          '" aria-selected="' + (state.filter === f.id) + '">' + esc(f.label) + ' <span class="seg-count">' + n + "</span></button>";
+          '" aria-selected="' + (state.filter === f.id) + '">' + esc(f.id === "pro" ? planName("pro") : f.label) + ' <span class="seg-count">' + n + "</span></button>";
       }).join("");
     }
     function renderRows() {
       var rows = visible();
       document.querySelector("#people-body table").classList.toggle("is-makers", state.filter === "makers");
       document.querySelector("#people-body table").classList.toggle("is-libraries", product === "libraries");
+      document.querySelector("#people-body table").classList.toggle("is-friends", product === "friends");
       // The detail panel follows the list: a person filtered out closes it.
       if (state.selected && !rows.some(function (p) { return p.email === state.selected; })) {
         state.selected = null;
@@ -961,6 +1336,7 @@
         var tags = [];
         if (!p.account) tags.push('<span class="tag">No account</span>');
         if (p.abandoned_checkout) tags.push('<span class="tag tag--warn">Abandoned checkout</span>');
+        if (p.blocked) tags.push('<span class="tag tag--warn">Blocked</span>');
         return '<tr data-email="' + esc(p.email) + '"' + (state.selected === p.email ? ' class="selected"' : "") + ">" +
           '<td><div class="who"><span class="avatar">' + esc(initials(p)) + '</span><span class="who-text">' +
             '<span class="who-name' + (p.name ? "" : " is-empty") + '">' + esc(p.name || "No name") + "</span>" +
@@ -1004,12 +1380,27 @@
               (c.pending ? ' <span class="tag tag--warn">Review</span>' : "") + '</span><span class="agent-sub">' + esc(sub) + "</span></div></td>";
           })() +
           (function () {
+            var via = SOURCE_LABEL(p.signup_source), dl = p.downloads;
+            if (!via && !dl) return '<td class="col-studio"><span class="muted">·</span></td>';
+            return '<td class="col-studio"><div class="agent-cell"><span class="agent-main">' + esc(via || "Purchase or invite") + "</span>" +
+              (dl ? '<span class="agent-sub">' + esc(plural(dl.n, "download") + " · " + ago(dl.last)) + "</span>" : "") + "</div></td>";
+          })() +
+          (function () {
             var st = p.studio;
             if (!st || !hasStudio(p)) return '<td class="col-studio"><span class="muted">·</span></td><td class="num col-studio"><span class="muted">·</span></td>';
             return '<td class="col-studio"><div class="agent-cell"><span class="agent-main tnum">' + esc(plural(st.requests_month, "request")) +
               '</span><span class="agent-sub">' + esc("last month " + plural(st.requests_prev_month, "request")) + "</span></div></td>" +
               '<td class="num col-studio" title="' + esc("$" + st.usd_month.toFixed(2) + " this month, $" + st.usd_prev_month.toFixed(2) + " last month") + '"><div class="agent-cell"><span class="agent-main tnum">' + esc(num(studioCredits(st.usd_month))) +
               '</span><span class="agent-sub">' + esc(num(studioCredits(st.usd_prev_month)) + " last month") + "</span></div></td>";
+          })() +
+          (function () {
+            if (product !== "friends") return '<td class="col-fr"></td><td class="col-fr"></td><td class="num col-fr"></td>';
+            var k = p.keys, r = p.rooms, none = '<span class="muted">·</span>';
+            return '<td class="col-fr">' + (p.signup_source ? esc(FR_SOURCE[p.signup_source] || p.signup_source) : none) + "</td>" +
+              '<td class="col-fr">' + (k && k.n ? '<div class="agent-cell"><span class="agent-main">' + esc(k.last_used ? "Hosted " + ago(k.last_used) : "Never hosted") + "</span>" +
+                '<span class="agent-sub">' + esc(plural(k.live, "live key") + (k.n > k.live ? ", " + (k.n - k.live) + " revoked" : "")) + "</span></div>" : none) + "</td>" +
+              '<td class="num col-fr">' + (r && r.total ? '<div class="agent-cell"><span class="agent-main tnum">' + esc(num(r.total)) + "</span>" +
+                '<span class="agent-sub">' + esc(r.open ? r.open + " open" : "none open") + "</span></div>" : none) + "</td>";
           })() +
           (function () {
             var e = p.errors;
@@ -1070,6 +1461,13 @@
             (a.mcp_calls ? row("MCP", esc(plural(a.mcp_calls, "call")) + (a.recipes ? ", " + esc(plural(a.recipes, "recipe")) + " fetched" : "")) : "") +
             row("Last used", a.last_used ? esc(ago(a.last_used)) : '<span class="muted">Never</span>');
         })(p.agent) : "") +
+        (product === "libraries" && (p.signup_source || p.downloads) ? (function () {
+          var dl = p.downloads;
+          return '</dl><div class="insp-divider"></div><div class="insp-section">Free account</div><dl>' +
+            (p.signup_source ? row("Signed up via", esc(SOURCE_LABEL(p.signup_source))) : "") +
+            row("Model downloads", dl ? '<span class="tnum">' + esc(plural(dl.n, "download") + ", last " + ago(dl.last)) + "</span>" : '<span class="muted">None</span>') +
+            (dl && dl.models ? row("Models", esc(Object.keys(dl.models).map(function (m) { return m + " (" + dl.models[m] + ")"; }).join(", "))) : "");
+        })() : "") +
         (p.studio ? (function (st) {
           return '</dl><div class="insp-divider"></div><div class="insp-section">Studio agent</div><dl>' +
             row("This month", '<span class="tnum">' + esc(plural(st.requests_month, "request") + ", " + num(studioCredits(st.usd_month)) + " credits ($" + st.usd_month.toFixed(2) + ")") + "</span>") +
@@ -1104,6 +1502,7 @@
             }).join("") +
             (list.length > shown.length ? "<dt></dt><dd class=\"muted\">" + esc((list.length - shown.length) + " more in the Errors tab") + "</dd>" : "");
         })() +
+        (product === "friends" ? frPersonSection(p) : "") +
         '</dl><div class="insp-divider"></div><div class="insp-section">Activity</div><dl>' +
           row("Joined", esc(day(p.created_at))) +
           row("Account", p.account ? "Yes" : '<span class="muted">No, Stripe only</span>') +
@@ -1135,7 +1534,7 @@
     }
     function sumDays(days) {
       var t = { new_people: 0, new_free: 0, new_paid: 0, renewals: 0, churned: 0, agent_keys: 0, agent_signups: 0, agent_fixes: 0, agent_blocked: 0, made: 0, published: 0,
-        ai_drafts: 0, ai_credits_free: 0, ai_credits_paid: 0, ai_tokens_free: 0, ai_tokens_paid: 0, upgrades: 0, conversions: 0, paid_by: {}, revenue: {}, upgrades_by: {} };
+        ai_drafts: 0, ai_credits_free: 0, ai_credits_paid: 0, ai_tokens_free: 0, ai_tokens_paid: 0, upgrades: 0, conversions: 0, model_downloads: 0, new_rooms: 0, paid_by: {}, revenue: {}, upgrades_by: {} };
       days.forEach(function (d) {
         for (var k in t) if (typeof t[k] === "number") t[k] += d[k] || 0;
         for (var p in d.paid_by) t.paid_by[p] = (t.paid_by[p] || 0) + d.paid_by[p];
@@ -1146,7 +1545,7 @@
     }
     function paidChips(by) {
       return PAID_ORDER.filter(function (k) { return by[k]; }).map(function (k) {
-        return '<span class="plan plan--' + k + '">' + by[k] + " " + esc(PLAN_LABEL[k]) + "</span>";
+        return '<span class="plan plan--' + k + '">' + by[k] + " " + esc(planName(k)) + "</span>";
       }).join("");
     }
     function renderDaily() {
@@ -1171,7 +1570,7 @@
           line("Free to paid", t.conversions || 0) +
           line("Renewals", t.renewals) +
           line("Churned", t.churned) +
-          (product === "libraries" ? "" : line("Agent signups", t.agent_signups + (t.agent_keys > t.agent_signups ? ' <span class="muted">+' + (t.agent_keys - t.agent_signups) + " keys</span>" : "")) +
+          (product === "libraries" ? line("Model downloads", t.model_downloads || 0) : product === "friends" ? line("New rooms", t.new_rooms || 0) : line("Agent signups", t.agent_signups + (t.agent_keys > t.agent_signups ? ' <span class="muted">+' + (t.agent_keys - t.agent_signups) + " keys</span>" : "")) +
           line("Agent fixes", t.agent_fixes) +
           line("Builder drafts", num(t.ai_drafts)) +
           line("Credits free / paid", num(t.ai_credits_free) + " / " + num(t.ai_credits_paid)) +
@@ -1202,7 +1601,7 @@
       var cell = function (n, extra) { return '<td class="num tnum' + (n ? "" : " zero") + (extra ? " " + extra : "") + '">' + (n || "0") + "</td>"; };
       html += '<div class="table-wrap"><table class="day-table"><thead><tr>' +
         '<th>Day</th><th class="num">New</th><th class="num">Free</th><th>New paying</th><th>Upgrades</th><th class="num">Revenue</th><th class="num">Renewals</th><th class="num">Churned</th>' +
-        (product === "libraries" ? "" : '<th class="num col-agentday">Agent signups</th><th class="num col-agentday">Agent fixes</th><th class="num col-agentday">Agent active</th><th class="num">Made</th><th class="num">Published</th><th class="num">Drafts</th><th class="num" title="Builder credits used, free + paid">Credits</th>') + "</tr></thead><tbody>" +
+        (product === "libraries" ? '<th class="num">Model downloads</th>' : product === "friends" ? '<th class="num">New rooms</th>' : '<th class="num col-agentday">Agent signups</th><th class="num col-agentday">Agent fixes</th><th class="num col-agentday">Agent active</th><th class="num">Made</th><th class="num">Published</th><th class="num">Drafts</th><th class="num" title="Builder credits used, free + paid">Credits</th>') + "</tr></thead><tbody>" +
         days.map(function (d, i) {
           return '<tr data-day="' + esc(d.date) + '"' + (i === 0 ? ' class="is-today"' : "") + ' title="Show who joined, paid or upgraded this day">' +
             "<td>" + esc(i === 0 ? "Today" : i === 1 ? "Yesterday" : fmtDate(d.date, true)) + "</td>" +
@@ -1211,7 +1610,7 @@
             "<td>" + (d.upgrades ? '<span class="mini">' + upgradeChips(d.upgrades_by) + "</span>" : '<span class="muted">0</span>') + "</td>" +
             '<td class="num tnum' + (paidText(d.revenue) ? "" : " zero") + '">' + esc(paidText(d.revenue) || "$0") + "</td>" +
             cell(d.renewals) + cell(d.churned) +
-            (product === "libraries" ? "" :
+            (product === "libraries" ? cell(d.model_downloads) : product === "friends" ? cell(d.new_rooms) :
             cell(d.agent_signups, "col-agentday") + cell(d.agent_fixes, "col-agentday") + cell(d.agent_active, "col-agentday") +
             cell(d.made) + cell(d.published) + cell(d.ai_drafts) +
             '<td class="num tnum' + (d.ai_credits_free + d.ai_credits_paid ? "" : " zero") + '" title="' + esc("free " + num(d.ai_credits_free) + " (" + tok(d.ai_tokens_free) + " tokens), paid " + num(d.ai_credits_paid) + " (" + tok(d.ai_tokens_paid) + " tokens)") + '">' +
@@ -1264,6 +1663,356 @@
       }
       el.innerHTML = html;
     }
+    /* ─── Cancellations ───────────────────────────────────── */
+    var CX_FEEDBACK = { too_expensive: "Too expensive", missing_features: "Missing features", switched_service: "Switched to something else",
+      unused: "Not using it", customer_service: "Customer service", too_complex: "Too complex", low_quality: "Quality", other: "Other" };
+    state.cx = "30";
+    state.cxMail = false;
+    // What the person actually did before leaving, per product.
+    function cxUsage(p) {
+      var bits = [];
+      if (p.community && (p.community.drafts || p.community.made)) bits.push("Builder " + plural(p.community.drafts || 0, "draft"));
+      if (p.agent && (p.agent.fixes_total || p.agent.fixes_month || p.agent.last_used)) bits.push("Agent " + plural(Math.max(p.agent.fixes_total || 0, (p.agent.fixes_month || 0) + (p.agent.fixes_prev_month || 0)), "fix", "fixes"));
+      if (p.studio && (p.studio.requests_month || p.studio.requests_prev_month)) bits.push("Studio " + plural((p.studio.requests_month || 0) + (p.studio.requests_prev_month || 0), "request"));
+      if (p.downloads && p.downloads.n) bits.push(plural(p.downloads.n, "model download"));
+      if (p.last_sign_in) bits.push("signed in " + day(p.last_sign_in));
+      return bits;
+    }
+    function cxList() {
+      var all = state.data.people.filter(function (p) { return p.churn; });
+      var since = Date.now() - 30 * 864e5;
+      var list = state.cx === "scheduled" ? all.filter(function (p) { return p.churn.status === "scheduled"; })
+        : state.cx === "30" ? all.filter(function (p) { return p.churn.status === "cancelled" && p.churn.ended_at && new Date(p.churn.ended_at).getTime() >= since; })
+        : all.filter(function (p) { return p.churn.status === "cancelled"; });
+      return list.sort(function (a, b) { return (b.churn.ended_at || b.churn.ends_at || "").localeCompare(a.churn.ended_at || a.churn.ends_at || ""); });
+    }
+    function cxMailText() {
+      var name = PRODUCTS[product].label;
+      return "Subject: Quick question about " + name + "\n\n" +
+        "Hi,\n\n" +
+        "I'm Jakub, I make " + name + ". I saw you cancelled your plan, and I'd really like to know why.\n\n" +
+        "Was something missing, not working, too expensive, or did you simply not need it anymore? A one-line reply is plenty, I read every one, and it decides what I build next.\n\n" +
+        "Thanks for giving it a try,\nJakub";
+    }
+    function renderChurn() {
+      var el = $("churn-view");
+      // An API without cancellation data yet (before its deploy) sends no `churn` field.
+      if (state.data.people.length && !("churn" in state.data.people[0])) {
+        el.innerHTML = '<div class="empty">Cancellations need the latest API for ' + esc(PRODUCTS[product].label) + ". Deploy it, then refresh.</div>";
+        return;
+      }
+      var all = state.data.people.filter(function (p) { return p.churn; });
+      var since = Date.now() - 30 * 864e5;
+      var recent = all.filter(function (p) { return p.churn.status === "cancelled" && p.churn.ended_at && new Date(p.churn.ended_at).getTime() >= since; });
+      var scheduled = all.filter(function (p) { return p.churn.status === "scheduled"; });
+      var months = recent.map(function (p) { return p.churn.months; }).filter(function (m) { return m != null; }).sort(function (a, b) { return a - b; });
+      var median = months.length ? months[Math.floor(months.length / 2)] : null;
+      var unused = recent.filter(function (p) { return !cxUsage(p).filter(function (b) { return b.indexOf("signed in") !== 0; }).length; }).length;
+      var reasons = {};
+      recent.forEach(function (p) { var k = p.churn.feedback || (p.churn.comment ? "comment" : null); if (k) reasons[k] = (reasons[k] || 0) + 1; });
+      var gave = Object.keys(reasons).reduce(function (s, k) { return s + reasons[k]; }, 0);
+      var cells = [
+        { label: "Cancelled, last 30 days", value: num(recent.length), sub: num(all.filter(function (p) { return p.churn.status === "cancelled"; }).length) + " all time" },
+        { label: "Scheduled to cancel", value: num(scheduled.length), sub: "still paying until their period ends" },
+        { label: "Median time as a customer", value: median == null ? "·" : median + " months", sub: "of those cancelled in 30 days" },
+        { label: "Never used the product", value: num(unused), sub: recent.length ? Math.round(unused / recent.length * 100) + "% of the last 30 days" : "" },
+        { label: "Gave a reason", value: num(gave), sub: gave ? Object.keys(reasons).map(function (k) { return reasons[k] + " " + (CX_FEEDBACK[k] || (k === "comment" ? "comment only" : k)); }).join(" · ") : "turn on reasons in Stripe's customer portal" },
+        { label: "They paid in total", value: paidText(recent.reduce(function (m, p) { for (var c in p.paid) m[c] = (m[c] || 0) + p.paid[c]; return m; }, {})) || "$0", sub: "what they paid in total" }
+      ];
+      var list = cxList();
+      var html = '<div class="stats">' + cells.map(function (c) {
+          return '<div class="stat"><span class="stat-label">' + esc(c.label) + '</span><span class="stat-value">' + esc(c.value) + '</span><span class="stat-sub">' + esc(c.sub) + "</span></div>";
+        }).join("") + "</div>" +
+        '<div class="cx-bar">' +
+          [["30", "Last 30 days"], ["scheduled", "Scheduled"], ["all", "All cancelled"]].map(function (c) {
+            return '<button type="button" class="err-chip' + (state.cx === c[0] ? " is-on" : "") + '" data-cx="' + c[0] + '">' + esc(c[1]) + "</button>";
+          }).join("") +
+          '<span class="grow"></span>' +
+          '<button type="button" class="btn-sec" id="cx-copy">Copy ' + esc(plural(list.length, "email")) + "</button>" +
+          '<button type="button" class="btn-sec" id="cx-draft">' + (state.cxMail ? "Hide email draft" : "Email draft") + "</button>" +
+        "</div>" +
+        (state.cxMail ? '<div class="cx-mail"><pre id="cx-text">' + esc(cxMailText()) + '</pre><div class="row"><button type="button" class="btn-sec" id="cx-copy-text">Copy text</button>' +
+          '<span class="note">Send it from your own inbox, one person at a time or with everyone in BCC. Personal notes get far more replies than a bulk email.</span></div></div>' : "");
+      if (!list.length) {
+        html += '<div class="empty">' + (state.cx === "scheduled" ? "No one is scheduled to cancel." : "No cancellations here.") + "</div>";
+      } else {
+        html += '<div class="table-wrap"><table class="cx-table"><thead><tr><th>Person</th><th>Was</th><th>Started</th><th>' + (state.cx === "scheduled" ? "Ends" : "Ended") +
+          '</th><th class="num">Stayed</th><th class="num">Paid</th><th>Used it?</th><th>Reason</th></tr></thead><tbody>' +
+          list.map(function (p) {
+            var c = p.churn, used = cxUsage(p), when = c.status === "scheduled" ? c.ends_at : c.ended_at;
+            var reason = c.feedback ? (CX_FEEDBACK[c.feedback] || c.feedback) : "";
+            return '<tr data-email="' + esc(p.email) + '">' +
+              '<td><div class="who-text"><span class="who-name' + (p.name ? "" : " is-empty") + '">' + esc(p.name || "No name") + '</span><span class="who-email">' + esc(p.email) + "</span></div></td>" +
+              "<td>" + planBadge(c.was === "Business" ? "business" : c.was === "Sponsor" ? "sponsor" : "pro").replace(/>[^<]*<\/span>$/, ">" + esc(c.was) + "</span>") + "</td>" +
+              '<td class="tnum">' + esc(day(c.started_at)) + "</td>" +
+              '<td class="tnum">' + esc(day(when)) + "</td>" +
+              '<td class="num tnum">' + (c.months == null ? "·" : esc(c.months + " mo")) + "</td>" +
+              '<td class="num tnum">' + esc(paidText(p.paid) || "$0") + "</td>" +
+              '<td><span class="cx-used' + (used.filter(function (b) { return b.indexOf("signed in") !== 0; }).length ? "" : " none") + '">' + esc(used.length ? used.join(" · ") : "Never signed in or used it") + "</span></td>" +
+              '<td><span class="cx-reason">' + esc([reason, c.comment ? "“" + c.comment + "”" : ""].filter(Boolean).join(": ")) + (reason || c.comment ? "" : '<span class="muted">·</span>') + "</span></td></tr>";
+          }).join("") + "</tbody></table></div>";
+      }
+      el.innerHTML = html;
+    }
+
+    /* ─── Emails ──────────────────────────────────────────── */
+    // Read on its own (GET /admin/emails), not from the CRM's saved copy, so a
+    // send shows up at once. Delivered and after come from Resend's webhook.
+    var EM_KIND = { code: "Sign-in code", invite: "Team invite", license: "Agent license", welcome: "Welcome", day2: "Setup help, day 2", day9: "What Pro adds, day 9",
+      purchase: "Purchase confirmation", notice: "Change to our emails", offer: "Pro offer", downloads: "Model downloads", community: "Community notice" };
+    // Emails with an unsubscribe link in them; the rest are about the account.
+    var EM_PRODUCT = { welcome: 1, day2: 1, day9: 1, purchase: 1, license: 1, notice: 1, offer: 1, downloads: 1 };
+    // Emails meant to bring people to a plan: Bought is counted on these.
+    var EM_SALES = { welcome: 1, day2: 1, day9: 1, notice: 1, offer: 1, downloads: 1 };
+    var EM_RANGE = [[7, "7 days"], [30, "30 days"], [90, "90 days"], [365, "12 months"]];
+    state.em = { days: 30, kind: "", q: "", data: null, all: false, seq: 0 };
+    // The product email list (GET /admin/email-list): who may get product email,
+    // who refused, when and how. Read on its own, never from the saved copy.
+    state.el = { status: "", q: "", data: null, seq: 0 };
+    var EL_STATUS = { allowed: ["Allowed", " ok"], refused: ["Refused", " fail"], noticed: ["Notice sent", " hit"], not_asked: ["Not asked", " info"] };
+    var EL_VIA = { signup: "Sign-up box", checkout: "Checkout", account: "Account page", unsubscribe: "Unsubscribe link", one_click: "Mail app's unsubscribe button" };
+    function elFetch(params) {
+      var q = Object.keys(params).filter(function (k) { return params[k]; }).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+      return fetch(PRODUCTS[product].api + "/admin/email-list?" + q, { headers: { Authorization: "Bearer " + loadToken() }, cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+    }
+    function loadEmailPeople(more) {
+      var el = state.el, seq = ++el.seq, forProduct = product;
+      elFetch({ status: el.status, q: el.q, before: more && el.data ? el.data.next : "" }).then(function (d) {
+        if (seq !== el.seq || forProduct !== product) return;
+        if (more && el.data) { el.data.people = el.data.people.concat(d.people); el.data.next = d.next; }
+        else el.data = d;
+        renderEmailPeople();
+      }).catch(function (e) {
+        if (seq !== el.seq || forProduct !== product || !$("em-people")) return;
+        $("em-people").innerHTML = '<div class="em-head">Email list</div><div class="empty">' + (e.message === "404" || e.message === "500"
+          ? "The email list needs the latest API for " + esc(PRODUCTS[product].label) + "." : "Could not load the email list. Try Refresh.") + "</div>";
+      });
+    }
+    // How a choice was made, in words.
+    function elHow(x) {
+      if (x.status === "noticed") return Date.parse(x.may_email_from) <= Date.now() ? "Can get product email now" : "Can get product email from " + new Date(x.may_email_from).toLocaleDateString(undefined, { day: "numeric", month: "short" });
+      if (x.status === "not_asked") return "Account email only";
+      if (!x.via) return "Before this was recorded";
+      if (x.via === "unsubscribe" && x.from_email === "notice") return "“Don't email me” in the notice";
+      return EL_VIA[x.via] + (x.via === "unsubscribe" && x.from_email ? " in " + emLabel(x.from_email) : "");
+    }
+    function renderEmailPeople() {
+      var el = state.el, d = el.data, box = $("em-people");
+      if (!box || !d) return;
+      var c = d.counts, all = c.allowed + c.refused + c.noticed + c.not_asked;
+      var chips = [["", "Everyone", all], ["allowed", "Allowed", c.allowed], ["refused", "Refused", c.refused], ["noticed", "Notice sent", c.noticed], ["not_asked", "Not asked", c.not_asked]];
+      var html = '<div class="em-head">Email list <span>who may get product email, updated with every choice; ' + num(c.allowed + c.noticed_due) + " can get it today</span></div>" +
+        '<div class="cx-bar">' + chips.map(function (x) {
+          return '<button type="button" class="err-chip' + (el.status === x[0] ? " is-on" : "") + '" data-el-status="' + x[0] + '">' + esc(x[1]) + " " + num(x[2]) + "</button>";
+        }).join("") + "</div>" +
+        '<div class="toolbar"><label class="field"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
+        '<input type="search" id="el-q" placeholder="Search email address" aria-label="Search the email list" value="' + esc(el.q) + '" /></label></div>';
+      html += !d.people.length ? '<div class="empty">Nobody matches.</div>' :
+        '<div class="table-wrap"><table class="em-list"><thead><tr><th>Person</th><th>Product email</th><th>How</th><th>Since</th></tr></thead><tbody>' +
+        d.people.map(function (x) {
+          var s = EL_STATUS[x.status];
+          return '<tr data-email="' + esc(x.email || "") + '"><td><span class="who-email">' + esc(x.email || "") + "</span></td>" +
+            '<td><div class="err-what"><span class="err-dot' + s[1] + '"></span>' + esc(s[0]) + "</div></td>" +
+            '<td class="muted">' + esc(elHow(x)) + "</td>" +
+            '<td class="when"' + (x.since ? ' title="' + esc(new Date(x.since).toLocaleString()) + '">' + esc(ago(x.since)) : ">·") + "</td></tr>";
+        }).join("") + "</tbody></table></div>" +
+        (d.next ? '<div class="em-more"><button type="button" class="btn-sec" id="el-more">Load more</button></div>' : "");
+      var had = document.activeElement && document.activeElement.id === "el-q";
+      box.innerHTML = html;
+      if (had) { var i = $("el-q"); i.focus(); i.setSelectionRange(i.value.length, i.value.length); }
+    }
+    // The email's name as a button that shows the email itself.
+    function emOpen(k) {
+      return '<button type="button" class="em-open" data-preview="' + esc(k) + '" title="See this email">' + esc(emLabel(k)) + '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M1.75 8S4 3.75 8 3.75 14.25 8 14.25 8 12 12.25 8 12.25 1.75 8 1.75 8Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><circle cx="8" cy="8" r="1.9" stroke="currentColor" stroke-width="1.3"/></svg>' + "</button>";
+    }
+    var emPrev = {};
+    function emPreview(kind) {
+      var m = $("em-modal"), body = $("em-dbody"), key = product + ":" + kind, forProduct = product;
+      $("em-dkind").textContent = PRODUCTS[product].label + " · " + emLabel(kind);
+      $("em-dsubj").textContent = "Loading…";
+      $("em-dnote").textContent = "";
+      body.innerHTML = "";
+      m.hidden = false;
+      requestAnimationFrame(function () { m.classList.add("is-open"); });
+      $("em-dclose").focus();
+      var got = emPrev[key] ? Promise.resolve(emPrev[key]) : fetch(PRODUCTS[product].api + "/admin/emails/preview?kind=" + encodeURIComponent(kind), { headers: { Authorization: "Bearer " + loadToken() }, cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+      got.then(function (d) {
+        if (forProduct !== product || m.hidden) return;
+        emPrev[key] = d;
+        $("em-dsubj").textContent = d.subject;
+        $("em-dnote").textContent = "Sample data, nothing is sent." + (d.note ? " " + d.note : "");
+        var f = document.createElement("iframe");
+        f.className = "em-frame";
+        f.title = "Email preview";
+        // No scripts, no navigation: the email is only looked at.
+        f.setAttribute("sandbox", "");
+        f.srcdoc = d.html;
+        body.appendChild(f);
+      }).catch(function (e) {
+        if (forProduct !== product) return;
+        $("em-dsubj").textContent = emLabel(kind);
+        body.innerHTML = '<div class="em-dmsg">' + (e.message === "404" ? "No preview for this email yet, or the " + esc(PRODUCTS[product].label) + " API needs its latest deploy." : "Could not load the preview.") + "</div>";
+      });
+    }
+    function emClose() {
+      var m = $("em-modal");
+      if (m.hidden) return;
+      m.classList.remove("is-open");
+      setTimeout(function () { m.hidden = true; $("em-dbody").innerHTML = ""; }, 160);
+    }
+    function emLabel(k) { return EM_KIND[k] || String(k).charAt(0).toUpperCase() + String(k).slice(1); }
+    function emFetch(params) {
+      var q = Object.keys(params).filter(function (k) { return params[k]; }).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+      return fetch(PRODUCTS[product].api + "/admin/emails?tz=" + new Date().getTimezoneOffset() + "&" + q, { headers: { Authorization: "Bearer " + loadToken() }, cache: "no-store" })
+        .then(function (r) { if (!r.ok) throw new Error(String(r.status)); return r.json(); });
+    }
+    function openEmails() { if (!state.em.data) loadEmails(); }
+    function loadEmails() {
+      var em = state.em, seq = ++em.seq, forProduct = product;
+      if (!em.data) $("emails-view").innerHTML = '<div class="empty">Loading emails…</div>';
+      emFetch({ days: em.days, kind: em.kind, q: em.q }).then(function (d) {
+        if (seq !== em.seq || forProduct !== product) return;
+        em.data = d;
+        renderEmails();
+      }).catch(function (e) {
+        if (seq !== em.seq || forProduct !== product) return;
+        em.data = null;
+        $("emails-view").innerHTML = '<div class="empty">' + (e.message === "404" || e.message === "500"
+          ? "Emails need the latest API for " + esc(PRODUCTS[product].label) + ". Deploy it, then refresh." : "Could not load the emails. Try Refresh.") + "</div>";
+      });
+    }
+    // The list alone: another kind, a search, or the next page.
+    function loadEmailList(more) {
+      var em = state.em, seq = ++em.seq, forProduct = product;
+      emFetch({ days: em.days, kind: em.kind, q: em.q, list: 1, before: more ? em.data.next : "" }).then(function (d) {
+        if (seq !== em.seq || forProduct !== product || !em.data) return;
+        em.data.emails = more ? em.data.emails.concat(d.emails) : d.emails;
+        em.data.next = d.next;
+        renderEmailList();
+      }).catch(function () {
+        if (seq !== em.seq || forProduct !== product) return;
+        var b = $("em-more"); if (b) { b.disabled = false; b.textContent = "Could not load, try again"; }
+      });
+    }
+    function emSum(rows) {
+      var t = { sent: 0, delivered: 0, opened: 0, clicked: 0, unsubscribed: 0, bounced: 0, complained: 0, tracked: 0, free: 0, bought: 0 };
+      rows.forEach(function (r) { for (var k in t) t[k] += r[k] || 0; });
+      return t;
+    }
+    function emPct(n, of) { if (!of) return ""; var p = n / of * 100; return (p > 0 && p < 1 ? p.toFixed(1) : Math.round(p)) + "%"; }
+    // A count with its share, or why there is none. Delivered and bounced are out of
+    // the emails Resend reported on; opened, clicked and unsubscribed are out of delivered.
+    function emCell(r, key) {
+      var d = state.em.data, days = d.bought_days || 30, off = (key === "opened" && !d.opens) || (key === "clicked" && !d.clicks);
+      if (off && !r[key]) return '<td class="num off" title="Tracking is off in Resend">Off</td>';
+      if ((key === "delivered" || key === "bounced" || key === "complained") && !r[key] && !r.tracked) return '<td class="num off" title="Resend has not reported yet">·</td>';
+      if (key === "unsubscribed" && r.kind && !EM_PRODUCT[r.kind]) return '<td class="num off" title="No unsubscribe link in this email">·</td>';
+      // Bought: out of the emails that reached someone without a plan.
+      if (key === "bought" && ((r.kind && !EM_SALES[r.kind]) || (!r.kind && !r.free))) return '<td class="num off" title="Not an email that sells">·</td>';
+      if (key === "bought") return '<td class="num tnum' + (r.bought ? "" : " zero") + '" title="' + num(r.bought) + " of " + num(r.free) + " sent to free accounts bought within " + days + ' days">' +
+        num(r.bought) + (r.free ? '<span class="pct">' + (emPct(r.bought, r.free) || "0%") + "</span>" : "") + "</td>";
+      var of = key === "opened" || key === "clicked" ? r.delivered : key === "unsubscribed" ? r.delivered || r.sent : r.tracked;
+      return '<td class="num tnum' + (r[key] ? "" : " zero") + '">' + num(r[key]) + (r[key] && of ? '<span class="pct">' + emPct(r[key], of) + "</span>" : "") + "</td>";
+    }
+    var EM_COLS = [["bought", "Bought"], ["delivered", "Delivered"], ["opened", "Opened"], ["clicked", "Clicked"], ["unsubscribed", "Unsubscribed"], ["bounced", "Bounced"], ["complained", "Spam reports"]];
+    function emHeads() { return EM_COLS.map(function (c) { return '<th class="num">' + c[1] + "</th>"; }).join(""); }
+    function renderEmails() {
+      var em = state.em, d = em.data, el = $("emails-view");
+      var kinds = d.kinds, t = emSum(kinds), product_ = emSum(kinds.filter(function (k) { return EM_PRODUCT[k.kind]; }));
+      var sales = emSum(kinds.filter(function (k) { return EM_SALES[k.kind]; })); t.free = sales.free; t.bought = sales.bought;
+      var cv = d.conversion || { reached: 0, bought: 0 };
+      var codes = emSum(kinds.filter(function (k) { return k.kind === "code"; })).sent;
+      var pe = d.product_email || {}, nl = d.newsletter || {};
+      var off = "not tracked";
+      var cells = [
+        { label: "Sent", value: num(t.sent), sub: num(codes) + " sign-in codes, " + num(t.sent - codes) + " others" },
+        { label: "Delivered", value: d.events_since ? emPct(t.delivered, t.tracked) : "·", sub: d.events_since ? num(t.delivered) + " of " + num(t.tracked) : "waiting for Resend" },
+        { label: "Converted", value: cv.reached ? emPct(cv.bought, cv.reached) || "0%" : "·", sub: cv.reached ? num(cv.bought) + " of " + num(cv.reached) + " free people bought within " + (d.bought_days || 30) + " days" : "no sales emails yet" },
+        { label: "Opened, clicked", value: d.opens || d.clicks || t.opened || t.clicked ? num(t.opened) + ", " + num(t.clicked) : "·", sub: d.opens || d.clicks || t.opened || t.clicked ? emPct(t.clicked, t.delivered) + " clicked of delivered" : off },
+        { label: "Unsubscribed", value: num(t.unsubscribed), sub: product_.sent ? emPct(t.unsubscribed, product_.sent) + " of " + num(product_.sent) + " with the link" : "no emails with the link" },
+        { label: "Bounced, spam", value: d.events_since ? num(t.bounced) + ", " + num(t.complained) : "·", sub: d.events_since ? "spam reports under 0.1% keep inboxes open" : "waiting for Resend" }
+      ];
+      var notes = ["Bought counts a subscription or lifetime purchase within " + (d.bought_days || 30) + " days after an email to someone without a plan. Every email before the purchase gets the credit, so recent emails can still rise."];
+      if (!d.webhook) notes.push("Delivered, bounced and spam reports start once the Resend webhook is set up.");
+      else if (!d.events_since) notes.push("The Resend webhook is set up. Delivered and bounced fill in with the next email.");
+      if (!d.opens || !d.clicks) notes.push((!d.opens && !d.clicks ? "Opens and clicks are" : !d.opens ? "Opens are" : "Clicks are") + " off in Resend, so they are not counted.");
+      notes.push("Product email: " + num(pe.allowed) + " accounts allow it, " + num(pe.refused) + " refused or unsubscribed." +
+        (nl.confirmed || nl.unsubscribed ? " Newsletter: " + num(nl.confirmed) + " subscribed, " + num(nl.unsubscribed) + " unsubscribed." : ""));
+      var html = '<div class="stats">' + cells.map(function (c) {
+          return '<div class="stat"><span class="stat-label">' + esc(c.label) + '</span><span class="stat-value">' + esc(c.value) + '</span><span class="stat-sub">' + esc(c.sub) + "</span></div>";
+        }).join("") + "</div>" +
+        '<div class="cx-bar">' + EM_RANGE.map(function (r) {
+          return '<button type="button" class="err-chip' + (em.days === r[0] ? " is-on" : "") + '" data-days="' + r[0] + '">' + r[1] + "</button>";
+        }).join("") + "</div>" +
+        '<div class="em-note">' + esc(notes.join(" ")) + "</div>";
+      if (!kinds.length) { el.innerHTML = html + '<div class="empty">No emails in this period.</div><div id="em-people"></div>'; loadEmailPeople(); return; }
+
+      html += '<div class="em-head">By email <span>click one to filter everything below</span></div>' +
+        '<div class="table-wrap"><table class="em-table"><thead><tr><th>Email</th><th class="num">Sent</th>' + emHeads() + "<th>Last sent</th></tr></thead><tbody>" +
+        kinds.map(function (k) {
+          return '<tr data-kind="' + esc(k.kind) + '"' + (em.kind === k.kind ? ' class="is-on"' : "") + "><td>" + emOpen(k.kind) + '</td><td class="num tnum">' + num(k.sent) + "</td>" +
+            EM_COLS.map(function (c) { return emCell(k, c[0]); }).join("") + '<td class="muted">' + esc(ago(k.last)) + "</td></tr>";
+        }).join("") +
+        (kinds.length > 1 ? '<tr data-kind=""><td>All emails</td><td class="num tnum">' + num(t.sent) + "</td>" + EM_COLS.map(function (c) { return emCell(t, c[0]); }).join("") + "<td></td></tr>" : "") +
+        "</tbody></table></div>" +
+        '<div id="em-days"></div>' +
+        '<div id="em-people"></div>' +
+        '<div class="em-head">Sent emails <span id="em-filter"></span></div>' +
+        '<div class="toolbar"><label class="field"><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="4.5" stroke="currentColor" stroke-width="1.4"/><path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>' +
+          '<input type="search" id="em-q" placeholder="Search email address" aria-label="Search sent emails" value="' + esc(em.q) + '" /></label></div>' +
+        '<div id="em-list"></div>';
+      el.innerHTML = html;
+      renderEmailDays();
+      renderEmailList();
+      loadEmailPeople();
+    }
+    function renderEmailDays() {
+      var em = state.em, by = {}, order = [];
+      em.data.by_day.forEach(function (r) {
+        if (em.kind && r.kind !== em.kind) return;
+        if (!by[r.day]) { by[r.day] = []; order.push(r.day); }
+        // A day counts as reported on once the webhook was running.
+        r.tracked = em.data.events_since && r.day >= em.data.events_since.slice(0, 10) ? r.sent : 0;
+        by[r.day].push(r);
+      });
+      var shown = em.all ? order : order.slice(0, 10);
+      $("em-days").innerHTML = '<div class="em-head">By day <span>' + esc(em.kind ? emLabel(em.kind) : "all emails") + ", results are counted on the day the email was sent</span></div>" +
+        '<div class="table-wrap"><table class="em-table day-table"><thead><tr><th>Day</th><th class="num">Sent</th>' + emHeads() + "</tr></thead><tbody>" +
+        shown.map(function (day_) {
+          var t = emSum(by[day_]); t.kind = em.kind;
+          if (!em.kind) { var s_ = emSum(by[day_].filter(function (r) { return EM_SALES[r.kind]; })); t.free = s_.free; t.bought = s_.bought; }
+          return "<tr><td>" + esc(fmtDate(day_, true)) + '</td><td class="num tnum">' + num(t.sent) + "</td>" + EM_COLS.map(function (c) { return emCell(t, c[0]); }).join("") + "</tr>";
+        }).join("") + "</tbody></table></div>" +
+        (order.length > 10 ? '<div class="em-more"><button type="button" class="btn-sec" id="em-all">' + (em.all ? "Show fewer days" : "Show all " + order.length + " days") + "</button></div>" : "");
+    }
+    // The last thing that happened to one email.
+    function emStatus(e) {
+      if (e.bought && EM_SALES[e.kind]) return ["Bought", " ok", e.bought];
+      if (e.complained) return ["Marked as spam", " fail", e.complained];
+      if (e.unsubscribed) return ["Unsubscribed", "", e.unsubscribed];
+      if (e.bounced) return [e.bounce_type === "Transient" ? "Bounced, temporary" : "Bounced", " fail", e.bounced];
+      if (e.clicked) return ["Clicked", " hit", e.clicked];
+      if (e.opened) return ["Opened", " hit", e.opened];
+      if (e.delivered) return ["Delivered", " ok", e.delivered];
+      return ["Sent", " info", null];
+    }
+    function renderEmailList() {
+      var em = state.em, d = em.data, names = {};
+      state.data.people.forEach(function (p) { if (p.name) names[p.email] = p.name; });
+      $("em-filter").textContent = (em.kind ? emLabel(em.kind) + ", " : "") + "newest first";
+      $("em-list").innerHTML = !d.emails.length ? '<div class="empty">No emails match.</div>' :
+        '<div class="table-wrap"><table class="em-list"><thead><tr><th>Sent</th><th>Person</th><th>Email</th><th>Status</th></tr></thead><tbody>' +
+        d.emails.map(function (e) {
+          var s = emStatus(e);
+          return '<tr data-email="' + esc(e.email || "") + '"><td class="when" title="' + esc(new Date(e.sent).toLocaleString()) + '">' + esc(ago(e.sent)) + "</td><td>" +
+            (e.email ? '<div class="who-text"><span class="who-name' + (names[e.email] ? "" : " is-empty") + '">' + esc(names[e.email] || "No name") + '</span><span class="who-email">' + esc(e.email) + "</span></div>" : '<span class="muted">Not linked</span>') +
+            "</td><td>" + emOpen(e.kind) + '</td><td><div class="err-what"><span class="err-dot' + s[1] + '"></span>' + esc(s[0]) + "</div>" + (s[2] ? '<div class="err-where">' + esc(ago(s[2])) + "</div>" : "") + "</td></tr>";
+        }).join("") + "</tbody></table></div>" +
+        (d.next ? '<div class="em-more"><button type="button" class="btn-sec" id="em-more">Load more</button></div>' : "");
+    }
+
     /* ─── Builder usage (Transitions) ──────────────────────── */
     // Answer kinds as the API records them: base kind, "+repair" when the
     // agent had to fix its own output afterwards.
@@ -1322,19 +2071,29 @@
         b.classList.toggle("is-active", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
-      var daily = v === "daily", errs = v === "errors", bview = v === "builder", other = daily || errs || bview;
+      var daily = v === "daily", errs = v === "errors", bview = v === "builder", cview = v === "churn", eview = v === "emails", rview = v === "rooms", qview = v === "requests", other = daily || errs || bview || cview || eview || rview || qview;
+      $("rooms-view").hidden = !rview;
+      $("requests-view").hidden = !qview;
+      $("friends-band").hidden = other;
       $("builder-view").hidden = !bview;
+      $("churn-view").hidden = !cview;
+      $("emails-view").hidden = !eview;
       $("daily-view").hidden = !daily;
       $("errors-view").hidden = !errs;
       $("agent-band").hidden = other;
       $("builder-band").hidden = other;
       $("studio-band").hidden = other;
+      $("free-band").hidden = other;
       $("people-toolbar").hidden = other;
       $("people-body").hidden = other;
       $("export-btn").hidden = other;
       if (daily && state.data) renderDaily();
       if (errs && state.data) renderErrors();
       if (bview && state.data) renderBuilderView();
+      if (cview && state.data) renderChurn();
+      if (eview && state.data) openEmails();
+      if (rview && state.data) renderRooms();
+      if (qview && state.data) renderRequests();
     }
     function renderDayFilter() {
       var el = $("day-filter");
@@ -1343,9 +2102,10 @@
         '<button type="button" id="day-clear" aria-label="Clear day filter"><svg viewBox="0 0 16 16" width="12" height="12" fill="none" aria-hidden="true"><path d="m4 4 8 8m0-8-8 8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></button></span>';
       $("day-clear").addEventListener("click", function () { state.day = null; renderDayFilter(); renderRows(); });
     }
-    function render() { renderStats(); renderAgent(); renderBuilder(); renderStudio(); renderFilters(); renderDayFilter(); renderRows(); renderInspector(); if (state.view === "daily") renderDaily(); if (state.view === "errors") renderErrors(); if (state.view === "builder") renderBuilderView(); }
+    function render() { renderStats(); renderAgent(); renderBuilder(); renderStudio(); renderFree(); renderFriends(); renderFilters(); renderDayFilter(); renderRows(); renderInspector(); if (state.view === "daily") renderDaily(); if (state.view === "errors") renderErrors(); if (state.view === "builder") renderBuilderView(); if (state.view === "churn") renderChurn(); if (state.view === "emails") openEmails(); if (state.view === "rooms") renderRooms(); paintRequestsTab(); if (state.view === "requests") renderRequests(); }
     function select(email) {
       state.selected = state.selected === email ? null : email;
+      state.fr.confirm = null; state.fr.msg = "";
       document.querySelectorAll("#rows tr").forEach(function (tr) { tr.classList.toggle("selected", tr.getAttribute("data-email") === state.selected); });
       renderInspector();
     }
@@ -1408,6 +2168,68 @@
       var r = parseInt(load("tdev:crm-range"), 10) || 0;
       if (r) { state.range = r; $("range").value = String(r); $("range").classList.add("is-set"); }
     })();
+    $("churn-view").addEventListener("click", function (e) {
+      var chip = e.target.closest("[data-cx]");
+      if (chip) { state.cx = chip.getAttribute("data-cx"); renderChurn(); return; }
+      if (e.target.closest("#cx-draft")) { state.cxMail = !state.cxMail; renderChurn(); return; }
+      var copyBtn = e.target.closest("#cx-copy, #cx-copy-text");
+      if (copyBtn) {
+        var text = copyBtn.id === "cx-copy" ? cxList().map(function (p) { return p.email; }).join(", ") : cxMailText();
+        if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () {
+          var was = copyBtn.textContent; copyBtn.textContent = "Copied"; setTimeout(function () { copyBtn.textContent = was; }, 1200);
+        });
+        return;
+      }
+      var tr = e.target.closest("tr[data-email]");
+      var email = tr && tr.getAttribute("data-email");
+      if (!email) return;
+      state.filter = "all"; state.day = null; state.q = email; $("search").value = email;
+      setView("people");
+      renderFilters(); renderDayFilter(); renderRows();
+      if (state.selected !== email) select(email);
+    });
+    var emT = null;
+    $("em-dclose").addEventListener("click", emClose);
+    $("em-modal").addEventListener("click", function (e) { if (e.target === e.currentTarget) emClose(); });
+    var elT = null;
+    $("emails-view").addEventListener("input", function (e) {
+      if (e.target.id === "el-q") {
+        state.el.q = e.target.value.trim();
+        clearTimeout(elT);
+        elT = setTimeout(function () { loadEmailPeople(); }, 250);
+        return;
+      }
+      if (e.target.id !== "em-q") return;
+      state.em.q = e.target.value.trim();
+      clearTimeout(emT);
+      emT = setTimeout(function () { if (state.em.data) loadEmailList(); }, 250);
+    });
+    $("emails-view").addEventListener("click", function (e) {
+      var prev = e.target.closest("[data-preview]");
+      if (prev) { emPreview(prev.getAttribute("data-preview")); return; }
+      var em = state.em, chip = e.target.closest("[data-days]"), kind = e.target.closest("tr[data-kind]");
+      if (chip) { em.days = parseInt(chip.getAttribute("data-days"), 10); em.all = false; loadEmails(); return; }
+      var elChip = e.target.closest("[data-el-status]");
+      if (elChip) { state.el.status = elChip.getAttribute("data-el-status"); loadEmailPeople(); return; }
+      var elMore = e.target.closest("#el-more");
+      if (elMore) { elMore.disabled = true; elMore.textContent = "Loading…"; loadEmailPeople(true); return; }
+      if (kind) {
+        var k = kind.getAttribute("data-kind");
+        em.kind = em.kind === k ? "" : k;
+        document.querySelectorAll("#emails-view tr[data-kind]").forEach(function (tr) { tr.classList.toggle("is-on", !!em.kind && tr.getAttribute("data-kind") === em.kind); });
+        renderEmailDays(); loadEmailList();
+        return;
+      }
+      if (e.target.closest("#em-all")) { em.all = !em.all; renderEmailDays(); return; }
+      var more = e.target.closest("#em-more");
+      if (more) { more.disabled = true; more.textContent = "Loading…"; loadEmailList(true); return; }
+      var tr = e.target.closest("tr[data-email]"), email = tr && tr.getAttribute("data-email");
+      if (!email) return;
+      state.filter = "all"; state.day = null; state.q = email; $("search").value = email;
+      setView("people");
+      renderFilters(); renderDayFilter(); renderRows();
+      if (state.selected !== email) select(email);
+    });
     $("errors-view").addEventListener("click", function (e) {
       var chip = e.target.closest("[data-err]");
       if (chip) { state.errCode = chip.getAttribute("data-err") || null; renderErrors(); return; }
@@ -1463,6 +2285,53 @@
       store("tdev:theme", next === "system" ? null : next);
       applyTheme();
     });
+    // Numbers only, no people: each product's plans, how many people and what
+    // they paid in total, and since when. Cancelled customers are left out. One small CSV.
+    var EX_ORDER = ["Business", "Pro", "Lifetime", "Sponsor", "Comp", "Free"];
+    function exGroup(p) {
+      if (p.plan === "lifetime" && p.plan_detail === "sponsor") return "Sponsor";
+      return { business: "Business", pro: "Pro", lifetime: "Lifetime", sponsor: "Sponsor", comp: "Comp", churned: "Cancelled" }[p.plan] || "Free";
+    }
+    function exportSummary(all, keys) {
+      var rows = [["product", "group", "people", "revenue_usd", "since"]];
+      all.forEach(function (d, i) {
+        var G = {}, tot = 0, n = 0, first = null;
+        d.people.forEach(function (p) {
+          var g = exGroup(p), s = G[g] || (G[g] = { n: 0, usd: 0, since: null }), j = (p.created_at || "").slice(0, 10);
+          s.n++;
+          s.usd += (p.paid && p.paid.usd) || 0;
+          if (j && (!s.since || j < s.since)) s.since = j;
+        });
+        EX_ORDER.forEach(function (g) {
+          var s = G[g]; if (!s) return;
+          tot += s.usd; n += s.n;
+          if (s.since && (!first || s.since < first)) first = s.since;
+          rows.push([keys[i], g, s.n, s.usd ? (s.usd / 100).toFixed(2) : "", s.since]);
+        });
+        rows.push([keys[i], "Total", n, (tot / 100).toFixed(2), first]);
+      });
+      return rows.map(function (r) { return r.join(","); }).join("\n") + "\n";
+    }
+    function exportAll() {
+      toggleMenu(false);
+      var btn = $("export-all-item"), was = btn.textContent;
+      btn.textContent = "Exporting…";
+      var tz = new Date().getTimezoneOffset(), keys = ["transitions", "libraries"];
+      var tokens = { transitions: load(TOKEN_KEY), libraries: load("tdev:admin-token:libraries") || load(TOKEN_KEY) };
+      Promise.all(keys.map(function (k) {
+        if (!tokens[k]) return Promise.reject(new Error("no " + k + " token"));
+        return fetch(PRODUCTS[k].api + "/admin/crm?tz=" + tz, { headers: { Authorization: "Bearer " + tokens[k] }, cache: "no-store" })
+          .then(function (r) { if (!r.ok) throw new Error(k + " " + r.status); return r.json(); });
+      })).then(function (all) {
+        var a = document.createElement("a");
+        a.href = URL.createObjectURL(new Blob([exportSummary(all, keys)], { type: "text/csv" }));
+        a.download = "customers-summary-" + new Date().toISOString().slice(0, 10) + ".csv";
+        a.click();
+        setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+        btn.textContent = was;
+      }).catch(function (e) { btn.textContent = "Export failed: " + e.message; setTimeout(function () { btn.textContent = was; }, 4000); });
+    }
+    $("export-all-item").addEventListener("click", exportAll);
     $("forget-item").addEventListener("click", function () {
       store(tokenKey(), null);
       state.data = null; state.selected = null;
@@ -1472,7 +2341,7 @@
     });
     document.addEventListener("keydown", function (e) {
       if (e.key === "/" && document.activeElement.tagName !== "INPUT" && !$("app").hidden) { e.preventDefault(); $("search").focus(); }
-      if (e.key === "Escape") { toggleMenu(false); if (state.selected) select(null); }
+      if (e.key === "Escape") { if (!$("em-modal").hidden) { emClose(); return; } toggleMenu(false); if (state.selected) select(null); }
     });
     if (window.matchMedia) matchMedia("(prefers-color-scheme: dark)").addEventListener("change", applyTheme);
 
@@ -1618,12 +2487,15 @@
         b.classList.toggle("is-active", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
       });
-      $("crm-h1").textContent = product === "libraries" ? "Libraries.dev customers" : "Customers";
-      // Transitions-only tabs stay in place (hidden, not removed) so nothing shifts.
-      $("errors-tab").classList.toggle("is-off", product === "libraries");
-      $("builder-tab").classList.toggle("is-off", product === "libraries");
+      $("crm-h1").textContent = product === "transitions" ? "Customers" : PRODUCTS[product].label + " customers";
+      // Tabs another product lacks stay in place (hidden, not removed) so nothing shifts.
+      $("errors-tab").classList.toggle("is-off", product !== "transitions");
+      $("builder-tab").classList.toggle("is-off", product !== "transitions");
+      $("emails-tab").classList.toggle("is-off", product === "friends");
+      $("rooms-tab").classList.toggle("is-off", product !== "friends");
+      $("requests-tab").classList.toggle("is-off", product !== "friends");
       var mod = document.querySelector(".mod-panel");
-      if (mod) mod.hidden = product === "libraries";
+      if (mod) mod.hidden = product !== "transitions";
     }
     function boot() {
       paintProduct();
@@ -1642,8 +2514,12 @@
       try { localStorage.setItem("tdev:crm-product", product); } catch (err) {}
       clearTimeout(pollT);
       state.data = null; state.selected = null; state.filter = "all"; state.day = null;
-      if ((state.view === "errors" || state.view === "builder") && product === "libraries") setView("people");
-      ["stats", "agent-band", "builder-band", "studio-band"].forEach(function (id) { $(id).innerHTML = ""; });
+      var has = { errors: product === "transitions", builder: product === "transitions", emails: product !== "friends", rooms: product === "friends", requests: product === "friends" };
+      if (state.view in has && !has[state.view]) setView("people");
+      ["stats", "agent-band", "builder-band", "studio-band", "free-band", "friends-band", "rooms-view", "requests-view"].forEach(function (id) { $(id).innerHTML = ""; });
+      state.fr.confirm = null; state.fr.msg = ""; state.fr.roomConfirm = null; state.fr.roomMsg = ""; state.fr.reqConfirm = null; state.fr.reqMsg = "";
+      state.em.data = null; state.em.kind = ""; state.em.q = ""; $("emails-view").innerHTML = "";
+      state.el.data = null; state.el.status = ""; state.el.q = "";
       $("inspector").hidden = true;
       $("subtitle").textContent = "Loading…";
       boot();

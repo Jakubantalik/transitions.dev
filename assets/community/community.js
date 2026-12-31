@@ -77,7 +77,15 @@
   }
 
   var api = {
-    feed: function (sort, offset) { return call("/community/feed?sort=" + (sort || "recent") + "&offset=" + (offset || 0)); },
+    // filters: { q, type: "cards" | "forms" | ..., mode: "html" | "react", since: "week" | "month" }.
+    feed: function (sort, offset, filters) {
+      var f = filters || {}, qs = "?sort=" + (sort || "recent") + "&offset=" + (offset || 0);
+      if (f.q) qs += "&q=" + encodeURIComponent(f.q);
+      if (f.mode) qs += "&mode=" + encodeURIComponent(f.mode);
+      if (f.type) qs += "&type=" + encodeURIComponent(f.type);
+      if (f.since) qs += "&since=" + encodeURIComponent(f.since);
+      return call("/community/feed" + qs);
+    },
     // view: true counts a visit (the Studio opening it); remix loads pass nothing.
     get: function (id, view) { return call("/community/c/" + encodeURIComponent(id) + (view ? "?view=1" : "")); },
     profile: function (handle) { return call("/community/u/" + encodeURIComponent(handle)); },
@@ -104,6 +112,8 @@
     generate: function (prompt, mode, current, context, images, onEvent, target, agent, signal) {
       return stream("/community/generate", { prompt: prompt, mode: mode, current: current || null, context: context || [], images: images || [], target: target || null, agent: agent || "sonnet" }, onEvent, signal);
     },
+    // Before a new draft: { clear } or { clear: false, questions: [{ question, options }] }.
+    clarify: function (prompt, mode, images) { return call("/community/clarify", "POST", { prompt: prompt, mode: mode, images: images || 0 }); },
     skills: function () { return call("/community/skills"); },
     saveSkill: function (skill) { return call("/community/skills", "POST", skill); },
     deleteSkill: function (id) { return call("/community/skills/" + encodeURIComponent(id) + "/delete", "POST", {}); },
@@ -378,6 +388,27 @@
 
   // Reports errors (and, in the studio, console output) to the page, and
   // follows the site's light/dark switch without a reload.
+  // Grid previews (feed, profiles, the homepage row) rest until someone
+  // reaches for them: the first second plays (so a card shows its real first
+  // state), then looping CSS and Web animations pause and timer and frame
+  // callbacks are held. Hovering, pressing, focusing or typing in the card
+  // brings it back to life; it rests again a little after the pointer leaves.
+  // Event handlers always run, so a card is interactive at once.
+  var FREEZE =
+    "(function(){var frozen=false,held=[],paused=[],ST=window.setTimeout,SI=window.setInterval,RAF=window.requestAnimationFrame,rest=0;" +
+    "window.setTimeout=function(fn,ms){var a=[].slice.call(arguments,2);if(typeof fn!=='function')return ST(fn,ms);return ST(function(){if(frozen){held.push(function(){fn.apply(null,a)});return}fn.apply(null,a)},ms)};" +
+    "window.setInterval=function(fn,ms){var a=[].slice.call(arguments,2);if(typeof fn!=='function')return SI(fn,ms);return SI(function(){if(!frozen)fn.apply(null,a)},ms)};" +
+    "window.requestAnimationFrame=function(fn){return RAF(function(t){if(frozen){held.push(function(){RAF(fn)});return}fn(t)})};" +
+    "var st=document.createElement('style');st.textContent='html.t-rest *,html.t-rest *::before,html.t-rest *::after{animation-play-state:paused!important}';document.head.appendChild(st);" +
+    "function freeze(){if(frozen)return;frozen=true;document.documentElement.classList.add('t-rest');" +
+    "try{paused=document.getAnimations().filter(function(x){return x.playState==='running'&&!(x instanceof CSSTransition)&&x.effect&&x.effect.getTiming().iterations===Infinity});paused.forEach(function(x){x.pause()})}catch(e){}}" +
+    "function thaw(){clearTimeout(rest);if(!frozen)return;frozen=false;document.documentElement.classList.remove('t-rest');" +
+    "paused.forEach(function(x){try{x.play()}catch(e){}});paused=[];var h=held;held=[];h.forEach(function(f){try{f()}catch(e){}})}" +
+    "function later(ms){clearTimeout(rest);rest=ST(freeze,ms)}" +
+    "['pointerover','pointerdown','focusin','keydown','wheel'].forEach(function(t){document.addEventListener(t,function(){thaw();later(4000)},{capture:true,passive:true})});" +
+    "document.addEventListener('pointerleave',function(){later(1200)},true);document.documentElement.addEventListener('pointerleave',function(){later(1200)});" +
+    "window.addEventListener('message',function(e){var d=e.data;if(d&&d.__tdev&&d.type==='rest'){if(d.on)later(0);else{thaw();later(4000)}}});" +
+    "later(1200)})();";
   var BRIDGE =
     "(function(){function s(m){try{m.__tdev=1;parent.postMessage(m,'*')}catch(e){}if(m.type==='ready'){setTimeout(size,60);setTimeout(size,700);setTimeout(function(){try{layout()}catch(e){}},900)}}" +
     // The content's height, for cards that size to their component; full:
@@ -469,14 +500,15 @@
 
   function scriptSafe(s) { return String(s).replace(/<\/script/gi, "<\\/script"); }
 
-  function srcdoc(c, compiled, theme) {
+  function srcdoc(c, compiled, theme, rest) {
     var head =
       '<!doctype html><html data-theme="' + (theme || "light") + '"><head><meta charset="utf-8">' +
       '<meta http-equiv="Content-Security-Policy" content="' + CSP + '">' +
       '<meta name="viewport" content="width=device-width,initial-scale=1">' +
       // The stage font, Inter, as on the site (self-hosted, see FONT_CSS).
       "<style>" + FONT_CSS + "</style>" +
-      "<style>" + STAGE_CSS + "</style><script>" + BRIDGE + "</script>";
+      "<style>" + STAGE_CSS + "</style><script>" + BRIDGE + "</script>" +
+      (rest ? "<script>" + FREEZE + "</script>" : "");
     if (c.mode === "react") {
       compiled = gateImports(compiled);
       return head +
@@ -566,7 +598,7 @@
         setTimeout(function () { if (opts.onMessage) opts.onMessage({ type: "error", message: msg }); }, 0);
         host.setAttribute("data-state", "error");
       } else {
-        f.srcdoc = srcdoc(c, res.code, siteTheme());
+        f.srcdoc = srcdoc(c, res.code, siteTheme(), !!opts.rest);
       }
       host.appendChild(f);
       if (old) {
@@ -607,7 +639,7 @@
       var c = lazy.get(en.target);
       if (!c) return;
       if (en.isIntersecting) {
-        if (!en.target.querySelector("iframe.cm-frame")) mountPreview(en.target, c, { onMessage: sizer(en.target, c) });
+        if (!en.target.querySelector("iframe.cm-frame")) mountPreview(en.target, c, { onMessage: sizer(en.target, c), rest: true });
       } else {
         unmountPreview(en.target);
       }
@@ -616,7 +648,7 @@
 
   function lazyPreview(host, c) {
     lazy.set(host, c);
-    if (io) io.observe(host); else mountPreview(host, c, { onMessage: sizer(host, c) });
+    if (io) io.observe(host); else mountPreview(host, c, { onMessage: sizer(host, c), rest: true });
   }
 
   // Adaptive cards: the library card's look, with a stage as tall as its
@@ -1002,8 +1034,9 @@
     if (!libP) libP = fetch("assets/community/library.json?v=5").then(function (r) { return r.json(); }).catch(function () { libP = null; return []; });
     return libP;
   }
-  // The Pro transitions, by name only: free accounts see them in the picker,
-  // locked ("Available with Pro & Business"); their code is paid content.
+  // The Pro transitions, by name only: their code is paid content, fetched
+  // for Pro members when picked (studio.js startFromPro). Free accounts see
+  // them in the picker, locked ("Available with Pro & Business").
   var proP = null;
   function proLibrary() {
     if (!proP) proP = fetch("assets/community/library-pro.json?v=2").then(function (r) { return r.json(); }).catch(function () { proP = null; return []; });
@@ -1015,9 +1048,10 @@
     return "assets/community/thumbs/" + encodeURIComponent(slug) + (dark ? "-dark" : "") + ".jpg?v=" + (pro ? 3 : 2);
   }
   var CLOSE_SVG = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
-  // The homepage's categories (Pro transitions are not remixable; free
-  // accounts see them locked).
-  var LIB_GROUPS = [["essential", "Essential"], ["ai", "AI Agents"], ["effects", "Effects"], ["texts", "Texts"]];
+  // The homepage's categories.
+  var LIB_GROUPS = [["essential", "Essential"], ["ai", "AI Agents"], ["effects", "Effects"], ["texts", "Texts"], ["images", "Images"]];
+  // Transitions built around an image, on top of their library category.
+  var LIB_IMAGES = { "image-open-tilt": 1, "image-gen-placeholder": 1, "smoky-dissolve": 1, "drag-drop-physics": 1 };
   var picker = null;
   function buildPicker() {
     var overlay = document.createElement("div");
@@ -1050,14 +1084,16 @@
     var shown = [], active = 0, done = null, last = null, cat = "all";
 
     function paint() {
-      Promise.all([library(), hasProPlan() ? [] : proLibrary()]).then(function (res) {
+      Promise.all([library(), proLibrary()]).then(function (res) {
+        var member = hasProPlan();
         // Pro items go where the library page shows them: right after the
         // card before them there ("after"), else at the end.
         var items = res[0].slice();
         res[1].forEach(function (t) {
           var at = -1;
           for (var k = 0; k < items.length; k++) if (items[k].slug === t.after) { at = k; break; }
-          var row = Object.assign({ locked: true }, t);
+          // Members pick it by its Pro id ("pro:<slug>", see startFromLibrary).
+          var row = Object.assign({ pro: true, locked: !member, lib: "pro:" + t.slug }, t);
           if (at < 0) items.push(row); else items.splice(at + 1, 0, row);
         });
         var q = input.value.trim().toLowerCase();
@@ -1070,7 +1106,7 @@
         LIB_GROUPS.forEach(function (g) { names[g[0]] = g[1]; });
         groups.forEach(function (g) {
           var rows = items.filter(function (t) {
-            var cats = String(t.cat || "essential").split(/\s+/);
+            var cats = String(t.cat || "essential").split(/\s+/).concat(LIB_IMAGES[t.slug] ? ["images"] : []);
             var inGroup = g[0] === "all" || cats.indexOf(g[0]) >= 0;
             var words = t.title + " " + (t.desc || "") + " " + cats.map(function (c) { return names[c] || ""; }).join(" ");
             return inGroup && (!q || words.toLowerCase().indexOf(q) >= 0);
@@ -1083,9 +1119,10 @@
             html += '<button type="button" class="cmdk-item cm-lib-item' + (t.locked ? " is-locked" : "") + '" role="option" data-i="' + i + '" data-active="' + (i === active) + '"' +
               (t.locked ? ' aria-disabled="true" aria-describedby="cm-lib-pro-note"' : "") + ">" +
               '<span class="cm-lib-thumb">' +
-                (t.locked ? '<span class="card-pro-badge" aria-hidden="true">Pro</span><span class="t-tt cm-lib-tip" aria-hidden="true">Available with Pro &amp; Business</span>' : "") +
-                '<img class="is-light" src="' + thumbUrl(t.slug, false, t.locked) + '" alt="" width="296" height="260" loading="lazy" decoding="async" />' +
-                '<img class="is-dark" src="' + thumbUrl(t.slug, true, t.locked) + '" alt="" width="296" height="260" loading="lazy" decoding="async" />' +
+                (t.pro ? '<span class="card-pro-badge" aria-hidden="true">Pro</span>' : "") +
+                (t.locked ? '<span class="t-tt cm-lib-tip" aria-hidden="true">Available with Pro &amp; Business</span>' : "") +
+                '<img class="is-light" src="' + thumbUrl(t.slug, false, t.pro) + '" alt="" width="296" height="260" loading="lazy" decoding="async" />' +
+                '<img class="is-dark" src="' + thumbUrl(t.slug, true, t.pro) + '" alt="" width="296" height="260" loading="lazy" decoding="async" />' +
               "</span>" +
               '<span class="cm-lib-name">' + esc(t.title) + "</span>" +
             "</button>";

@@ -359,6 +359,7 @@
   // The preview's layout check (text running under a button): shown once
   // after an agent build, and sent with the next request so the agent fixes it.
   var layoutIssues = [], sayLayout = false;
+  var onLayout = null; // called once, at the next layout check (the queue waits for it)
   function render() {
     logs = [];
     layoutIssues = []; sayLayout = false;
@@ -383,6 +384,7 @@
               layoutIssues.slice(0, 3).map(function (t) { return '<span class="st-scan-issue">' + C.esc(String(t).split(/(?<=\.)\s/)[0]) + "</span>"; }).join("") +
               '<span class="st-scan-issue">The agent fixes it with your next change.</span>');
           }
+          if (onLayout) { var next = onLayout; onLayout = null; next(); }
         }
       },
     });
@@ -788,7 +790,7 @@
     savedEl.hidden = false;
   }
   window.addEventListener("beforeunload", function (e) {
-    if (S.dirty && S.owner && S.id) { e.preventDefault(); e.returnValue = ""; }
+    if ((S.dirty && S.owner && S.id) || queue.length) { e.preventDefault(); e.returnValue = ""; }
   });
 
   // The component's own height in the preview, stored with the saved
@@ -901,12 +903,39 @@
     var title = (md.match(/^# (.+)$/m) || [])[1] || "Pro transition";
     return { title: title.replace(/\s*\(Pro\)\s*$/i, ""), html: html, css: css.join("\n\n"), js: code };
   }
+  // A recipe's HTML is a usage example: it leaves the photos (/your-image.jpg)
+  // and the host's button to your app. A remix is a finished card, like the
+  // one on the Library page, so those parts are filled in here.
+  var PRO_PHOTOS = ["photo-1618005182384-a83a8bd57fbe", "photo-1470229722913-7c0e2dbbafd3", "photo-1635776062127-d379bfcba9f8"].map(function (id) {
+    return "https://images.unsplash.com/" + id + "?auto=format&fit=crop&q=80&w=800";
+  });
+  var PRO_BUTTON = "height:36px;padding:0 14px;border:0;border-radius:40px;background:var(--stage-accent);color:var(--stage-on-accent);" +
+    "font:inherit;font-size:13px;line-height:20px;font-weight:500;box-shadow:0 1px 2px 0 rgba(0,0,0,.2);cursor:pointer;transition:transform 150ms cubic-bezier(.22,1,.36,1)";
+  var PRO_DRESS = {
+    "confetti-burst": ".t-confetti-stage{position:relative;width:320px;height:260px;display:grid;place-items:center}\n.your-button{" + PRO_BUTTON + "}\n.your-button:active{transform:scale(.97)}",
+    "card-stack-hover": PRO_PHOTOS.map(function (u, i) {
+      return ".t-stack-card:nth-child(" + (i + 1) + "){background:url(\"" + u + "\") center/cover}";
+    }).join("\n"),
+    // The driver places its canvas against the stage, and the stage clips it.
+    "smoky-dissolve": ".t-smoky-stage{position:relative;width:320px;height:260px;display:grid;place-items:center}",
+  };
+  function dressPro(id, t) {
+    // Tilt and Smoky read the photo's pixels from a canvas, which a
+    // cross-origin image only allows when it is loaded with CORS.
+    t.html = t.html.replace(/\bsrc="(?:\/your-image\.jpg|photo\.jpg|finished\.jpg)"/g, 'crossorigin="anonymous" src="' + PRO_PHOTOS[0] + '"');
+    // The stand-in for the app's generateImage() has to hand back a picture.
+    t.js = t.js.replace(/(function generateImage\(\) \{ return new Promise\(function \(done\) \{ setTimeout\()done(, 1500\))/,
+      '$1function () { done("' + PRO_PHOTOS[0] + '"); }$2');
+    if (PRO_DRESS[id]) t.css += "\n\n/* The card's demo content */\n" + PRO_DRESS[id];
+    return t;
+  }
   function startFromPro(id) {
     var TP = window.TransitionsPro;
     if (!TP || !TP.fetchContent) { C.toast("That transition is not available to remix.", "err"); return Promise.resolve(false); }
     return TP.fetchContent(id, "css").then(function (md) {
       var t = recipeComponent(md);
       if (!t.html) throw new Error("no html");
+      dressPro(id, t);
       apply({ mode: "html", title: t.title + " remix", html: t.html, css: t.css, js: t.js }, { asNew: true, remix: { kind: "library", id: id, title: t.title } });
       history.replaceState(null, "", "studio.html");
       markDirty();
@@ -951,7 +980,7 @@
       (S.dirty && !isStarter()
         ? C.confirm({ title: "Replace the current component?", body: "Unsaved changes to it will be lost.", ok: "Replace" })
         : Promise.resolve(true)
-      ).then(function (ok) { if (ok) startFromLibrary(t.slug); });
+      ).then(function (ok) { if (ok) startFromLibrary(t.lib || t.slug); });
     });
   }
 
@@ -2119,6 +2148,7 @@
   var log = $("st-chat-log");
   var quotaEl = $("st-chat-quota");
   var busy = false;
+  var queue = []; // messages waiting for the running draft (enqueue)
 
   // Images for the agent: the Image chip, drag and drop on the panel, paste.
   var attach = C.attachments({ list: $("st-imgs"), drop: document.querySelector('[data-panel-body="agent"]'), paste: aiInput, onChange: function () { aiSize(); } });
@@ -2143,28 +2173,89 @@
   function aiSize() {
     aiInput.style.height = "auto";
     aiInput.style.height = Math.min(aiInput.scrollHeight, 7 * 20 + 12) + "px";
-    // While the agent works the button is Stop, so it stays active.
-    aiSend.disabled = !busy && !aiInput.value.trim() && !(attach && attach.count());
+    // While the agent works, Stop stands in for Send until there is something
+    // to queue; then both show. A queue left waiting (a stop, an error) goes
+    // on with Send, with nothing typed.
+    var typed = !!aiInput.value.trim() || !!(attach && attach.count());
+    var waiting = !busy && !typed && queue.length > 0 && !sheetCancel;
+    aiSend.hidden = busy && !typed;
+    aiSend.disabled = !typed && !waiting;
+    var label = busy ? "Queue message" : waiting ? "Send the next queued message" : "Send";
+    aiSend.setAttribute("aria-label", label);
+    aiSend.title = label === "Send" ? "" : label;
   }
-  // The send button: an arrow, or a stop square while the agent works.
-  var ICON_SEND = aiSend.innerHTML;
-  var ICON_STOP = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4" y="4" width="8" height="8" rx="1.5" fill="currentColor"/></svg>';
+  var aiStop = $("st-ai-stop");
   var aiAbort = null;
+  // An open question sheet: a new request replaces it (see runAI).
+  var sheetCancel = null;
   function stopAI() { if (aiAbort) aiAbort.abort(); }
   function submitAI() {
-    if (busy) { stopAI(); return; }
-    if (aiSend.disabled) return;
+    if (aiSend.hidden || aiSend.disabled) return;
     if (attach.busy()) { C.toast("Images are still loading."); return; }
-    runAI(aiInput.value.trim(), attach.items());
+    var text = aiInput.value.trim(), images = attach.items();
+    if (!text && !images.length) { runNext(); return; }
+    if (busy) { enqueue(text, images); return; }
+    runAI(text, images);
+  }
+
+  // Messages sent while the agent works: they wait above the input, in order,
+  // and go out one by one as each draft lands. A stop or an error holds the
+  // rest, so nothing runs on a draft that did not land.
+  var queueEl = $("st-queue");
+  var QUEUE_MS = 250;
+  function enqueue(text, images) {
+    var q = { text: text, images: images, target: target };
+    var li = document.createElement("li");
+    li.className = "st-queue-row is-out";
+    li.innerHTML = '<div class="st-queue-in"><div class="st-queue-item"><span class="st-queue-key">Queued</span>' +
+      '<span class="st-queue-text">' + (target ? '<code class="st-chat-target">' + C.esc(targetLabel(target)) + "</code> " : "") +
+        C.esc(text || (images.length === 1 ? "1 image" : images.length + " images")) +
+        (text && images.length ? ' <span class="st-queue-imgs">+ ' + images.length + (images.length === 1 ? " image" : " images") + "</span>" : "") + "</span>" +
+      '<button type="button" class="st-target-x" aria-label="Remove from queue" title="Remove from queue">' + X_SVG + "</button></div></div>";
+    q.el = li;
+    li.querySelector("button").addEventListener("click", function () { dequeue(q); aiInput.focus(); });
+    queue.push(q);
+    queueEl.hidden = false;
+    queueEl.appendChild(li);
+    void li.offsetHeight;
+    li.classList.remove("is-out");
+    // The picked element goes with this message.
+    if (target) clearTarget();
+    aiInput.value = "";
+    attach.clear();
+    aiSize();
+  }
+  function dequeue(q) {
+    var i = queue.indexOf(q);
+    if (i < 0) return;
+    queue.splice(i, 1);
+    q.el.classList.add("is-out");
+    setTimeout(function () { q.el.remove(); queueEl.hidden = !queueEl.children.length; }, QUEUE_MS);
+    aiSize();
+  }
+  function runNext() {
+    if (busy || sheetCancel || !queue.length) return;
+    var q = queue[0];
+    dequeue(q);
+    runAI(q.text, q.images, { queued: true, target: q.target });
+  }
+  // After a draft lands: once its preview has been checked, so the check goes
+  // with the next message (or shortly after, when no check comes).
+  function queueNext() {
+    if (!queue.length) return;
+    var go = function () { clearTimeout(t); onLayout = null; runNext(); };
+    var t = setTimeout(go, 1500);
+    onLayout = go;
   }
   aiInput.addEventListener("input", aiSize);
   aiInput.addEventListener("keydown", function (e) {
     if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
       e.preventDefault();
-      // Enter never stops a running draft; only the button does.
-      if (!busy) submitAI();
+      // Enter never stops a running draft; only Stop does.
+      submitAI();
     }
   });
+  aiStop.addEventListener("click", stopAI);
   aiForm.addEventListener("submit", function (e) { e.preventDefault(); submitAI(); });
 
   // Fade the bottom edge only while there is more transcript below.
@@ -2400,9 +2491,9 @@
     preview.classList.toggle("is-working", on);
     if (on) setWorking("Working");
     if (on) aiForm.setAttribute("data-busy", ""); else aiForm.removeAttribute("data-busy");
-    aiSend.innerHTML = on ? ICON_STOP : ICON_SEND;
-    aiSend.setAttribute("aria-label", on ? "Stop" : "Send");
-    aiSend.title = on ? "Stop" : "";
+    if (!on && document.activeElement === aiStop) aiInput.focus();
+    aiStop.hidden = !on;
+    aiInput.placeholder = on ? "Queue another change…" : "Ask for a change…";
     if (on) preview.setAttribute("aria-busy", "true"); else preview.removeAttribute("aria-busy");
     aiSize();
   }
@@ -2603,6 +2694,169 @@
   }
 
   // opts.mode: build in that format instead of the current one (a conversion).
+  // Questions before a new draft (POST /community/clarify): when the request
+  // leaves open what to build, the agent asks first, one question at a time,
+  // with A to C answers and "Something else". Skip leaves a question out,
+  // Continue moves on, the last one builds. Resolves [{ question, answer }]
+  // (the answered ones) or null when the draft is stopped.
+  var ICON_PREV = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M10 4.5 6.5 8 10 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_NEXT = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6 4.5 9.5 8 6 11.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  var ICON_ENTER = '<svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M12.5 4v3.5a1.5 1.5 0 0 1-1.5 1.5H4m0 0 2.5-2.5M4 9l2.5 2.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  function questionSheet(questions, signal) {
+    return new Promise(function (resolve) {
+      var empty = $("st-chat-empty");
+      if (empty) empty.remove();
+      var n = questions.length, at = 0, answers = questions.map(function () { return ""; }), done = false, swapTimer = null;
+      var KEYS = "ABCD";
+      var el = document.createElement("div");
+      el.className = "st-ask";
+      el.setAttribute("role", "group");
+      el.setAttribute("aria-label", "Questions");
+      el.innerHTML =
+        '<div class="st-ask-head"><span class="st-ask-ico" aria-hidden="true">?</span><span>Questions</span></div>' +
+        '<div class="st-ask-step"></div>' +
+        '<div class="st-ask-foot">' +
+          '<div class="st-ask-pager"' + (n < 2 ? " hidden" : "") + '>' +
+            '<button type="button" class="st-ask-nav" data-go="-1" aria-label="Previous question">' + ICON_PREV + "</button>" +
+            '<span class="st-ask-count"></span>' +
+            '<button type="button" class="st-ask-nav" data-go="1" aria-label="Next question">' + ICON_NEXT + "</button>" +
+          "</div>" +
+          '<button type="button" class="cm-btn st-ask-skip">Skip</button>' +
+          '<button type="button" class="cm-btn cm-btn--primary st-ask-go"><span class="st-ask-go-label">Continue</span>' + ICON_ENTER + "</button>" +
+        "</div>";
+      log.appendChild(el);
+      var step = el.querySelector(".st-ask-step"), count = el.querySelector(".st-ask-count");
+      var go = el.querySelector(".st-ask-go"), goLabel = el.querySelector(".st-ask-go-label");
+      var prev = el.querySelector('[data-go="-1"]'), next = el.querySelector('[data-go="1"]');
+
+      // The page on show; paging builds the next one beside it.
+      var cur = null;
+      function paintState() {
+        var q = questions[at], a = answers[at];
+        cur.querySelectorAll(".st-ask-opt[data-k]").forEach(function (b) {
+          b.setAttribute("aria-checked", String(q.options[+b.getAttribute("data-k")] === a));
+        });
+        var other = cur.querySelector(".st-ask-other");
+        if (other) other.classList.toggle("is-on", !!a && q.options.indexOf(a) < 0);
+        go.disabled = !a;
+        goLabel.textContent = at === n - 1 ? "Build" : "Continue";
+        count.textContent = (at + 1) + "/" + n;
+        prev.disabled = at === 0;
+        next.disabled = at === n - 1;
+      }
+      function page() {
+        var q = questions[at], a = answers[at], custom = a && q.options.indexOf(a) < 0 ? a : "";
+        var p = document.createElement("div");
+        p.className = "st-ask-page";
+        p.innerHTML =
+          '<p class="st-ask-q" id="st-ask-q-' + at + '">' + C.esc(q.question) + "</p>" +
+          '<div class="st-ask-opts" role="radiogroup" aria-labelledby="st-ask-q-' + at + '">' +
+            q.options.map(function (o, k) {
+              return '<button type="button" class="st-ask-opt" role="radio" aria-checked="false" data-k="' + k + '">' +
+                '<span class="st-ask-key" aria-hidden="true">' + KEYS[k] + '</span><span class="st-ask-label">' + C.esc(o) + "</span></button>";
+            }).join("") +
+            '<label class="st-ask-opt st-ask-other"><span class="st-ask-key" aria-hidden="true">' + KEYS[q.options.length] + "</span>" +
+              '<input type="text" maxlength="160" placeholder="Something else…" aria-label="Something else" value="' + C.esc(custom) + '"></label>' +
+          "</div>";
+        return p;
+      }
+      function draw() {
+        step.replaceChildren();
+        cur = page();
+        step.appendChild(cur);
+        paintState();
+      }
+      // Paging: the library's Page side-by-side (P8). The question on show
+      // slides 8px out the way it leaves with a 3px blur while the next one
+      // comes in from the other side, 250ms on the smooth-out ease; the card
+      // eases to the new question's height.
+      function show(i) {
+        if (i < 0 || i >= n || i === at) return;
+        var dir = i > at ? 1 : -1;
+        at = i;
+        clearTimeout(swapTimer);
+        if (matchMedia("(prefers-reduced-motion: reduce)").matches) { draw(); return; }
+        step.querySelectorAll(".st-ask-page.is-leaving").forEach(function (x) { x.remove(); });
+        var old = cur, h0 = step.offsetHeight;
+        cur = page();
+        cur.style.setProperty("--x", dir * 8 + "px");
+        cur.classList.add("is-entering");
+        old.style.setProperty("--x", -dir * 8 + "px");
+        old.classList.add("is-leaving");
+        step.appendChild(cur);
+        paintState();
+        var h1 = cur.offsetHeight;
+        step.style.height = h0 + "px";
+        void step.offsetHeight;
+        step.style.height = h1 + "px";
+        cur.classList.remove("is-entering");
+        swapTimer = setTimeout(function () { old.remove(); step.style.height = ""; }, 260);
+      }
+      function finish(list) {
+        if (done) return;
+        done = true;
+        sheetCancel = null;
+        clearTimeout(swapTimer);
+        document.removeEventListener("keydown", onKey, true);
+        if (signal) signal.removeEventListener("abort", onAbort);
+        el.remove();
+        resolve(list);
+      }
+      function submit() {
+        finish(questions.map(function (q, i) { return { question: q.question, answer: answers[i].trim() }; })
+          .filter(function (x) { return x.answer; }));
+      }
+      function forward() { if (at < n - 1) show(at + 1); else submit(); }
+      function pick(k) {
+        answers[at] = questions[at].options[k];
+        var input = cur.querySelector(".st-ask-other input");
+        if (input) input.value = "";
+        paintState();
+        // A picked answer moves on by itself; the last one waits for Build.
+        if (at < n - 1) { var was = at; setTimeout(function () { if (at === was && !done) show(at + 1); }, 180); }
+      }
+      function onAbort() { finish(null); }
+      sheetCancel = function () { finish("replaced"); };
+      function onKey(e) {
+        if (done || !el.isConnected) return;
+        var typing = e.target && e.target.tagName === "INPUT" && el.contains(e.target);
+        if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); submit(); return; }
+        if (e.key === "Enter" && (typing || el.contains(document.activeElement) || document.activeElement === document.body)) {
+          if (answers[at]) { e.preventDefault(); forward(); }
+          return;
+        }
+        if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+        if (e.key === "ArrowLeft" || e.key === "ArrowRight") { e.preventDefault(); show(at + (e.key === "ArrowRight" ? 1 : -1)); return; }
+        if (e.target && /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+        var k = KEYS.indexOf(String(e.key).toUpperCase());
+        if (k < 0) return;
+        e.preventDefault();
+        if (k < questions[at].options.length) pick(k);
+        else { var input = cur.querySelector(".st-ask-other input"); if (input) input.focus(); }
+      }
+      el.addEventListener("click", function (e) {
+        var opt = e.target.closest(".st-ask-opt[data-k]");
+        if (opt) { pick(+opt.getAttribute("data-k")); return; }
+        var nav = e.target.closest(".st-ask-nav");
+        if (nav && !nav.disabled) { show(at + +nav.getAttribute("data-go")); return; }
+        if (e.target.closest(".st-ask-skip")) { answers[at] = ""; forward(); return; }
+        if (e.target.closest(".st-ask-go") && !go.disabled) forward();
+      });
+      el.addEventListener("input", function (e) {
+        if (!e.target.matches(".st-ask-other input")) return;
+        answers[at] = e.target.value;
+        paintState();
+      });
+      document.addEventListener("keydown", onKey, true);
+      if (signal) signal.addEventListener("abort", onAbort);
+      draw();
+      log.scrollTop = log.scrollHeight;
+      // Keys work at once (A to D, Enter, Escape) without a ring on an answer.
+      el.tabIndex = -1;
+      el.focus({ preventScroll: true });
+    });
+  }
+
   function runAI(text, images, opts) {
     images = images || [];
     opts = opts || {};
@@ -2614,15 +2868,16 @@
       }
     }
     if ((!text && !images.length) || busy) return;
+    if (sheetCancel) sheetCancel();
     C.withAccount(function () {
       var fresh = isStarter() || (!S.files.html.trim() && !S.files.js.trim());
       if (!text) text = fresh ? "Build the component in the attached image." : "Update the component to match the attached image.";
-      var picked = target;
+      var picked = "target" in opts ? opts.target : target;
       say("user", (images.length ? C.imageStrip(images) : "") +
         (picked ? '<code class="st-chat-target">' + C.esc(targetLabel(picked)) + "</code> " : "") + C.esc(text), text);
       if (opts.libNote) say("agent", "Building in React to use " + C.esc(opts.libNote) + ": libraries are React components.");
-      aiInput.value = "";
-      attach.clear();
+      // A queued message leaves what is being typed alone.
+      if (!opts.queued) { aiInput.value = ""; attach.clear(); }
       setBusy(true);
       var status = thinking();
       // The agent's plan (its thinking summary) streams into the working
@@ -2641,6 +2896,34 @@
         var ask = opts.libNote
           ? text + "\n\nBuild it as a React component (one TSX module) so it can use " + opts.libNote + ", keeping its look, states and motion."
           : text;
+        // A new component whose request leaves open what to build: the
+        // agent asks first (questionSheet), so the draft is not a guess.
+        function clarified() {
+          if (!fresh || opts.asked || images.length) return Promise.resolve(ask);
+          aiAbort = new AbortController();
+          var abort = aiAbort.signal;
+          var timeout = new Promise(function (res) { setTimeout(function () { res({ clear: true }); }, 9000); });
+          return Promise.race([C.api.clarify(text, opts.mode || S.mode, images.length), timeout]).then(function (q) {
+            if (abort.aborted) return null;
+            if (!q || q.clear || !q.questions || !q.questions.length) return ask;
+            // Waiting on the person, not working: no stop button, no
+            // working mark on the preview, the composer free.
+            status.stop();
+            aiAbort = null;
+            setBusy(false);
+            return questionSheet(q.questions, abort).then(function (list) {
+              if (list === null || list === "replaced") return list;
+              setBusy(true);
+              if (list.length) {
+                say("applied", list.map(function (x) { return C.esc(x.question) + " <strong>" + C.esc(x.answer) + "</strong>"; }).join("\n"));
+              }
+              status = thinking();
+              return list.length
+                ? ask + "\n\nAnswers to the questions about this request:\n" + list.map(function (x) { return "- " + x.question + " " + x.answer; }).join("\n")
+                : ask;
+            });
+          });
+        }
         // A connection that drops mid-draft (some networks cut a quiet
         // stream) is tried once more before it counts as an error.
         var tries = 0;
@@ -2655,8 +2938,15 @@
             return r;
           });
         }
-        return attempt();
+        return clarified().then(function (asked) {
+          if (asked === null) return { error: "stopped" };
+          if (asked === "replaced") return { error: "replaced" };
+          ask = asked;
+          return attempt();
+        });
       }).then(function (r) {
+        // A new request took over from the question sheet: it owns the state now.
+        if (r && r.error === "replaced") return;
         aiAbort = null;
         status.stop();
         setBusy(false);
@@ -2703,6 +2993,7 @@
         // closing the tab never loses a change the credits paid for.
         // (Published components wait for Save changes: those go to review.)
         if (S.id && S.owner && !S.published) save(undefined, null);
+        queueNext();
       });
     });
   }

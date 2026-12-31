@@ -10,8 +10,13 @@
 (function () {
   "use strict";
 
-  var API_BASE = /^(localhost|127\.0\.0\.1)$/.test(location.hostname)
-    ? "http://localhost:8787"
+  var LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  // Local dev only: localStorage "tdev:api" points the site at another local
+  // API (a second worktree's Worker on its own port).
+  var LOCAL_API = null;
+  if (LOCAL) { try { LOCAL_API = localStorage.getItem("tdev:api"); } catch (e) {} }
+  var API_BASE = LOCAL
+    ? (LOCAL_API && /^http:\/\/(localhost|127\.0\.0\.1):\d+$/.test(LOCAL_API) ? LOCAL_API : "http://localhost:8787")
     : "https://api.transitions.dev";
 
   function api(path, opts) {
@@ -386,6 +391,8 @@
   }
 
   function paintAuth() {
+    // Sign-up prompts (the homepage's Join for free) only while signed out.
+    document.querySelectorAll("[data-signed-out]").forEach(function (el) { el.hidden = !!state.authenticated; });
     // 3-dot menu: "Sign in" becomes "Account", and while authenticated a
     // "Sign out" item closes the menu, after a divider (Figma: profile under the ⋮ menu).
     var signin = document.getElementById("pm-signin");
@@ -416,6 +423,28 @@
         signout.remove();
         var oldRule = document.getElementById("pm-signout-rule");
         if (oldRule) oldRule.remove();
+      }
+      // Signed out: "Join for free" above Sign in opens the free sign-up box.
+      var join = document.getElementById("pm-join");
+      if (!state.authenticated && !join) {
+        join = document.createElement("div");
+        join.className = "tl-menu-item";
+        join.id = "pm-join";
+        join.setAttribute("role", "menuitem");
+        join.setAttribute("tabindex", "0");
+        join.innerHTML = '<span class="tl-menu-item-label">Join for free</span>';
+        var openJoin = function (e) {
+          e.preventDefault();
+          // The page's menu closes on Escape.
+          document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+          if (state.authenticated) location.href = "/builder.html";
+          else openAuthModal({ mode: "signup", plan: "free", cta: join });
+        };
+        join.addEventListener("click", openJoin);
+        join.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") openJoin(e); });
+        signin.parentNode.insertBefore(join, signin);
+      } else if (state.authenticated && join) {
+        join.remove();
       }
       // Signed in: your Community profile and your projects, above Account.
       [["pm-profile", "Profile", "/profile.html"], ["pm-projects", "Projects", "/projects.html"]].forEach(function (it) {
@@ -754,11 +783,15 @@
   // flow; optional inviteToken makes signing in also accept a team invitation.
   // `signup` lets a new address through: the create-account modal sends it,
   // the sign-in modal does not (so a mistyped checkout email is still caught).
-  function magicLink(email, deviceCode, inviteToken, signup) {
+  // `promo` is the sign-up box's email choice: false = refused.
+  function magicLink(email, deviceCode, inviteToken, signup, promo) {
     var body = { email: (email || "").trim() };
     if (deviceCode) body.device_code = deviceCode;
     if (inviteToken) body.invite_token = inviteToken;
-    if (signup) body.signup = true;
+    if (signup) {
+      body.signup = true;
+      if (typeof promo === "boolean") body.promo = promo;
+    }
     // The sign-in box says "By continuing, you agree to our Terms".
     body.terms = TERMS_VERSION;
     return apiJSON("/auth/magic-link", "POST", body);
@@ -888,8 +921,8 @@
     }
     // Sign-up header copy (Figma 1674:35924).
     return {
-      title: "Get Started.",
-      sub: "Make your UI motion better",
+      title: "Join Transitions.dev community",
+      sub: "",
       btn: plan && plan !== "free" ? "Continue to " + PLAN_NAMES[plan] : "Continue",
     };
   }
@@ -909,6 +942,9 @@
         // sign-up only) a short confirmation.
         // Sign-up header mark (Figma 1674:35924, ar-cube-3): the brand cube.
         '<span class="tp-modal-mark" aria-hidden="true" hidden><svg viewBox="0 0 24 24" width="24" height="24" fill="none"><path fill-rule="evenodd" clip-rule="evenodd" d="M12 1.85265L15.5409 3.84441L14.5604 5.58756L13 4.70985V7H11V4.70985L9.43962 5.58756L8.45909 3.84441L12 1.85265ZM17.3613 4.86837L21 6.91515V11H19V9.23205L17.0359 10.366L16.0359 8.63397L17.9804 7.51132L16.3807 6.61152L17.3613 4.86837ZM7.61925 6.61152L6.01961 7.51132L7.9641 8.63397L6.9641 10.366L5 9.23205L5 11H3L3 6.91515L6.63873 4.86837L7.61925 6.61152ZM5 13V14.7679L6.9641 13.634L7.9641 15.366L6.0196 16.4887L7.61925 17.3885L6.63873 19.1316L3 17.0848V13H5ZM21 13V17.0848L17.3613 19.1316L16.3807 17.3885L17.9804 16.4887L16.0359 15.366L17.0359 13.634L19 14.7679V13H21ZM13 17V19.2902L14.5604 18.4124L15.5409 20.1556L12 22.1473L8.45908 20.1556L9.43961 18.4124L11 19.2902V17H13Z" fill="currentColor"/><path fill-rule="evenodd" clip-rule="evenodd" d="M15.0981 11.366L13 12.5774V15H11V12.5774L8.90192 11.366L9.90192 9.63397L12 10.8453L14.0981 9.63397L15.0981 11.366Z" fill="currentColor"/></svg></span>' +
+        // Members count (live from /stats/people), plain text: the
+        // last two digits come in with Number pop-in each time it shows.
+        '<p class="tp-modal-people" data-people hidden><span class="tp-modal-people-num" data-people-num></span><span class="tp-modal-people-dim">members</span></p>' +
         '<p class="tp-modal-intro" id="tp-modal-title"><span data-step-title>Sign in</span>' +
           '<span class="tp-modal-intro-muted" data-step-sub></span></p>' +
         // GitHub and ChatGPT, shown once /auth/providers says they are set up.
@@ -940,6 +976,9 @@
         '</div>' +
         '<p class="tp-modal-note" role="status" hidden></p>' +
         '<p class="tp-modal-foot" data-foot></p>' +
+        // Sign-up only: the right to refuse product email, offered as the
+        // address is given (privacy.html). Also sent with GitHub / ChatGPT.
+        '<label class="tp-modal-choice" data-promo hidden><input type="checkbox" /><span>Don’t email me about new releases and plans</span></label>' +
         '<p class="tp-modal-legal" data-legal>By continuing, you agree to our <a href="/terms.html" target="_blank" rel="noopener">Terms</a> ' +
           'and acknowledge our <a href="/privacy.html" target="_blank" rel="noopener">Privacy notice</a>.</p>' +
       "</div>";
@@ -971,6 +1010,153 @@
     var subEl = modalEl.querySelector("[data-step-sub]");
     var footEl = modalEl.querySelector("[data-foot]");
     var markEl = modalEl.querySelector(".tp-modal-mark");
+    var peopleEl = modalEl.querySelector("[data-people]");
+    var peopleNum = modalEl.querySelector("[data-people-num]");
+    var people = 0, peopleWanted = false;
+    // Spinning counter (transitions-dev 26): each digit is a drum of 0-9 that
+    // rolls to its target and lands with a spring. The leading digits stay
+    // still; the last two roll up from 0 each time the box opens.
+    var REEL = { step: 50 * Math.PI / 180, enterMs: 120, fadeEnd: 1.8, landAt: 0.6, arriveAt: 0.29, clearMs: 200,
+      stepDur: 130, stagger: 90, sideScale: 0.7, sideOpacity: 0.17, centerScale: 0.9, anticDur: 100, anticScale: 0.94, landDur: 740, landPeak: 1.03 };
+    function reelBezier(x1, y1, x2, y2) {
+      function at(a, b, t) { return 3 * a * t * (1 - t) * (1 - t) + 3 * b * t * t * (1 - t) + t * t * t; }
+      return function (x) {
+        if (x <= 0) return 0;
+        if (x >= 1) return 1;
+        var lo = 0, hi = 1, t = x;
+        for (var i = 0; i < 20; i++) { if (at(x1, x2, t) < x) lo = t; else hi = t; t = (lo + hi) / 2; }
+        return at(y1, y2, t);
+      };
+    }
+    var reelEase = reelBezier(0.35, -0.02, 0.43, 1);
+    function reelSmooth(x) { x = Math.max(0, Math.min(1, x)); return x * x * (3 - 2 * x); }
+    function reelWave(s) { return s >= 1 ? 0 : Math.exp(-3 * s) * Math.cos(3 * Math.PI * s) * (1 - s); }
+    var REEL_TROUGH = (function () { var low = 0; for (var i = 1; i < 400; i++) low = Math.min(low, reelWave(i / 400)); return -low; })();
+    function reelRest(col, digit) {
+      col.cells.forEach(function (cell, d) {
+        cell.style.transform = "none"; cell.style.filter = "none"; cell.style.zIndex = "";
+        cell.style.opacity = d === digit ? "1" : "0";
+      });
+    }
+    function reelLook(dist, middle) {
+      var angle = Math.min(dist * REEL.step, Math.PI / 2);
+      var face = (Math.cos(angle) - Math.cos(REEL.step)) / (1 - Math.cos(REEL.step));
+      return {
+        angle: angle,
+        scale: REEL.sideScale + (middle - REEL.sideScale) * face,
+        back: dist <= 1 ? 1 + (REEL.sideOpacity - 1) * dist : REEL.sideOpacity * (1 - (dist - 1) / (REEL.fadeEnd - 1)),
+      };
+    }
+    function reelPlace(col, pos, spread, middle, o, land) {
+      var radius = o.offset / Math.sin(REEL.step);
+      col.cells.forEach(function (cell, d) {
+        var p = (((d - pos) % 10) + 10) % 10;
+        if (p > 5) p -= 10;
+        var dist = Math.abs(p);
+        if (dist >= REEL.fadeEnd) { cell.style.opacity = "0"; return; }
+        var l = reelLook(dist, middle);
+        var y = (p < 0 ? 1 : -1) * radius * Math.sin(l.angle);
+        var blur = (o.centerBlur + (o.sideBlur - o.centerBlur) * Math.min(dist, 1)) * spread;
+        var away = Math.max(0, Math.min(1, (dist - 0.3) / 0.5));
+        var opacity = l.back * (1 - (1 - spread) * away);
+        var scale = l.scale, z = 100 - Math.round(dist * 10);
+        if (land && d === col.digit) { y = y * land.arrive + land.lift; scale = land.scale; opacity = land.opacity; z = 200; }
+        cell.style.transform = "translateY(" + y.toFixed(2) + "px) scale(" + scale.toFixed(4) + ")";
+        cell.style.filter = blur > 0.01 ? "blur(" + blur.toFixed(2) + "px)" : "none";
+        cell.style.opacity = opacity.toFixed(3);
+        cell.style.zIndex = String(z);
+      });
+    }
+    var reelStop = null;
+    function rollPeople() {
+      if (reelStop) reelStop();
+      var str = people.toLocaleString("en-US");
+      var from = people - (people % 100);
+      peopleNum.replaceChildren();
+      var cols = [];
+      [].forEach.call(str, function (ch) {
+        if (ch < "0" || ch > "9") {
+          var sep = document.createElement("span");
+          sep.className = "tp-reel-sep";
+          sep.textContent = ch;
+          peopleNum.appendChild(sep);
+          return;
+        }
+        var col = document.createElement("span");
+        col.className = "tp-reel-col";
+        var sizer = document.createElement("span");
+        sizer.className = "tp-reel-sizer";
+        sizer.textContent = "0";
+        col.appendChild(sizer);
+        var cells = [];
+        for (var d = 0; d < 10; d++) {
+          var cell = document.createElement("span");
+          cell.className = "tp-reel-digit";
+          cell.setAttribute("aria-hidden", "true");
+          cell.textContent = String(d);
+          col.appendChild(cell);
+          cells.push(cell);
+        }
+        peopleNum.appendChild(col);
+        cols.push({ cells: cells, digit: +ch });
+      });
+      peopleNum.setAttribute("role", "img");
+      peopleNum.setAttribute("aria-label", str);
+      var fromDigits = String(from);
+      while (fromDigits.length < cols.length) fromDigits = "0" + fromDigits;
+      fromDigits = fromDigits.slice(-cols.length);
+      cols.forEach(function (c, i) { c.from = +fromDigits[i]; reelRest(c, c.from); if (c.from === c.digit) c.done = true; });
+      if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        cols.forEach(function (c) { reelRest(c, c.digit); });
+        return;
+      }
+      // Lengths are in em, so they follow the text size.
+      var fs = parseFloat(getComputedStyle(peopleNum).fontSize) || 13;
+      var o = { offset: 0.52 * fs, sideBlur: Math.max(0.067 * fs, 0.171 * fs - 2.1), centerBlur: 0.042 * fs, anticLift: 0.125 * fs };
+      var t0 = performance.now(), raf = 0, rolled = 0;
+      function tick() {
+        var t = performance.now() - t0, running = false;
+        cols.forEach(function (c) {
+          if (c.done) return;
+          var local = t - (c.order === undefined ? (c.order = rolled++) : c.order) * REEL.stagger;
+          if (local <= 0) { running = true; return; }
+          var total = (c.digit - c.from + 10) % 10;
+          var pos = c.from + total * reelEase(local / (total * REEL.stepDur));
+          var enter = Math.min(1, local / REEL.enterMs);
+          if (c.landAt === undefined && c.from + total - pos < REEL.landAt) c.landAt = t;
+          var since = c.landAt === undefined ? -1 : t - c.landAt;
+          if (since >= REEL.anticDur + REEL.landDur) { reelRest(c, c.digit); c.done = true; return; }
+          running = true;
+          var middle = 1 + (REEL.centerScale - 1) * enter, spread = enter, land = null;
+          if (since >= 0) {
+            if (!c.landFrom) c.landFrom = reelLook(c.from + total - pos, middle);
+            var arrive = 1 - reelSmooth(since / (REEL.anticDur + REEL.landDur * REEL.arriveAt));
+            if (since < REEL.anticDur) {
+              var a = reelSmooth(since / REEL.anticDur);
+              land = { scale: c.landFrom.scale + (REEL.anticScale - c.landFrom.scale) * a, lift: -o.anticLift * a, opacity: c.landFrom.back + (1 - c.landFrom.back) * a, arrive: arrive };
+            } else {
+              var sp = since - REEL.anticDur, sn = sp / REEL.landDur, w = reelWave(sn);
+              land = { scale: sn < 1 / 6 ? 1 + (REEL.anticScale - 1) * w : 1 - ((REEL.landPeak - 1) * w) / REEL_TROUGH, lift: -o.anticLift * w, opacity: 1, arrive: arrive };
+              spread = 1 - Math.min(1, sp / REEL.clearMs);
+            }
+          }
+          reelPlace(c, pos, spread, middle, o, land);
+        });
+        if (running) raf = requestAnimationFrame(tick);
+      }
+      tick();
+      reelStop = function () { cancelAnimationFrame(raf); };
+    }
+    function paintPeople(show) {
+      peopleWanted = show;
+      peopleEl.hidden = !(show && people);
+      if (show && people) rollPeople();
+    }
+    fetch(apiUrl("/stats/people")).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) {
+      if (!d || !d.people) return;
+      people = d.people;
+      if (peopleWanted && !modalEl.hasAttribute("hidden")) paintPeople(true);
+    }).catch(function () {});
     var oauthEl = modalEl.querySelector(".tp-modal-oauth");
     var legalEl = modalEl.querySelector("[data-legal]");
     var onEmailStep = true;
@@ -993,12 +1179,14 @@
       onEmailStep = step === "email";
       providers().then(paintProviders);
       legalEl.hidden = step === "done";
+      modalEl.querySelector("[data-promo]").hidden = !(authCtx.mode === "signup" && step === "email");
       // A provider's confirmation code has no email to change.
       codeFormEl.querySelector("[data-tp-restart]").textContent = authCtx.pending ? "Cancel" : "Use a different email";
       titleEl.textContent = copy.title;
       subEl.textContent = copy.sub;
       // The cube heads the sign-up screen only.
       markEl.hidden = !(authCtx.mode === "signup" && step === "email");
+      paintPeople(authCtx.mode === "signup" && step === "email");
       if (copy.btn) {
         var btn = (step === "code" ? codeFormEl : emailForm).querySelector(".tp-modal-btn");
         btn.textContent = copy.btn;
@@ -1051,7 +1239,7 @@
       if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) { setError(true); input.focus(); return; }
       setError(false);
       btn.disabled = true; btn.textContent = "Sending code…";
-      magicLink(email, null, null, authCtx.mode === "signup")
+      magicLink(email, null, null, authCtx.mode === "signup", promoChoice())
         .then(function (data) {
           // apiJSON resolves on any status, so a refusal arrives here, not in
           // .catch.
@@ -1148,9 +1336,10 @@
             if (plan === "free") {
               // The free plan includes the Agent: email its key now, the same
               // thing `npx transitions-agent signup` does from the terminal.
-              apiJSON("/agent/signup", "POST", { email: email }).catch(function () {});
-              showStep("done", email);
-              return;
+              // Then the welcome page.
+              keepBusy = true;
+              cBtn.textContent = "Welcome…";
+              return welcome(apiJSON("/agent/signup", "POST", { email: email }));
             }
             // Already on Pro and picked Pro again: nothing to buy. The card's
             // CTA now reads "Manage subscription".
@@ -1190,6 +1379,12 @@
     return providersP;
   }
 
+  // The sign-up box's email choice: true unless "Don’t email me" is ticked.
+  function promoChoice() {
+    var box = modalEl && modalEl.querySelector("[data-promo] input");
+    return !(box && box.checked);
+  }
+
   // intent "signin" (also creates a free account for a new address) or
   // "link" (signed in: connect it to this account).
   function startOAuth(provider, intent, returnTo) {
@@ -1198,6 +1393,7 @@
     u.searchParams.set("intent", intent === "link" ? "link" : "signin");
     u.searchParams.set("terms", TERMS_VERSION);
     if (intent !== "link" && authCtx.plan) u.searchParams.set("plan", authCtx.plan);
+    if (intent !== "link" && authCtx.mode === "signup") u.searchParams.set("promo", promoChoice() ? "1" : "0");
     location.href = u.toString();
   }
 
@@ -1209,10 +1405,18 @@
       if (plan === "solo" && state.pro) return;
       startCheckout(plan);
     } else if (plan === "free" && isNew && state.email) {
-      apiJSON("/agent/signup", "POST", { email: state.email }).catch(function () {});
-      var m = openAuthModal({ mode: "signup", plan: "free", step: "done" });
-      if (m && m.__showStep) m.__showStep("done", state.email);
+      welcome(apiJSON("/agent/signup", "POST", { email: state.email }));
     }
+  }
+
+  // A new free account lands on the welcome page (welcome.html), once the
+  // Agent key request has gone out (or after a second and a half at most).
+  function welcome(pending) {
+    var go = function () { location.href = "/welcome.html"; };
+    return Promise.race([
+      Promise.resolve(pending).catch(function () {}),
+      new Promise(function (res) { setTimeout(res, 1500); }),
+    ]).then(go, go);
   }
 
   var OAUTH_ERRORS = {
@@ -1342,6 +1546,17 @@
       ".tp-modal-intro-muted{color:#8a8a8a;display:block}" +
       ".tp-modal-mark{display:block;width:24px;height:24px;color:#1d1d1d;margin-bottom:-9px}" +
       ".tp-modal-mark[hidden]{display:none}" +
+      // Members: plain muted text, number and word in one color.
+      ".tp-modal-people{margin:0 0 -19px;color:#8a8a8a;font-size:13px;font-weight:400;line-height:16px;font-variant-numeric:tabular-nums}" +
+      ".tp-modal-people[hidden]{display:none}" +
+      ".tp-modal-people-dim{margin-left:4px}" +
+      // Spinning counter (transitions-dev 26): the drums are driven in JS.
+      ".tp-modal-people-num{display:inline-flex;align-items:center;height:1.2em;vertical-align:top}" +
+      ".tp-reel-col{position:relative;display:inline-block;height:1.2em;line-height:1.2em}" +
+      ".tp-reel-sizer{visibility:hidden}" +
+      ".tp-reel-digit{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;will-change:transform,filter,opacity}" +
+      ".tp-reel-sep{display:inline-block;height:1.2em;line-height:1.2em}" +
+      "@media (prefers-reduced-motion:reduce){.tp-reel-digit{filter:none!important}}" +
       ".tp-modal-mark svg{display:block;width:24px;height:24px}" +
       'html[data-theme="dark"] .tp-modal-mark{color:#f2f2f2}' +
       ".tp-modal-form{display:flex;flex-direction:column;gap:12px}" +
@@ -1391,6 +1606,12 @@
       ".tp-modal-or{display:flex;align-items:center;gap:12px;margin:4px 0 -12px;font-size:12px;line-height:16px;color:#8a8a8a}" +
       ".tp-modal-or::before,.tp-modal-or::after{content:\"\";flex:1;height:1px;background:rgba(0,0,0,.08)}" +
       'html[data-theme="dark"] .tp-modal-or::before,html[data-theme="dark"] .tp-modal-or::after{background:rgba(255,255,255,.1)}' +
+      // Sign-up's email choice, sitting with the legal line under it.
+      ".tp-modal-choice{display:flex;align-items:center;gap:8px;width:fit-content;margin:-12px 0 0;font-size:12px;line-height:17px;color:#8a8a8a;cursor:pointer}" +
+      ".tp-modal-choice[hidden]{display:none}" +
+      ".tp-modal-choice input{flex:none;width:14px;height:14px;margin:0;accent-color:#17181c;cursor:pointer}" +
+      'html[data-theme="dark"] .tp-modal-choice{color:#8a8a8a}' +
+      'html[data-theme="dark"] .tp-modal-choice input{accent-color:#f2f2f2;color-scheme:dark}' +
       ".tp-modal-legal{margin:-12px 0 0;font-size:12px;line-height:17px;color:#8a8a8a}" +
       ".tp-modal-legal a{color:inherit;text-decoration:underline;text-underline-offset:2px}" +
       ".tp-modal-legal a:hover{color:#17181c}" +
@@ -1476,10 +1697,11 @@
   // style is minimal and low-specificity so page CSS added later overrides it easily.
   function mountProBadges() {
     injectBadgeStyle();
-    // "New" next to Community in the nav, Builder in the Products menu, and
-    // both in the mobile menu.
+    // "New" next to Community in the nav, Builder and MCP in the Products
+    // menu, and all three in the mobile menu.
     document.querySelectorAll('a[data-nav="community"], .mobile-menu-link[href="/community.html"], ' +
-      '.nav-products-item[href="/builder.html"] .nav-products-name, .mobile-menu-link[href="/builder.html"]').forEach(function (a) {
+      '.nav-products-item[href="/builder.html"] .nav-products-name, .mobile-menu-link[href="/builder.html"], ' +
+      '.nav-products-item[href="/mcp.html"] .nav-products-name, .mobile-menu-link[href="/mcp.html"]').forEach(function (a) {
       if (a.querySelector(".nav-new-badge")) return;
       var b = document.createElement("span");
       b.className = "nav-new-badge";

@@ -1,19 +1,19 @@
 ---
 name: transitions-dev
 license: Free for personal and commercial use; see LICENSE.txt (no redistribution of the library itself)
-description: Production-ready CSS transitions for web apps. Use when implementing notification badges, dropdowns, modals, panel reveals, page transitions, card resizes, number pop-ins, text swaps, icon swaps, success checks, avatar group hovers, error state shakes, search/input clear, skeleton loaders, shimmer text, sliding tabs, tooltips, staggered text reveals, card hover tilt, plus-to-menu morph, accordions, toasts, like buttons, learn-more hovers, checkbox checks, spinning counters, toggles, AI thinking states, reasoning streams, streaming text, matrix dot loaders, or banner stacking. Triggers on "add a transition", "make it animate", "open / close transition", "fade between", and on motion tokens: "scan for ad-hoc transitions", "replace hardcoded durations with motion tokens". Also the commands transitions reveal, transitions review, transitions apply, transitions refine.
+description: Production-ready CSS transitions for web apps. Use when implementing or fixing motion on badges, dropdowns, modals, drawers, panels, pages, cards, accordions, toasts, banners, tooltips, tabs, carousels, pagination, lists, table sorts, number and text changes, text reveals, counters, icon swaps, success checks, error shakes, form fields, focus rings, floating labels, checkboxes, radios, toggles, chips, rating stars, file dropzones, copy, like and loading buttons, button presses, menu morphs, avatar and tilt hovers, skeletons, shimmer text, spinners, progress bars, matrix dot loaders, or AI thinking, reasoning and streaming text. Triggers on "add a transition", "make it animate", "open / close transition", "fade between", "stagger animation", "hover lift", "expand / collapse", "drag to dismiss", "FLIP", and on motion tokens: "scan for ad-hoc transitions", "replace hardcoded durations with motion tokens". Also the commands transitions reveal, transitions review, transitions apply, transitions refine.
 ---
 
 # Transitions.dev
 
-Thirty-two portable CSS transitions, each namespaced under `t-*` selectors with semantic CSS custom properties. Drop-in: paste the snippet, wire the documented HTML hooks, done. No framework dependencies, no demo-specific markup, and every snippet ships a `prefers-reduced-motion` guard.
+Fifty-one portable CSS transitions, each namespaced under `t-*` selectors with semantic CSS custom properties. Drop-in: paste the snippet, wire the documented HTML hooks, done. No framework dependencies, no demo-specific markup, and every snippet ships a `prefers-reduced-motion` guard.
 
 ## Quick reference
 
 | Transition | When to use | Reference |
 | --- | --- | --- |
 | **Card resize** | Tween a container's width or height when its layout state changes. | [01-card-resize.md](./01-card-resize.md) |
-| **Number pop-in** | Re-enter each digit with a blurred slide when a number updates. | [02-number-pop-in.md](./02-number-pop-in.md) |
+| **Number pop-in** | Swap changed digits on a 3D drum with a bounce when a number updates. | [02-number-pop-in.md](./02-number-pop-in.md) |
 | **Notification badge** | Slide a small badge onto a trigger and pop the dot. | [03-notification-badge.md](./03-notification-badge.md) |
 | **Text states swap** | Swap text in place with a blurred up-and-down transition. | [04-text-states-swap.md](./04-text-states-swap.md) |
 | **Menu dropdown** | Open an origin-aware dropdown that grows from its trigger. | [05-menu-dropdown.md](./05-menu-dropdown.md) |
@@ -37,16 +37,32 @@ Thirty-two portable CSS transitions, each namespaced under `t-*` selectors with 
 | **Like button** | Fill a heart with a pop + particle burst on like. | [23-like-button.md](./23-like-button.md) |
 | **Learn more hover** | Slide the chevron and spread its arms into an arrow on hover. | [24-learn-more-hover.md](./24-learn-more-hover.md) |
 | **Checkbox check** | Fill the box, then stroke-draw the checkmark. | [25-checkbox-check.md](./25-checkbox-check.md) |
-| **Spinning counter** | Spin slot-machine digit reels with vertical motion blur. | [26-spinning-counter.md](./26-spinning-counter.md) |
+| **Spinning counter** | Roll digits through the numbers on a 3D drum, landing with a bounce. | [26-spinning-counter.md](./26-spinning-counter.md) |
+| **Number subtle change** | Cross-fade changed digits in place, rising or falling with the value. | [36-number-subtle-change.md](./36-number-subtle-change.md) |
 | **Toggle** | Travel the switch thumb with a double-bounce overshoot. | [27-toggle.md](./27-toggle.md) |
 | **Thinking states** | Shimmer a status line while it holds, then swap it to the next state. | [28-thinking-states.md](./28-thinking-states.md) |
 | **Reasoning stream** | Step an agent-reasoning transcript up two lines at a time on a loop. | [29-reasoning-stream.md](./29-reasoning-stream.md) |
 | **Streaming text** | Resolve streamed words one by one through a soft cross-blur. | [30-streaming-text.md](./30-streaming-text.md) |
 | **Matrix dot loader** | Pulse a 4×4 dot matrix in scan / twinkle / orbit / pulse patterns. | [31-matrix-loader.md](./31-matrix-loader.md) |
 | **Banner stacking** | Stack banners like toasts — new ones rise in, older ones push back. | [32-banner-stacking.md](./32-banner-stacking.md) |
-| **Text morph** | Keep the letters two labels share and cross-blur only the part that changes, easing its width. | [33-text-morph.md](./33-text-morph.md) |
-| **Text swap soft** | Cross-blur a value into the new one in place, both at once, with no movement. | [34-text-swap-soft.md](./34-text-swap-soft.md) |
-| **Donut chart** | Ring segments with even gaps and rounded corners that morph to new values. | [35-donut-chart.md](./35-donut-chart.md) |
+| **To-do reorder** | Drag a row to reorder a list, with the rows it passes opening a slot. | [37-to-do-reorder.md](./37-to-do-reorder.md) |
+| **Magnetic slider** | Snap a slider to the nearest stop on release, overshooting slightly. | [38-magnetic-slider.md](./38-magnetic-slider.md) |
+| **Button press and hover** | Dip a button on press and spring it back on release, with a fast hover in and a slower hover out. | [39-button-press-and-hover.md](./39-button-press-and-hover.md) |
+| **Button loading** | Swap a button label to a spinner and then a check without the button changing width. | [40-button-loading.md](./40-button-loading.md) |
+| **Focus ring** | Show a keyboard-only focus ring that appears and leaves instantly on the control's own edge. | [41-focus-ring.md](./41-focus-ring.md) |
+| **Floating label** | Lift and shrink an input label on focus or value, and swap the helper line once the value is valid. | [42-floating-label.md](./42-floating-label.md) |
+| **Radio** | Fill the radio circle, then pop the dot in with a small overshoot. | [43-radio.md](./43-radio.md) |
+| **Drawer / sheet** | Slide a sheet in from its edge and dismiss it with a drag or a flick. | [44-drawer-sheet.md](./44-drawer-sheet.md) |
+| **Progress bar** | Ease a progress fill forward in steps, with a looping sweep for unknown waits. | [45-progress-bar.md](./45-progress-bar.md) |
+| **Spinner** | Spin a plain ring loader that fades in quickly and leaves even faster. | [46-spinner.md](./46-spinner.md) |
+| **Chip add and remove** | Blur chips in and out while the gap beside them opens and folds. | [47-chip-add-and-remove.md](./47-chip-add-and-remove.md) |
+| **List row enter and exit** | Open new list rows at the top with a flash, fade and fold removed ones. | [48-list-row-enter-and-exit.md](./48-list-row-enter-and-exit.md) |
+| **Carousel** | Drag slides with the pointer, then ease to the next one; the active dot stretches. | [49-carousel.md](./49-carousel.md) |
+| **Pagination** | Slide one indicator behind the page numbers to the current page. | [50-pagination.md](./50-pagination.md) |
+| **File dropzone** | Lift a dropzone on drag over, then fill a file row that ends in a check. | [51-file-dropzone.md](./51-file-dropzone.md) |
+| **Rating stars** | Pop newly filled rating stars in order, with a small burst on the last one. | [52-rating-stars.md](./52-rating-stars.md) |
+| **Copy to clipboard** | Cross-blur a copy icon into a check while the tooltip eases to Copied. | [53-copy-to-clipboard.md](./53-copy-to-clipboard.md) |
+| **Table sort reorder** | Glide table rows to their new order on sort with a FLIP translate. | [54-table-sort-reorder.md](./54-table-sort-reorder.md) |
 
 ## Decision rules
 
@@ -57,12 +73,11 @@ When the user asks for a transition, match against the visible UI element first,
 - **Surface that slides into a region of the page** → panel reveal.
 - **Two screens, list ↔ detail or step 1 ↔ step 2** → page side-by-side.
 - **Element changes width or height** → card resize.
-- **A label changes in place and the old and new text share letters at the start or end** (Copy code to Copied, Follow to Following) → text morph.
-- **Element's text content changes in place and the texts share nothing** (Processing to Done) → text states swap.
-- **Values update in place because the data behind a view changed** (a chart's period, a currency, a unit) → text swap soft for every value that changed.
-- **A donut or ring chart** → donut chart (even gaps, the smallest corner radius, morphs when its data changes).
+- **Element's text content changes in place** → text states swap.
 - **Two icons in the same slot** → icon swap.
-- **A number updates** → number pop-in.
+- **A number updates and the change should be noticed** → number pop-in.
+- **A number updates often and should stay quiet** (live stats, dashboards, tickers) → number subtle change.
+- **A number change is an event** (points, rewards, milestones) → spinning counter.
 - **Confirmation / success / "done" moment** (checkmark, payment processed, file uploaded) → success check.
 - **Hovering an item in a horizontal stack** (avatars, chips, segmented buttons, tag pills) → avatar group hover.
 - **Form validation error / "this is wrong" feedback** (invalid field, wrong PIN, duplicate name) → error state shake.
@@ -75,6 +90,15 @@ When the user asks for a transition, match against the visible UI element first,
 - **Card / tile that should react in 3D to the pointer on hover** (product card, cover art, membership card, with or without a light glare) → card hover tilt.
 - **Circular trigger that becomes the surface it opens** (+ FAB grows into a menu / panel, compose button expands) → plus → menu morph. If the surface is a *separate* popover that merely grows from the trigger, use menu dropdown instead.
 - **Header with a collapsible body that grows / shrinks in height** (settings group, FAQ, filter section, "show more", disclosure) → accordion expand.
+- **Any button that should feel pressable** (primary, secondary, icon button) → button press and hover. **A button that waits on async work** (Save, Submit) → button loading; pair with the press recipe.
+- **Keyboard focus on any control** → focus ring (keyboard only, never animated).
+- **Text input with a label inside the field** → floating label.
+- **Mutually exclusive options** → radio. **Several selectable tags with add / remove** → chip add and remove.
+- **Surface that slides in from a screen edge and can be dragged away** (bottom sheet, side drawer) → drawer / sheet. Use panel reveal for a region of the page that is not an overlay.
+- **Known progress** (uploads, steps) → progress bar. **Unknown short wait** → spinner, with a show delay and minimum show time.
+- **Rows added to or removed from a list or table** → list row enter and exit. **Rows reordered by a column sort** → table sort reorder. **Rows reordered by drag** → to-do reorder.
+- **Horizontally paged slides** → carousel. **Numbered pages** → pagination.
+- **File upload area** → file dropzone. **Star score input** → rating stars. **Copy a value with confirmation** → copy to clipboard.
 - **No clear match** → fall back to `transitions reveal` and let the user pick. Don't guess.
 
 If two transitions could fit, prefer the lower-overhead one (card resize over panel reveal, dropdown over modal, success check over a full modal celebration) unless the design clearly calls for the heavier surface. The success check is animation-only — if you also need to swap from a spinner to the check, pair it with **icon swap**.
@@ -87,7 +111,7 @@ The skill exposes four namespaced verbs the agent should recognise in addition t
 
 **Trigger phrases:** `transitions reveal`, "reveal the transitions", "list all transitions", "what transitions are in this skill", "show the transitions catalog".
 
-**Behaviour:** print the thirty-two transitions as a numbered plain-text list — name, one-line summary, and the matching reference filename. Reuse the rows in `## Quick reference` above; do not invent new copy. No project access.
+**Behaviour:** print the fifty-one transitions as a numbered plain-text list — name, one-line summary, and the matching reference filename. Reuse the rows in `## Quick reference` above; do not invent new copy. No project access.
 
 ### transitions review — audit the project for fit
 
@@ -128,7 +152,7 @@ The skill exposes four namespaced verbs the agent should recognise in addition t
 
 ## Motion tokens
 
-The shared motion scale behind the thirty-two transitions — the same tokens the [transitions.dev](https://transitions.dev) Motion tokens tab exposes. They ship at the top of [`_root.css`](./_root.css), so once it's imported you can reference any of them as `var(--…)` (e.g. `transition: transform var(--duration-fast) var(--ease-smooth-out)`).
+The shared motion scale behind the fifty-one transitions — the same tokens the [transitions.dev](https://transitions.dev) Motion tokens tab exposes. They ship at the top of [`_root.css`](./_root.css), so once it's imported you can reference any of them as `var(--…)` (e.g. `transition: transform var(--duration-fast) var(--ease-smooth-out)`).
 
 `transitions refine` maps each existing value to a usage below, then suggests the token to reference. Match on **usage**, not on the raw number — a 300ms modal close still maps to `--duration-quick` (150ms).
 
@@ -184,7 +208,7 @@ The shared motion scale behind the thirty-two transitions — the same tokens th
 
 ## Universal install
 
-Copy [`_root.css`](./_root.css) into your project **once** and import it (or paste its `:root` block into your global stylesheet). It leads with the shared **motion-token scale** (`--duration-*`, `--ease-*`, `--distance-*`, `--scale-*`, `--blur-*` — see `## Motion tokens`), followed by the semantic tunable variables for **all thirty-two** transitions. Every snippet reads from these names — `--resize-*`, `--badge-*`, `--dropdown-*`, `--clear-*`, `--shimmer-*`, `--tabs-*`, `--tt-*`, `--stagger-*`, `--tilt-*`, `--morph-*`, `--acc-*`, and the rest.
+Copy [`_root.css`](./_root.css) into your project **once** and import it (or paste its `:root` block into your global stylesheet). It leads with the shared **motion-token scale** (`--duration-*`, `--ease-*`, `--distance-*`, `--scale-*`, `--blur-*` — see `## Motion tokens`), followed by the semantic tunable variables for **all thirty-six** transitions. Every snippet reads from these names — `--resize-*`, `--badge-*`, `--dropdown-*`, `--clear-*`, `--shimmer-*`, `--tabs-*`, `--tt-*`, `--stagger-*`, `--tilt-*`, `--morph-*`, `--acc-*`, and the rest.
 
 Each reference file also restates just the variables that snippet needs, so you can install a single transition without pulling the whole block. Don't duplicate the block — if `_root.css` is already imported, skip re-pasting any per-snippet `:root`.
 
@@ -198,7 +222,7 @@ When inserting a transition into the user's project:
 2. **Paste the chosen transition's CSS verbatim** from the relevant reference file. Do not rewrite selectors, do not collapse the transition into shorthand, do not strip `will-change`. The snippets are tuned and tested.
 3. **Wire the documented HTML hooks** — class names (`.t-dropdown`, `.t-modal`, `.t-success-check`, `.t-avatar`, `.t-clear`, `.t-skel`, `.t-shimmer`, `.t-tabs`, `.t-tt`, `.t-stagger`, `.t-tilt`, `.t-morph`, `.t-acc`, …) and state attributes (`data-open`, `data-state`, `data-page`, `data-origin`, `aria-selected`, `aria-expanded`, `.is-open`, `.is-closing`, `.is-error`, `.is-shaking`, `.has-value`, `.is-clearing`, `.is-pulsing`, `.is-revealed`, `.is-shown`, `.is-hiding`, `.is-hover`, `.is-tilting`).
 4. **Preserve the `@media (prefers-reduced-motion: reduce)` block.** Every snippet ships one. Removing it makes the component fail accessibility audits.
-5. **For transitions that need JS** (dropdown, modal, text swap, number pop-in, page slide, success check, avatar group hover, error state shake, input clear, skeleton reveal, tabs sliding, tooltip, texts reveal, card hover tilt, plus → menu morph, accordion expand), copy the small orchestration snippet from the reference file and adapt the selectors to the user's DOM. Keep the timing reads (`getComputedStyle(...)getPropertyValue("--…")`) so durations stay in sync with the `:root` values. Shimmer text is **pure CSS** — no JS needed.
+5. **For transitions that need JS** (dropdown, modal, text swap, number pop-in, number subtle change, spinning counter, page slide, success check, avatar group hover, error state shake, input clear, skeleton reveal, tabs sliding, tooltip, texts reveal, card hover tilt, plus → menu morph, accordion expand), copy the small orchestration snippet from the reference file and adapt the selectors to the user's DOM. Keep the timing reads (`getComputedStyle(...)getPropertyValue("--…")`) so durations stay in sync with the `:root` values. Shimmer text is **pure CSS** — no JS needed.
 
 Keep the diff small: only edit the files needed to introduce the transition. Don't rename the user's existing variables, don't reformat unrelated CSS, don't pull in a motion library.
 
@@ -245,13 +269,29 @@ Keep the diff small: only edit the files needed to introduce the transition. Don
 - [24-learn-more-hover.md](./24-learn-more-hover.md) — Learn more hover
 - [25-checkbox-check.md](./25-checkbox-check.md) — Checkbox check
 - [26-spinning-counter.md](./26-spinning-counter.md) — Spinning counter
+- [36-number-subtle-change.md](./36-number-subtle-change.md) — Number subtle change
 - [27-toggle.md](./27-toggle.md) — Toggle
 - [28-thinking-states.md](./28-thinking-states.md) — Thinking states
 - [29-reasoning-stream.md](./29-reasoning-stream.md) — Reasoning stream
 - [30-streaming-text.md](./30-streaming-text.md) — Streaming text
 - [31-matrix-loader.md](./31-matrix-loader.md) — Matrix dot loader
 - [32-banner-stacking.md](./32-banner-stacking.md) — Banner stacking
-- [33-text-morph.md](./33-text-morph.md): Text morph
-- [34-text-swap-soft.md](./34-text-swap-soft.md): Text swap soft
-- [35-donut-chart.md](./35-donut-chart.md): Donut chart
+- [37-to-do-reorder.md](./37-to-do-reorder.md) — To-do reorder
+- [38-magnetic-slider.md](./38-magnetic-slider.md) — Magnetic slider
+- [39-button-press-and-hover.md](./39-button-press-and-hover.md) — Button press and hover
+- [40-button-loading.md](./40-button-loading.md) — Button loading
+- [41-focus-ring.md](./41-focus-ring.md) — Focus ring
+- [42-floating-label.md](./42-floating-label.md) — Floating label
+- [43-radio.md](./43-radio.md) — Radio
+- [44-drawer-sheet.md](./44-drawer-sheet.md) — Drawer / sheet
+- [45-progress-bar.md](./45-progress-bar.md) — Progress bar
+- [46-spinner.md](./46-spinner.md) — Spinner
+- [47-chip-add-and-remove.md](./47-chip-add-and-remove.md) — Chip add and remove
+- [48-list-row-enter-and-exit.md](./48-list-row-enter-and-exit.md) — List row enter and exit
+- [49-carousel.md](./49-carousel.md) — Carousel
+- [50-pagination.md](./50-pagination.md) — Pagination
+- [51-file-dropzone.md](./51-file-dropzone.md) — File dropzone
+- [52-rating-stars.md](./52-rating-stars.md) — Rating stars
+- [53-copy-to-clipboard.md](./53-copy-to-clipboard.md) — Copy to clipboard
+- [54-table-sort-reorder.md](./54-table-sort-reorder.md) — Table sort reorder
 - [_root.css](./_root.css) — the universal install block on its own, ready to import directly.

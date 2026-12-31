@@ -44,7 +44,11 @@ test("the event stream is collected, split anywhere", async () => {
     ev({ type: "message_delta", delta: { stop_reason: "end_turn" } }),
   ].join("");
   const parts = [raw.slice(0, 7), raw.slice(7, 101), raw.slice(101, 333), raw.slice(333)];
-  assert.deepEqual(await readMessageStream(sse(parts)), { text: '{"summary": "ok", "edits": []}', stop: "end_turn" });
+  assert.deepEqual(await readMessageStream(sse(parts)), {
+    text: '{"summary": "ok", "edits": []}',
+    stop: "end_turn",
+    usage: { input_tokens: 0, output_tokens: 0, cache_creation_input_tokens: 0, cache_read_input_tokens: 0 },
+  });
 });
 
 test("an overloaded event in the stream throws a 529", async () => {
@@ -237,4 +241,42 @@ test("an explicit empty list and the older whole-file shape stay valid", async (
   assert.deepEqual(whole.body.files, FIXED);
   const prose = await answers("Fixed [one] thing:\n" + JSON.stringify({ edits: [EDIT] }));
   assert.deepEqual(prose.body.files, FIXED);
+});
+
+// The allowance line is what people see instead of meeting a wall, so the
+// numbers in it are worth pinning: whichever cap bites first is the one shown.
+test("the allowance line names the limit that will stop you first", async () => {
+  const { remainingLine } = await import("../lib/usage.mjs");
+  const free = { used: 3, quota: 10, remaining: 7, daily: { used: 3, limit: 5, remaining: 2 } };
+  assert.equal(remainingLine(free), "2 of 5 fixes left today.");
+  // A free key with monthly room left still stops at the daily cap.
+  assert.match(remainingLine({ ...free, daily: { used: 5, limit: 5, remaining: 0 } }), /^No fixes left today/);
+  // Paid keys have no daily cap, so the month is the number that matters.
+  assert.equal(remainingLine({ used: 6, quota: 200, remaining: 194, daily: null }), "194 of 200 fixes left this month.");
+  assert.match(remainingLine({ used: 200, quota: 200, remaining: 0 }), /^No fixes left this month/);
+  assert.equal(remainingLine(null), "");
+});
+
+test("a day counter from an earlier day is not reported as today's", async () => {
+  const { readUsage } = await import("../lib/usage.mjs");
+  const home = mkdtempSync(join(tmpdir(), "ta-home-"));
+  const prev = process.env.HOME;
+  process.env.HOME = home;
+  try {
+    // Written straight to the file: writeUsage always stamps today, so the
+    // stale case can only be built by hand.
+    writeFileSync(join(home, ".transitions-agent.json"), JSON.stringify({
+      usage: {
+        used: 4, quota: 10, remaining: 6,
+        daily: { used: 4, limit: 5, remaining: 1 },
+        month: new Date().toISOString().slice(0, 7),
+        day: "2000-01-01",
+      },
+    }));
+    const back = readUsage();
+    assert.equal(back.daily, null, "yesterday's day count must not be shown as today's");
+    assert.equal(back.remaining, 6, "the monthly figure still stands");
+  } finally {
+    process.env.HOME = prev;
+  }
 });

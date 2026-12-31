@@ -572,8 +572,144 @@ html[data-theme="dark"] {
     margin-left: calc((100% - var(--w)) / 2); margin-right: calc((100% - var(--w)) / 2);
   }
 }
-/* Phones: just "Components", so the heading and the sort tabs share one row. */
-@media (max-width: 639px) { .cm-feed-title-more { display: none; } }
+/* Feed tools (feed.js): framework chips as on the Library page, a search box
+   in the sign-in field's style, and a sort and time menu (the nav's menu). */
+.cm-tools { display: flex; align-items: center; justify-content: flex-end; gap: 8px; min-width: 0; }
+/* The heading on its own line; under it one row at every width: the type
+   chips, search and sort. The chips take what is left and scroll sideways,
+   fading at the edge that has more (feed.js sets data-more). */
+.cm-feed-head { flex-wrap: wrap; row-gap: 16px; }
+.cm-feed-head h2 { flex: 1 1 100%; }
+.cm-chips {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  /* room for the chips' 3px shadow inside the scroll box */
+  padding: 4px 4px 6px;
+  margin: -4px -4px -6px;
+}
+.cm-chips::-webkit-scrollbar { display: none; }
+.cm-chip { flex: none; }
+.cm-chips[data-more="end"] { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+.cm-chips[data-more="start"] { -webkit-mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to left, #000 calc(100% - 32px), transparent); }
+.cm-chips[data-more="both"] { -webkit-mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); mask-image: linear-gradient(to right, transparent, #000 32px, #000 calc(100% - 32px), transparent); }
+.cm-tools { flex: none; }
+.cm-chip, .cm-sort-btn {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 36px;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 48px;
+  background: #fff;
+  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.04), inset 0 -1px 0 0 rgba(0, 0, 0, 0.08), inset 0 0 0 1px rgba(196, 196, 196, 0.1), inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  font: 500 13px/1.4 var(--font-sans);
+  color: rgba(38, 38, 38, 0.8);
+  white-space: nowrap;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) and (pointer: fine) { .cm-chip:hover, .cm-sort-btn:hover { background: #f7f7f7; } }
+.cm-chip:active, .cm-sort-btn:active { transform: scale(0.97); }
+.cm-chip[aria-selected="true"], .cm-sort-btn[aria-expanded="true"] { background: #f1f1f1; color: #080808; }
+.cm-sort-btn { padding: 0 10px 0 14px; color: var(--text); }
+.cm-sort-btn svg { width: 16px; height: 16px; flex: none; color: var(--text-muted); }
+html[data-theme="dark"] .cm-chip, html[data-theme="dark"] .cm-sort-btn {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(251, 251, 251, 0.8);
+  box-shadow: 0 1px 1px 0 rgba(0, 0, 0, 0.24), inset 0 0 0 1px rgba(255, 255, 255, 0.04), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+@media (hover: hover) and (pointer: fine) { html[data-theme="dark"] .cm-chip:hover, html[data-theme="dark"] .cm-sort-btn:hover { background: rgba(255, 255, 255, 0.08); } }
+html[data-theme="dark"] .cm-chip[aria-selected="true"], html[data-theme="dark"] .cm-sort-btn[aria-expanded="true"] { background: rgba(255, 255, 255, 0.14); color: #fbfbfb; }
+.cm-chip:focus-visible, .cm-sort-btn:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
+/* Count badge after a chip's label (feed.js fills it from the feed's
+   counts): the library pills' grey badge, 9px from the right edge as from
+   the top. The chip's 4px gap plus 2px gives the pills' 6px. */
+.cm-chip:has(.filter-count) { padding-right: 9px; }
+.cm-chip .filter-count {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(38, 38, 38, 0.55);
+}
+html[data-theme="dark"] .cm-chip .filter-count { background: rgba(255, 255, 255, 0.08); color: rgba(251, 251, 251, 0.55); }
+.cm-sort-anchor { flex: none; }
+.cm-sort-ico { display: none; }
+
+.cm-sort-menu { width: 180px; }
+/* The search box: the top bar's search pill (.nav-search), focused like the
+   sign-in field (a 1.5px dark gray line). */
+.cm-search { position: relative; display: flex; align-items: center; width: clamp(160px, 18vw, 240px); height: 36px; flex: none; }
+.cm-search > svg { position: absolute; left: 12px; width: 16px; height: 16px; color: #838383; pointer-events: none; }
+html[data-theme="dark"] .cm-search > svg { color: #9a9a9a; }
+.cm-search input {
+  appearance: none;
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+  padding: 0 34px 0 36px;
+  border: 0;
+  border-radius: 50px;
+  outline: none;
+  background: rgba(0, 0, 0, 0.03);
+  color: var(--text);
+  font: 500 13px/16px var(--font-sans);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 120ms ease;
+}
+@media (hover: hover) and (pointer: fine) { .cm-search input:hover { background: rgba(0, 0, 0, 0.06); } }
+.cm-search input::-webkit-search-cancel-button { display: none; }
+.cm-search input::placeholder { color: #838383; }
+.cm-search input:focus { background: rgba(0, 0, 0, 0.03); box-shadow: inset 0 0 0 1.5px #585858; }
+html[data-theme="dark"] .cm-search input { background: rgba(255, 255, 255, 0.05); }
+html[data-theme="dark"] .cm-search input::placeholder { color: #9a9a9a; }
+@media (hover: hover) and (pointer: fine) { html[data-theme="dark"] .cm-search input:hover { background: rgba(255, 255, 255, 0.09); } }
+html[data-theme="dark"] .cm-search input:focus { background: rgba(255, 255, 255, 0.05); box-shadow: inset 0 0 0 1.5px #a5a5a5; }
+@media (max-width: 767px), (pointer: coarse) { .cm-search input { font-size: 16px; } }
+.cm-search-clear {
+  position: absolute;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #828282;
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.cm-search-clear[hidden] { display: none; }
+.cm-search-clear svg { width: 14px; height: 14px; }
+@media (hover: hover) and (pointer: fine) { .cm-search-clear:hover { background: rgba(0, 0, 0, 0.05); color: var(--text); } html[data-theme="dark"] .cm-search-clear:hover { background: rgba(255, 255, 255, 0.08); } }
+button.cm-link { padding: 0; border: 0; background: none; font: inherit; cursor: pointer; }
+/* Narrower screens: the heading and the menu on the first row, search and
+   chips below. */
+/* Phones: the heading, then search and sort on one row (the search takes
+   the room), then the chips in one scrolling row, edge to edge. */
+@media (max-width: 767px) {
+  .cm-feed-head { row-gap: 12px; }
+  .cm-tools { flex: 1 1 100%; }
+  .cm-search { flex: 1 1 auto; width: auto; }
+  .cm-chips { order: 3; flex: 1 1 100%; margin: -4px -16px -6px; padding: 4px 16px 6px; scroll-padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) { .cm-chip, .cm-sort-btn { transition: background-color 150ms ease, color 150ms ease; } .cm-chip:active, .cm-sort-btn:active { transform: none; } }
 .cm-feed .cards { justify-content: start; }
 .cm-more { display: flex; justify-content: center; margin-top: 28px; }
 .cm-empty {
@@ -1409,6 +1545,116 @@ html[data-theme="dark"] .st-chat-copy:hover { background: rgba(255, 255, 255, 0.
 .st-chat-msg[data-role="error"] { align-self: stretch; padding-left: 0; padding-right: 0; color: #e2857a; }
 html:not([data-theme="dark"]) .st-chat-msg[data-role="error"] { color: #c4290f; }
 
+/* Questions before a new draft (studio.js questionSheet): a raised card in
+   the chat, one question at a time, lettered answers, Skip and Continue. */
+.st-ask {
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--card-bg, #fff);
+  /* The ring sits inside: the chat log scrolls, so it would clip an outer one. */
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+html[data-theme="dark"] .st-ask { background: #1b1b1b; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08); }
+.st-ask:focus { outline: none; }
+.st-ask-head { display: flex; align-items: center; gap: 6px; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text); }
+.st-ask-ico { display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--text-muted); color: var(--card-bg, #fff); font: 600 11px/1 var(--font-sans); }
+html[data-theme="dark"] .st-ask-ico { color: #1b1b1b; }
+/* Paging between questions: Page side-by-side (P8), 8px, 3px blur, 250ms. */
+.st-ask-step { position: relative; transition: height 250ms cubic-bezier(0.22, 1, 0.36, 1); }
+.st-ask-page {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: opacity 250ms cubic-bezier(0.22, 1, 0.36, 1), transform 250ms cubic-bezier(0.22, 1, 0.36, 1), filter 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.st-ask-page.is-entering { opacity: 0; transform: translateX(var(--x, 8px)); filter: blur(3px); transition: none; }
+.st-ask-page.is-leaving { position: absolute; top: 0; left: 0; right: 0; opacity: 0; transform: translateX(var(--x, -8px)); filter: blur(3px); pointer-events: none; }
+.st-ask-q { margin: 0; font-size: 13px; line-height: 20px; font-weight: 500; color: var(--text); text-wrap: pretty; }
+.st-ask-opts { display: flex; flex-direction: column; gap: 4px; }
+.st-ask-opt {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 36px;
+  padding: 6px 10px 6px 8px;
+  border: 0;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  font: 400 13px/20px var(--font-sans);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 150ms cubic-bezier(0.22, 1, 0.36, 1), transform 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+html[data-theme="dark"] .st-ask-opt { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.07); }
+@media (hover: hover) and (pointer: fine) { .st-ask-opt:hover { background: var(--chip-bg); } }
+.st-ask-opt:active:not(.st-ask-other) { transform: scale(0.99); }
+.st-ask-opt[aria-checked="true"], .st-ask-other.is-on { background: var(--chip-bg); box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16); }
+html[data-theme="dark"] .st-ask-opt[aria-checked="true"], html[data-theme="dark"] .st-ask-other.is-on { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.18); }
+.st-ask-opt:focus-visible, .st-ask-other:focus-within { outline: none; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.16), 0 0 0 2px var(--accent); }
+.st-ask-key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  background: var(--chip-bg);
+  color: var(--text-muted);
+  font: 500 11px/1 var(--font-sans);
+  transition: background-color 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+/* On a hovered row the key steps one shade darker, so it stays visible on the row's fill. */
+@media (hover: hover) and (pointer: fine) { .st-ask-opt:hover .st-ask-key { background: rgba(0, 0, 0, 0.08); } html[data-theme="dark"] .st-ask-opt:hover .st-ask-key { background: rgba(255, 255, 255, 0.12); } }
+.st-ask-opt[aria-checked="true"] .st-ask-key, .st-ask-other.is-on .st-ask-key { background: var(--text); color: var(--card-bg, #fff); }
+html[data-theme="dark"] .st-ask-opt[aria-checked="true"] .st-ask-key, html[data-theme="dark"] .st-ask-other.is-on .st-ask-key { color: #0d0d0d; }
+.st-ask-label { min-width: 0; text-wrap: pretty; }
+.st-ask-other { cursor: text; }
+.st-ask-other input {
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: none;
+  color: var(--text);
+  font: 400 13px/20px var(--font-sans);
+}
+.st-ask-other input::placeholder { color: var(--text-subtle); }
+.st-ask-foot { display: flex; align-items: center; gap: 6px; margin-top: 2px; }
+.st-ask-pager { display: flex; align-items: center; gap: 2px; font-size: 12px; line-height: 16px; color: var(--text-muted); font-variant-numeric: tabular-nums; }
+.st-ask-count { min-width: 26px; text-align: center; }
+.st-ask-nav {
+  display: grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+.st-ask-nav svg { width: 16px; height: 16px; }
+@media (hover: hover) and (pointer: fine) { .st-ask-nav:hover:not(:disabled) { background: var(--chip-bg); color: var(--text); } }
+.st-ask-nav:disabled { opacity: 0.4; cursor: default; }
+.st-ask-foot .cm-btn { height: 30px; padding: 0 12px; }
+.st-ask-skip { margin-left: auto; }
+.st-ask-go { padding: 0 10px 0 12px; gap: 4px; }
+.st-ask-go svg { width: 14px; height: 14px; opacity: 0.7; }
+@media (prefers-reduced-motion: reduce) {
+  .st-ask-step, .st-ask-page, .st-ask-opt, .st-ask-key { transition: none; }
+  .st-ask-opt:active:not(.st-ask-other) { transform: none; }
+}
+
 /* Pending turn: the P28 thinking-states line (shimmer + cross-blur swap). */
 .st-chat-thinking {
   --think-base: #7c7c7c;
@@ -1516,6 +1762,36 @@ html[data-theme="dark"] .st-reason-card { background: rgba(255, 255, 255, 0.03);
 }
 .st-think-text.is-enter-start { transition: none; transform: translateY(8px); filter: blur(2px); opacity: 0; }
 
+/* Messages queued while the agent works, above the input: one line each,
+   growing in and out (Accordion's grid rows). */
+.st-queue { flex: 1 0 100%; min-width: 0; margin: 0; padding: 0; list-style: none; }
+.st-queue[hidden] { display: none; }
+.st-queue-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition: grid-template-rows 250ms cubic-bezier(0.22, 1, 0.36, 1), opacity 250ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.st-queue-row.is-out { grid-template-rows: 0fr; opacity: 0; }
+.st-queue-in { min-width: 0; min-height: 0; overflow: hidden; }
+.st-queue-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  margin-top: 4px;
+  padding: 4px 4px 4px 8px;
+  border-radius: 8px;
+  background: var(--chip-bg);
+  color: var(--text);
+  font-size: 12px;
+  line-height: 16px;
+}
+.st-queue-row:first-child .st-queue-item { margin-top: 8px; }
+.st-queue-key { flex: none; color: var(--text-muted); font-weight: 500; }
+.st-queue-text { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.st-queue-imgs { color: var(--text-muted); }
+@media (prefers-reduced-motion: reduce) { .st-queue-row { transition: none; } }
+
 /* Composer (libraries.dev Figma 1434:39739 light / 1434:39714 dark). */
 .st-chat-composer {
   --cmp-bg: rgba(255, 255, 255, 0.04);
@@ -1605,6 +1881,9 @@ html[data-theme="dark"] .st-chat-composer {
   -webkit-tap-highlight-color: transparent;
 }
 .st-chat-send svg { width: 16px; height: 16px; display: block; }
+.st-chat-send[hidden] { display: none; }
+/* Stop steps back while there is a message to queue beside it. */
+.st-chat-stop:has(+ .st-chat-send:not([hidden])) { background: var(--cmp-btn-bg); box-shadow: var(--cmp-btn-ring); color: var(--cmp-btn-ink); }
 .st-chat-send:not(:disabled) { background: var(--cmp-btn-bg-on); box-shadow: var(--cmp-btn-ring-on); color: var(--cmp-btn-ink-on); cursor: pointer; }
 .st-chat-send:focus-visible { outline: 2px solid var(--text-muted); outline-offset: 2px; }
 .st-chat-quota { margin: -4px 0 0; font-size: 11px; line-height: 14px; color: var(--text-subtle); text-align: center; }
@@ -2796,7 +3075,7 @@ html[data-theme="dark"] .st-mod--review a { color: #6fb1ff; }
 /* The Community hero, about 30% more compact than the other heroes. */
 .cm-hero--feed { padding-top: 32px; padding-bottom: 0; }
 .cm-hero--feed .cm-hero-actions { margin-top: 24px; }
-.cm-hero--feed + .cm-feed { margin-top: 24px; }
+.cm-hero--feed + .cm-feed { margin-top: 60px; }
 .cm-hero-actions { display: flex; justify-content: center; gap: 8px; margin-top: 20px; }
 /* Builder: your recent projects under the composer. */
 .cm-recent { margin-top: 56px; }

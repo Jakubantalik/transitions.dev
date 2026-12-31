@@ -15,8 +15,8 @@
     content="AI skill, transitions, CSS transitions, web animations, Claude Code, Cursor, GitHub Copilot, Codex, Gemini CLI, motion design, frontend, AI coding agent"
   />
   <meta name="author" content="Transitions.dev" />
-  <meta name="robots" content="index, follow, max-image-preview:large" />
-  <meta name="googlebot" content="index, follow" />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="googlebot" content="noindex, follow" />
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="format-detection" content="telephone=no" />
   <meta name="theme-color" content="#fdfdfd" media="(prefers-color-scheme: light)" />
@@ -3583,6 +3583,8 @@
   <!-- Analytics: GoatCounter (privacy-friendly, no cookies). -->
   <script data-goatcounter="https://jakub.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
+  <!-- Analytics: PostHog web analytics, page views only, no cookies (assets/posthog.js). -->
+  <script src="/assets/posthog.js" async></script>
   <style>
     /* Five nav pills: between the phone breakpoint and ~820px the top bar
        drops the wordmark beside the mark so the pills clear the right
@@ -3635,7 +3637,8 @@
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/library.html"><span class="nav-products-name">Library</span><span class="nav-products-hint">Production-ready UI transitions</span></a>
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/builder.html"><span class="nav-products-name">Builder</span><span class="nav-products-hint">Build components with the AI agent</span></a>
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/agent.html"><span class="nav-products-name">Motion Agent</span><span class="nav-products-hint">Find and fix janky motion in your app</span></a>
-              <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html" aria-current="page"><span class="nav-products-name">Motion Skill</span><span class="nav-products-hint">Teach your coding agent the transitions</span></a>
+              <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html" aria-current="page"><span class="nav-products-name">Motion skills</span><span class="nav-products-hint">Teach your coding agent the transitions</span></a>
+              <a class="tl-menu-item nav-products-item" role="menuitem" href="/mcp.html"><span class="nav-products-name">MCP</span><span class="nav-products-hint">The Builder&#39;s agent in your coding agent</span></a>
             </div>
           </div>
           <a class="nav-pill" href="/community.html" data-nav="community">Community</a>
@@ -3714,9 +3717,10 @@
           <li><a class="mobile-menu-link mobile-menu-link--2" href="/builder.html">Builder</a></li>
           <li><a class="mobile-menu-link mobile-menu-link--3" href="/agent.html">Motion Agent</a></li>
           <li><a class="mobile-menu-link mobile-menu-link--4" href="/skill.html" aria-current="page">Skill</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--5" href="/community.html">Community</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--6" href="/detail.html?doc=introduction">Docs</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--7 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--5" href="/mcp.html">MCP</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--6" href="/community.html">Community</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--7" href="/detail.html?doc=introduction">Docs</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--8 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
         </ul>
       </nav>
     </header>
@@ -4064,7 +4068,7 @@
             </span>
             <span class="brand-word"><span class="brand-word-strong">Transitions</span><span class="brand-word-dim">.dev</span></span>
           </a>
-          <p class="footer-tagline">Better UI motion and craft start here.</p>
+          <p class="footer-tagline">UI motion for coding agents.</p>
         </div>
         <nav class="footer-cols" aria-label="Footer">
           <div class="footer-col">
@@ -4569,7 +4573,7 @@
       });
     })();
   </script>
-  <script src="assets/pro-client.js?v=70" defer></script>
+  <script src="assets/pro-client.js?v=82" defer></script>
   <script src="assets/brand-mark.js?v=4" defer></script>
   <script src="assets/nav-products.js?v=17" defer></script>
 </body>

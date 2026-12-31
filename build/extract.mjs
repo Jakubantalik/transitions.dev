@@ -164,8 +164,8 @@ const motionTokensDoc = motionFamilies
 const ORDER = [
   { key: "p4", file: "01-card-resize",         summary: "Tween a container's width or height when its layout state changes",
     when: "Tweening a container's width or height when its layout state changes (compact ↔ expanded card, collapsing panel, list row toggling extra detail). Pure CSS — no JS required beyond the class toggle that drives the size change." },
-  { key: "p9", file: "02-number-pop-in",       summary: "Re-enter each digit with a blurred slide when a number updates",
-    when: "Counters, prices, balances, or any number that updates and should re-enter from a direction with blur. Each character animates independently and the last two digits stagger so decimals feel alive without looking chaotic." },
+  { key: "p9", file: "02-number-pop-in",       summary: "Swap changed digits on a 3D drum with a bounce when a number updates",
+    when: "Counters, prices, balances, or any number that updates and the change should be noticed. Each changed digit swaps on a 3D drum: the old one leaves upward, the new one rises just after it, pulls back, and springs into place past 100%. Digits the old and new number share stay still, and the last two stagger so decimals feel alive without looking chaotic." },
   { key: "p1", file: "03-notification-badge",  summary: "Slide a small badge onto a trigger and pop the dot",
     when: "A small badge appearing on top of a trigger (bell, inbox, button). Slides in diagonally and pops the dot independently of the trigger so the trigger itself never moves." },
   { key: "p6", file: "04-text-states-swap",    summary: "Swap text in place with a blurred up-and-down transition",
@@ -348,8 +348,10 @@ The natural way to turn the "v" into a "^" is to morph the chevron's SVG \`d\` b
     when: "\"Learn more\", \"See all\", \"Continue\" — inline links or buttons with a trailing chevron that should acknowledge hover. The chevron slides toward the text's reading direction while its two arms spread apart into a full arrow, then eases back on exit with a slightly faster out clock.\n\nA hover-only affordance: keyboard focus and touch fall back to the resting state, so nothing essential is communicated by the motion alone." },
   { key: "p25", file: "25-checkbox-check", summary: "Fill the box, then stroke-draw the checkmark",
     when: "Checkboxes, to-do completion, multi-select rows — any boolean control where the checked state should feel earned. The box's background fills first, then the checkmark draws itself via stroke-dashoffset after a short delay; unchecking reverses quickly with no draw.\n\nToggle `aria-checked` on the control. Like **success check**, the draw needs `stroke-dasharray` calibrated to your actual path length (`path.getTotalLength()`)." },
-  { key: "p26", file: "26-spinning-counter", summary: "Spin slot-machine digit reels with vertical motion blur",
-    when: "Numbers that change with fanfare — points, prices, follower counts, dashboards KPIs. Each digit is a clipped vertical reel of 0-9 cells; the strip translates up through several full spins before landing on the target digit, with a per-column stagger and a vertical-only SVG blur while moving.\n\nReach for this over **number pop-in** when the change should feel like an event (a jackpot roll) rather than a quiet update. The reels are built in JS — one `.t-reel-col` per digit — so bring the small builder snippet from the recipe." },
+  { key: "p26", file: "26-spinning-counter", summary: "Roll digits through the numbers on a 3D drum, landing with a bounce",
+    when: "Numbers that change with fanfare: points, rewards, milestones, dashboard KPIs. Each digit is a drum of 0-9 that rolls through the numbers up to its target. Nothing is cropped: the numbers above and below sit behind the middle one, smaller, fainter and blurrier, so it reads as 3D. Digits that do not change stay still, and each target lands with an anticipation and a spring past 100%.\n\nReach for this over **number pop-in** when the change should feel like an event rather than an update. The drums are built and driven in JS, so bring the whole script from the recipe. For numbers that update often, use **number subtle change** instead." },
+  { key: "p35", file: "36-number-subtle-change", summary: "Cross-fade changed digits in place, rising or falling with the value",
+    when: "Numbers that update often and should not draw attention: live stats, dashboards, tickers. Only the digits that changed cross-fade in place, with a small shift up when the number rises and down when it falls.\n\nReach for this over **number pop-in** when the number changes every few seconds and a bigger animation would become noise." },
   { key: "p27", file: "27-toggle", summary: "Travel the switch thumb with a double-bounce overshoot",
     when: "On/off switches — settings rows, theme toggles, feature flags. The thumb travels across the track with a two-step overshoot (past the end, back, settle) while the track color cross-fades on its own clock.\n\nToggle `data-on` on the switch. Add `.is-init` on first interaction so the \"off\" keyframes don't animate on page load — without it every switch on the page plays its return bounce once at mount." },
   { key: "p28", file: "28-thinking-states", summary: "Shimmer a status line while it holds, then swap it to the next state",
@@ -362,6 +364,42 @@ The natural way to turn the "v" into a "^" is to morph the chevron's SVG \`d\` b
     when: "Tiny inline loaders built from a 4×4 matrix of 2px dots. All four variants share one colour-pulse keyframe; a per-dot delay table gives each its motion character — a column scan, a randomized-looking twinkle, a perimeter orbit, a centre-out pulse. Rounded variants drop the four corner dots.\n\nUse where a spinner would be too loud: alongside a status line, inside a compact button, in a table cell. The loader whispers." },
   { key: "p34", file: "32-banner-stacking", summary: "Stack banners like toasts — new ones rise in, older ones push back",
     when: "Sonner-style banner / toast stacking. Each new banner rises in with the **toast** motion (rise + cross-blur + slight scale) while older banners push back — smaller, higher, dimmer — instead of leaving; the fourth arrival sends the oldest out. Hovering the stack fans it into a readable list.\n\nUse over a single **toast** when notifications can overlap: the stack keeps the newest legible while acknowledging the queue behind it." },
+  { key: "p37", file: "37-to-do-reorder", summary: "Drag a row to reorder a list, with the rows it passes opening a slot",
+    when: "Sortable lists: to-do items, playlist tracks, board columns, settings rows. The dragged row lifts and follows the pointer exactly while the rows it passes slide one slot aside, so the gap it will land in is always visible.\n\nThe DOM order changes only when the drop finishes, and the inline transforms are cleared in the same frame, so the reorder itself is never seen. Rows must be positioned or the dragged row passes behind its later siblings." },
+  { key: "p38", file: "38-magnetic-slider", summary: "Snap a slider to the nearest stop on release, overshooting slightly",
+    when: "Sliders with named stops rather than a continuous range: quality levels, text size, playback speed, zoom steps. While held the thumb tracks the pointer exactly; on release it flies to the nearest stop and overshoots it by a hair, which is what makes the stops feel magnetic rather than merely marked.\n\nThumb and fill are written from one position value and carry the same spring, so they arrive as one object." },
+  { key: "p39", file: "39-button-press-and-hover", summary: "Dip a button on press and spring it back on release, with a fast hover in and a slower hover out",
+    when: "Every clickable button: primary and secondary actions, icon buttons, toolbar controls. The button scales down a hair on pointer down (80ms) and returns on a slightly slower smooth-out release (150ms), so it dips under the finger. Icon-only buttons dip a little deeper because they are smaller. Hover colour comes in on 120ms and leaves on 200ms.\n\nPure CSS, no state. Hover only applies inside `(hover: hover) and (pointer: fine)` so touch screens never keep a stuck hover, and iOS Safari needs one empty touch listener on the page before it applies `:active` at all." },
+  { key: "p40", file: "40-button-loading", summary: "Swap a button label to a spinner and then a check without the button changing width",
+    when: "Buttons that start async work: save, submit, send, pay, invite. The label cross-fades out through a small scale and blur while a spinner fades in on top of it; when the work finishes the spinner swaps to a check, holds for about a second, and the label returns. The label keeps its place in the layout, so the button never resizes.\n\nThe spinner is held back by a short delay (300ms), so fast requests go straight to the check with no spinner flash, and once shown it stays at least 500ms. Set `aria-busy` while the task runs, and send a failed task back to the label rather than the check." },
+  { key: "p41", file: "41-focus-ring", summary: "Show a keyboard-only focus ring that appears and leaves instantly on the control's own edge",
+    when: "Every focusable control: buttons, inputs, links, icon buttons, menu items. The ring shows only for keyboard focus through `:focus-visible`, so mouse clicks on buttons stay clean while Tab users always see where they are. Text inputs count as focus-visible on click too.\n\nThe ring has no transition on purpose: it marks position, and a fading ring trails behind a fast Tab. Keep `outline` out of the control's transition list (never `transition: all`). The default offset of minus the ring width puts it exactly on the control's edge, so it never shifts the layout." },
+  { key: "p42", file: "42-floating-label", summary: "Lift and shrink an input label on focus or value, and swap the helper line once the value is valid",
+    when: "Text fields whose label sits inside the field: sign-up and sign-in forms, checkout, settings. On focus, or once there is a value, the label lifts and shrinks out of the way on a smooth-out curve (200ms) while the border firms up instantly. Below the field, the helper line swaps to a confirmation when the value is valid: the hint leaves up and the confirmation rises in, both through a small blur.\n\nThe lift is pure CSS: the input needs `placeholder=\" \"` and the label must follow it, so `:placeholder-shown` can tell an empty field from a filled one. JS only toggles `data-valid` on the field." },
+  { key: "p43", file: "43-radio", summary: "Fill the radio circle, then pop the dot in with a small overshoot",
+    when: "Radio groups and single-choice lists: billing periods, plan pickers, sort order, settings with a few exclusive options. The circle fills on a short clock first, then the dot scales in with a small overshoot. The item being unchecked shrinks its dot quickly with no bounce, so only the new choice draws the eye.\n\nToggle `data-state` between `checked` and `unchecked` (the attribute Radix RadioGroup sets). Reach for **checkbox check** when several options can be on at once, and **tabs sliding** when the choice switches a view." },
+  { key: "p44", file: "44-drawer-sheet", summary: "Slide a sheet in from its edge and dismiss it with a drag or a flick",
+    when: "Bottom sheets and side drawers that sit above the page: edit forms, filters, share menus, mobile navigation. The sheet slides in from its edge on a smooth ease-out and leaves on a shorter clock, with the overlay fading on the same timings. Visibility flips only after the close slide, so a closed sheet cannot take focus.\n\nWhile open the panel follows a drag with no transition and rubber-bands when pulled the wrong way. On release it closes past `--sheet-threshold` percent of its size or on a quick flick, otherwise it springs back. Toggle `data-state` between `open` and `closed` (as Radix Dialog does) and `data-side` between `bottom` and `right`. Reach for **panel reveal** when the panel is part of the page rather than a layer above it." },
+  { key: "p45", file: "45-progress-bar", summary: "Ease a progress fill forward in steps, with a looping sweep for unknown waits",
+    when: "Uploads, downloads, installs, multi-step jobs: anything with a known fraction done, plus an indeterminate bar for work with no measurable end. Each step eases the fill forward with one scale transition from the left edge, and a reset to 0 for the next run jumps instead of draining backwards. The indeterminate bar sweeps a 40% segment across the track on a loop.\n\nSet `--value` (0 to 1) on the fill. Use a **spinner** for short waits inside a control, and **skeleton loader and reveal** when the shape of the coming content is known." },
+  { key: "p46", file: "46-spinner", summary: "Spin a plain ring loader that fades in quickly and leaves even faster",
+    when: "Short waits inside or next to a control: a button submitting, a list refreshing, a panel loading. A plain ring with a partial arc spins at a steady linear speed. It fades and scales in quickly when work starts and leaves on an even shorter clock when it ends, so it never lingers after the result arrives.\n\nToggle `data-state` between `visible` and `hidden`, and keep the rotation under reduced motion: it is the only sign that work is happening. Use a **progress bar** when you know how much is done, and a **matrix dot loader** where a spinner would be too loud." },
+  { key: "p47", file: "47-chip-add-and-remove", summary: "Blur chips in and out while the gap beside them opens and folds",
+    when: "Tag inputs, filter chips, selected options in a multi-select, keyword lists: any one-line row of removable chips. A new chip opens its gap first and then fades, scales and unblurs into it; a removed chip fades out first and then its gap folds, so the neighbours slide over only once it has gone.\n\nThe row never wraps or re-centres mid-transition: each chip sits in a wrapper whose width JS sets in px from a measure, so only the gap animates. A chip that would not fit on the line is never shown." },
+  { key: "p48", file: "48-list-row-enter-and-exit", summary: "Open new list rows at the top with a flash, fade and fold removed ones",
+    when: "Lists and tables whose rows come and go: payouts, activity feeds, notifications, members, cart lines, todo items. A new row opens at the top and flashes once so the eye finds it; a removed row fades and lifts by a few px first, then its slot folds, so the rows below close the gap only once it has gone.\n\nHeight runs on `grid-template-rows` (0fr to 1fr), so rows of any height animate without measuring. For dragging rows into a new order use **to-do reorder** instead." },
+  { key: "p49", file: "49-carousel", summary: "Drag slides with the pointer, then ease to the next one; the active dot stretches",
+    when: "Carousels, slideshows, onboarding cards, featured items, testimonials: any row of slides you page through by dragging, arrows or dots. While held the track follows the pointer exactly, rubber-banding at either end; on release a drag past `--carousel-swipe` or a quick flick moves one slide, and the track eases there on the same curve the arrows and dots use. The active dot stretches into a pill.\n\nThe whole track rides one translate, so slides never reflow mid-move. For switching between full views use **page side-by-side** instead." },
+  { key: "p50", file: "50-pagination", summary: "Slide one indicator behind the page numbers to the current page",
+    when: "Paged tables, search results, galleries, comment threads: any numbered pager. One indicator sits behind the page numbers and slides to the current one, while the number it lands on darkens on the same clock. Prev and next move it one page at a time.\n\nThe \"Showing 11 to 20 of 50\" label updates instantly: it is data, so it does not animate. For tabs that switch views use **tabs sliding** instead." },
+  { key: "p51", file: "51-file-dropzone", summary: "Lift a dropzone on drag over, then fill a file row that ends in a check",
+    when: "File uploads: attachment fields, avatar pickers, import screens. While a file is over the zone its border darkens, the zone grows a hair and the upload icon lifts, so the drop target is unmistakable. Each upload opens a file row under the zone, the progress bar fills, then the bar folds away and the percentage cross-blurs into a check.\n\nThe file slot is reserved up front and rows stack inside it, so nothing around the zone moves when a file arrives or replaces the last one: the new row fades and nudges in while the old one fades out above it." },
+  { key: "p52", file: "52-rating-stars", summary: "Pop newly filled rating stars in order, with a small burst on the last one",
+    when: "Star ratings: reviews, feedback prompts, recipe or product scores. Picking a higher rating pops only the stars that switch on, one short stagger apart from the old value upwards, and the last star to land sheds six small dots at the peak of its pop. Hovering tints the empty stars up to the pointer so the pick is previewed before the click.\n\nPicking a lower rating empties the extra stars at once with no stagger: taking a score down should feel immediate, not ceremonial." },
+  { key: "p53", file: "53-copy-to-clipboard", summary: "Cross-blur a copy icon into a check while the tooltip eases to Copied",
+    when: "Copy buttons next to code snippets, install commands, API keys, share links and invite codes. On click the copy icon blurs and shrinks out while a check blurs and grows in on the same spot; the tooltip stays open, its width eases to fit the new label and the label itself swaps through a small blur from Copy to Copied. After a moment everything reverts.\n\nThe check keeps the icon colour (no green) and the tooltip opens without its hover delay when the click opened it, so the confirmation lands with the click." },
+  { key: "p54", file: "54-table-sort-reorder", summary: "Glide table rows to their new order on sort with a FLIP translate",
+    when: "Sortable tables and lists: leaderboards, transactions, file lists, admin tables. Clicking a column header re-sorts the rows and each one glides from where it was to its new place on one shared clock, so the eye can follow where a row went instead of re-reading the whole table. The active column's arrow fades in and turns half a turn when the direction flips.\n\nIt is FLIP: rows are re-appended in the new order, translated back to their old position and released. Only translate animates, so it stays smooth on long tables, and a click mid-glide starts the next sort from where the rows are on screen." },
 ];
 
 // ── Default-value rewrites ───────────────────────────────────────
@@ -474,27 +512,6 @@ function swapText(next) {
     void el.offsetHeight; // force reflow so the next change transitions
     el.classList.remove("is-enter-start");
   }, dur);
-}`,
-  p9: `// Replay the digit pop-in: remove .is-animating, swap the digit spans,
-// force a reflow, then re-add .is-animating. Mark the last two digits
-// with data-stagger="1" / "2" so they ride in 1× / 2× --digit-stagger
-// behind the leading digits.
-const group = document.querySelector(".t-digit-group");
-
-function setDigits(str) {
-  group.classList.remove("is-animating");
-  group.replaceChildren();
-  const chars = str.split("");
-  chars.forEach((ch, i) => {
-    const span = document.createElement("span");
-    span.className = "t-digit";
-    span.textContent = ch;
-    if (i === chars.length - 2) span.dataset.stagger = "1";
-    else if (i === chars.length - 1) span.dataset.stagger = "2";
-    group.appendChild(span);
-  });
-  void group.offsetHeight; // force reflow
-  group.classList.add("is-animating");
 }`,
   p8: `// Flip data-page on the container — the CSS handles the rest.
 // Set --page-exit-enabled: 0 on the container if you want pages to
@@ -619,11 +636,30 @@ const inputEl = wrap.querySelector("input, textarea");
 
 // Long orchestration lives in build/snippets/*.js so extract.mjs stays readable.
 const snippetDir = path.join(here, "snippets");
-for (const name of ["p13-clear.js"]) {
+for (const [key, name] of [
+  ["p13", "p13-clear.js"],
+  ["p9", "p9-swap.js"],
+  ["p26", "p26-spin.js"],
+  ["p35", "p35-subtle.js"],
+  ["p37", "p37-reorder.js"],
+  ["p38", "p38-mslider.js"],
+  ["p40", "p40-loading-btn.js"],
+  ["p42", "p42-flabel.js"],
+  ["p43", "p43-radio.js"],
+  ["p44", "p44-sheet.js"],
+  ["p45", "p45-progress.js"],
+  ["p47", "p47-chips.js"],
+  ["p48", "p48-rows.js"],
+  ["p49", "p49-carousel.js"],
+  ["p50", "p50-pager.js"],
+  ["p51", "p51-dropzone.js"],
+  ["p52", "p52-rating.js"],
+  ["p53", "p53-copy.js"],
+  ["p54", "p54-tsort.js"],
+]) {
   const p = path.join(snippetDir, name);
   if (fs.existsSync(p)) {
-    JS_SNIPPETS[name.replace(".js", "").replace("p13-clear", "p13")] =
-      fs.readFileSync(p, "utf8").trim();
+    JS_SNIPPETS[key] = fs.readFileSync(p, "utf8").trim();
   }
 }
 

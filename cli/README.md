@@ -1,5 +1,7 @@
 # transitions-dev
 
+[Live library](https://transitions.dev/library.html) · [Reference for coding agents](https://transitions.dev/llms.txt) · [Installation guide](https://transitions.dev/detail.html?doc=installation) · [Repository](https://github.com/Jakubantalik/transitions.dev) · [Report an issue](https://github.com/Jakubantalik/transitions.dev/issues)
+
 Install [transitions.dev](https://transitions.dev) CSS/React transitions into your project from the terminal. Free transitions work with no account; Pro transitions unlock after a passwordless browser sign-in.
 
 ```bash
@@ -8,7 +10,7 @@ npx transitions-dev add card-resize       # add a free transition (instant)
 npx transitions-dev add --free            # add every free transition (no account)
 
 npx transitions-dev add --pro             # add every Pro recipe (signs you in if needed)
-npx transitions-dev skill                 # install the Pro transitions as an agent skill
+npx transitions-dev skill                 # install the Pro agent skill: all free + Pro transitions
 npx transitions-dev logout               # sign out
 ```
 

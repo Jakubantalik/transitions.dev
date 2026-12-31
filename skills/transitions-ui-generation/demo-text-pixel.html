@@ -1,0 +1,189 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pixel text demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500&family=Roboto+Mono:wght@500&display=swap" rel="stylesheet" />
+<style>
+  /* Saans Medium, from the transitions.dev repo (falls back to Inter when the demo is served on its own) */
+  @font-face { font-family: "Saans"; src: url("../../assets/fonts/Saans-Medium.woff2") format("woff2"), url("../../assets/fonts/Saans-Medium.woff") format("woff"); font-weight: 500; font-style: normal; font-display: block; }
+  /* white page, black type */
+  :root { --bg: #ffffff; --fg: #0f0f0f; --muted: #8a8a8a; --soft: rgba(0,0,0,.06); color-scheme: light; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); font: 400 15px/24px Inter, system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+
+  .bar { position: sticky; top: 0; z-index: 10; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; padding: 14px 16px 8px; background: var(--bg); }
+  .bar button { height: 34px; display: inline-flex; align-items: center; padding: 0 14px; border: 0; border-radius: 999px; background: var(--soft); color: var(--fg); font: 500 14px/1 Inter, sans-serif; cursor: pointer;
+    transition: transform 150ms cubic-bezier(.22, 1, .36, 1); }
+  .bar button:active { transform: scale(.97); }
+  .bar button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
+  .bar .sep { width: 1px; height: 20px; align-self: center; background: var(--soft); margin: 0 4px; }
+  .tools { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; padding: 0 16px 8px; }
+  .tools input[type="text"] { width: min(420px, 100%); height: 34px; padding: 0 14px; border: 0; border-radius: 999px; background: var(--soft); color: var(--fg); font: 400 14px/1 Inter, sans-serif; outline: none; }
+  .tools input[type="text"]:focus-visible { box-shadow: 0 0 0 2px var(--muted); }
+  .scrub { display: flex; align-items: center; gap: 10px; color: var(--muted); font: 500 11px/1 "Roboto Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; font-variant-numeric: tabular-nums; }
+  .scrub input { width: min(260px, 60vw); accent-color: var(--fg); }
+
+  /* each type: its name, and a small button that opens its controls */
+  .vgroup { display: inline-flex; border-radius: 999px; background: var(--soft); }
+  .vgroup:has(button[aria-pressed="true"]) { background: var(--fg); }
+  .bar .vgroup button { background: none; }
+  .vgroup:has(button[aria-pressed="true"]) button { color: var(--bg); }
+  .bar .vgroup [data-v] { padding-right: 8px; }
+  .bar .vgroup .ctl { width: 30px; padding: 0; justify-content: center; margin-right: 2px; opacity: .55; transition: opacity 150ms ease, transform 150ms cubic-bezier(.22, 1, .36, 1); }
+  .bar .vgroup .ctl:hover, .bar .vgroup .ctl[aria-expanded="true"] { opacity: 1; }
+
+  /* the controls panel */
+  .panel { position: fixed; top: 64px; right: 16px; z-index: 20; width: 300px; max-height: calc(100vh - 80px); overflow: auto; padding: 14px 16px 16px; border-radius: 16px; background: #fff;
+    box-shadow: 0 0 0 1px rgba(0,0,0,.06), 0 2px 6px rgba(0,0,0,.05), 0 10px 40px rgba(0,0,0,.08);
+    opacity: 0; transform: translateY(-4px) scale(.98); transform-origin: top right; pointer-events: none; transition: opacity 150ms ease-out, transform 200ms cubic-bezier(.22, 1, .36, 1); }
+  .panel.open { opacity: 1; transform: none; pointer-events: auto; }
+  .panel h3 { margin: 0; font: 500 14px/20px Inter, sans-serif; }
+  .panel .head { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+  .panel .head h3 { flex: 1; }
+  .panel .head button { height: 28px; padding: 0 10px; border: 0; border-radius: 999px; background: var(--soft); color: var(--fg); font: 500 12px/1 Inter, sans-serif; cursor: pointer; }
+  .panel .sec { margin: 14px 0 6px; color: var(--muted); font: 500 11px/1 "Roboto Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .knob { display: grid; grid-template-columns: 1fr auto; gap: 4px 8px; padding: 6px 0; font: 400 13px/18px Inter, sans-serif; }
+  .knob output { color: var(--muted); font: 500 12px/18px "Roboto Mono", ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+  .knob input { grid-column: 1 / -1; width: 100%; margin: 0; accent-color: var(--fg); }
+  @media (max-width: 600px) { .panel { top: auto; bottom: 12px; right: 12px; left: 12px; width: auto; max-height: 60vh; transform-origin: bottom center; } }
+
+  .stage { flex: 1; display: grid; place-items: center; padding: 48px 24px 120px; overflow: hidden; }
+  .one .display { margin: 0; max-width: 900px; font: 500 54px/58px "Saans", Inter, sans-serif; letter-spacing: -0.02em; color: var(--fg); text-align: center; }
+  .all { display: grid; gap: 72px; justify-items: center; width: 100%; }
+  .row { display: grid; justify-items: center; gap: 18px; }
+  .row .tag { order: 1; color: var(--muted); font: 500 11px/1 "Roboto Mono", ui-monospace, monospace; letter-spacing: .06em; text-transform: uppercase; }
+  .row .display { margin: 0; font: 500 40px/44px "Saans", Inter, sans-serif; letter-spacing: -0.02em; text-align: center; }
+  @media (max-width: 600px) { .one .display { font-size: 34px; line-height: 38px; } .row .display { font-size: 28px; line-height: 32px; } }
+</style>
+</head>
+<body>
+  <div class="bar" role="toolbar" aria-label="Variants">
+    <span id="types" style="display:contents"></span>
+    <button data-v="all">All</button>
+    <span class="sep" aria-hidden="true"></span>
+    <button id="toggle" aria-pressed="false">Pause</button>
+    <button id="replay">Replay</button>
+  </div>
+  <div class="tools">
+    <input type="text" id="text" aria-label="Text" value="Generate a video of Porsche racing in 1980" />
+    <label class="scrub"><span id="time">0000ms</span><input type="range" id="scrub" min="0" max="3200" value="0" aria-label="Scrub" /></label>
+  </div>
+  <aside class="panel" id="panel" role="dialog" aria-labelledby="panel-title" aria-hidden="true">
+    <div class="head"><h3 id="panel-title">Controls</h3><button id="copy">Copy values</button><button id="reset">Reset</button><button id="close" aria-label="Close controls">Close</button></div>
+    <div id="knobs"></div>
+  </aside>
+  <main class="stage" id="stage"></main>
+
+<script type="module">
+  import { pixelText, VARIANTS, TIMING } from "./text-pixel.js?v=14";
+  const $ = (id) => document.getElementById(id), stage = $("stage"), HOLD = 1400;
+  const store = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch { return null; } };
+  let view = store("tp-view") || "pixelate", runs = [], t0 = 0, paused = false, held = false, cur = 0, raf = 0, total = 1;
+  const NAMES = { pixelate: "Pixelate", scan: "Scan", trace: "Trace", decode: "Decode", word: "Word" };
+  // settings, kept between visits: each type's timings, and the dust (shared by all types)
+  const json = (k, fb) => { try { return JSON.parse(store(k)) || fb; } catch { return fb; } };
+  const timing = Object.fromEntries(VARIANTS.map((v) => [v, json("tp-timing-" + v, {})]));
+  const DUST = [{ k: "dust", label: "Amount", v: 1, min: 0, max: 3, step: 0.5, unit: "" }, { k: "dustMs", label: "Life", v: 1800, min: 200, max: 6000, step: 50, unit: "ms" }];
+  const dust = json("tp-dust", {});
+  const optsOf = (v) => ({ variant: v, timing: timing[v], dust: dust.dust ?? 1, dustMs: dust.dustMs ?? 1800 });
+
+  // the type buttons, each with its controls button
+  const SLIDERS = '<svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M2.5 4.5h5m3 0h3M2.5 11.5h2m3 0h6"/><circle cx="9" cy="4.5" r="1.5"/><circle cx="6" cy="11.5" r="1.5"/></svg>';
+  $("types").innerHTML = VARIANTS.map((v) => `<span class="vgroup"><button data-v="${v}">${NAMES[v]}</button><button class="ctl" data-ctl="${v}" aria-label="${NAMES[v]} controls" aria-expanded="false" aria-controls="panel">${SLIDERS}</button></span>`).join("");
+
+  // the panel: one slider per timing of the type, then the dust
+  let open = null;
+  const unitOf = (x) => x.unit ?? (/\(px\)/.test(x.label) ? "px" : "ms");
+  const knob = (x, val, onSet) => {
+    const row = document.createElement("label"); row.className = "knob";
+    row.innerHTML = `<span>${x.label.replace(/ \(px\)/, "")}</span><output></output><input type="range" min="${x.min}" max="${x.max}" step="${x.step}" value="${val}" />`;
+    const inp = row.querySelector("input"), out = row.querySelector("output"), show = () => (out.textContent = inp.value + unitOf(x));
+    show(); inp.addEventListener("input", show); inp.addEventListener("change", () => onSet(+inp.value));
+    return row;
+  };
+  function renderPanel() {
+    const box = $("knobs"); box.innerHTML = "";
+    if (!open) return;
+    $("panel-title").textContent = NAMES[open] + " controls";
+    const sec = (t) => { const d = document.createElement("div"); d.className = "sec"; d.textContent = t; box.appendChild(d); };
+    sec("Timing");
+    for (const x of TIMING[open]) box.appendChild(knob(x, timing[open][x.k] ?? x.v, (v) => { timing[open][x.k] = v; store("tp-timing-" + open, JSON.stringify(timing[open])); build(); }));
+    sec("Dust, all types");
+    for (const x of DUST) box.appendChild(knob(x, dust[x.k] ?? x.v, (v) => { dust[x.k] = v; store("tp-dust", JSON.stringify(dust)); build(); }));
+  }
+  function setPanel(v) {
+    open = v; renderPanel();
+    $("panel").classList.toggle("open", !!v); $("panel").setAttribute("aria-hidden", String(!v));
+    document.querySelectorAll("[data-ctl]").forEach((b) => b.setAttribute("aria-expanded", String(b.dataset.ctl === v)));
+  }
+  document.querySelectorAll("[data-ctl]").forEach((b) => b.addEventListener("click", () => {
+    const v = b.dataset.ctl;
+    if (open === v) return setPanel(null);
+    if (view !== "all" && view !== v) { view = v; store("tp-view", view); build(); }
+    setPanel(v);
+  }));
+  $("close").addEventListener("click", () => setPanel(null));
+  // the type's values as the call that makes it, every timing written out
+  $("copy").addEventListener("click", async () => {
+    if (!open) return;
+    const t = Object.fromEntries(TIMING[open].map((x) => [x.k, timing[open][x.k] ?? x.v]));
+    const code = `pixelText(el, ${JSON.stringify({ variant: open, timing: t, dust: dust.dust ?? 1, dustMs: dust.dustMs ?? 1800 }, null, 2).replace(/"(\w+)":/g, "$1:")});`;
+    let ok = true; try { await navigator.clipboard.writeText(code); } catch { ok = false; }
+    if (!ok) { const ta = document.createElement("textarea"); ta.value = code; document.body.appendChild(ta); ta.select(); ok = document.execCommand("copy"); ta.remove(); }
+    const b = $("copy"); b.textContent = ok ? "Copied" : "Copy failed"; clearTimeout(b._t); b._t = setTimeout(() => (b.textContent = "Copy values"), 1400);
+  });
+  $("reset").addEventListener("click", () => { if (!open) return; timing[open] = {}; store("tp-timing-" + open, "{}"); renderPanel(); build(); });
+  addEventListener("keydown", (e) => { if (e.key === "Escape" && open) setPanel(null); });
+
+  async function build() {
+    await document.fonts.ready;
+    runs.forEach((r) => r.destroy()); runs = [];
+    const text = $("text").value.trim() || "Generative text";
+    stage.innerHTML = "";
+    if (view === "all") {
+      const box = document.createElement("div"); box.className = "all"; stage.appendChild(box);
+      for (const v of VARIANTS) {
+        const row = document.createElement("div"); row.className = "row";
+        row.innerHTML = `<span class="tag">${NAMES[v]}</span><h2 class="display"></h2>`;
+        row.querySelector("h2").textContent = text; box.appendChild(row);
+      }
+      runs = [...box.querySelectorAll("h2")].map((el, i) => pixelText(el, optsOf(VARIANTS[i])));
+    } else {
+      const wrap = document.createElement("div"); wrap.className = "one"; stage.appendChild(wrap);
+      const h = document.createElement("h1"); h.className = "display"; h.textContent = text; wrap.appendChild(h);
+      runs = [pixelText(h, optsOf(view))];
+    }
+    total = Math.max(...runs.map((r) => r.total)); $("scrub").max = total;
+    document.querySelectorAll("[data-v]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === view)));
+    replay();
+  }
+  function draw(t) { cur = t; runs.forEach((r) => r.at(t)); $("scrub").value = Math.min(t, total); $("time").textContent = String(Math.round(Math.min(t, total))).padStart(4, "0") + "ms"; }
+  function tick(now) { if (!paused && !held) draw((now - t0) % (total + HOLD)); raf = requestAnimationFrame(tick); }
+  // pause holds the frame; play carries on from it (from the start once it has finished)
+  function setPaused(p) {
+    paused = p;
+    if (!p) t0 = performance.now() - (cur >= total ? 0 : cur);
+    $("toggle").textContent = p ? "Play" : "Pause"; $("toggle").setAttribute("aria-pressed", String(p));
+  }
+  function replay() {
+    cancelAnimationFrame(raf); setPaused(false); cur = 0;
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) return draw(total);
+    t0 = performance.now(); raf = requestAnimationFrame(tick);
+  }
+
+  document.querySelectorAll("[data-v]").forEach((b) => b.addEventListener("click", () => { view = b.dataset.v; store("tp-view", view); if (open && view !== "all") setPanel(view); build(); }));
+  $("replay").addEventListener("click", replay);
+  $("toggle").addEventListener("click", () => setPaused(!paused));
+  addEventListener("keydown", (e) => { if (e.code === "Space" && e.target.tagName !== "INPUT" && e.target.tagName !== "BUTTON") { e.preventDefault(); setPaused(!paused); } });
+  // scrubbing holds the frame; letting go plays on unless paused
+  $("scrub").addEventListener("input", (e) => { held = true; draw(+e.target.value); });
+  $("scrub").addEventListener("change", () => { held = false; t0 = performance.now() - cur; });
+  let typing = 0; $("text").addEventListener("input", () => { clearTimeout(typing); typing = setTimeout(build, 350); });
+  let sized = 0; addEventListener("resize", () => { clearTimeout(sized); sized = setTimeout(build, 200); });
+  build();
+</script>
+</body>
+</html>

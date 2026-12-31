@@ -1,0 +1,175 @@
+/* The nav's Cmd+K search (assets/cmdk-search.js): the remix picker's look
+   (community.css .cm-lib) on every page. The panel, field and rows come from
+   each page's own .cmdk-* rules. */
+.cmdk-lib .cmdk-panel { max-width: 640px; }
+.cmdk-lib .cmdk-search { border-bottom-color: rgba(0, 0, 0, 0.08); }
+html[data-theme="dark"] .cmdk-lib .cmdk-search { border-bottom-color: rgba(255, 255, 255, 0.08); }
+.cmdk-lib-chips {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 14px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  box-shadow: inset 0 -1px 0 transparent;
+  transition: box-shadow 150ms ease;
+}
+.cmdk-lib-chips::-webkit-scrollbar { display: none; }
+.cmdk-lib.is-scrolled .cmdk-lib-chips { box-shadow: inset 0 -1px 0 rgba(0, 0, 0, 0.08); }
+html[data-theme="dark"] .cmdk-lib.is-scrolled .cmdk-lib-chips { box-shadow: inset 0 -1px 0 rgba(255, 255, 255, 0.08); }
+.cmdk-lib-chip {
+  appearance: none;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 48px;
+  background: #fff;
+  box-shadow:
+    0 1px 3px 0 rgba(0, 0, 0, 0.04),
+    inset 0 -1px 0 0 rgba(0, 0, 0, 0.08),
+    inset 0 0 0 1px rgba(196, 196, 196, 0.1),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.4;
+  color: rgba(38, 38, 38, 0.8);
+  cursor: pointer;
+  white-space: nowrap;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 150ms cubic-bezier(0.22, 1, 0.36, 1), color 150ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.cmdk-lib-chip[data-active="true"] { background: #f1f1f1; color: #080808; }
+/* The New badge sits as far from the right edge as from the top (9px). */
+.cmdk-lib-chip:has(.nav-new-badge) { padding-right: 9px; }
+html[data-theme="dark"] .cmdk-lib-chip {
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(251, 251, 251, 0.8);
+  box-shadow:
+    0 1px 1px 0 rgba(0, 0, 0, 0.24),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.04),
+    inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+}
+html[data-theme="dark"] .cmdk-lib-chip[data-active="true"] { background: rgba(255, 255, 255, 0.14); color: #fbfbfb; }
+@media (hover: hover) and (pointer: fine) {
+  .cmdk-lib-chip:hover { background: #f7f7f7; }
+  .cmdk-lib-chip[data-active="true"]:hover { background: #f1f1f1; }
+  html[data-theme="dark"] .cmdk-lib-chip:hover { background: rgba(255, 255, 255, 0.08); }
+  html[data-theme="dark"] .cmdk-lib-chip[data-active="true"]:hover { background: rgba(255, 255, 255, 0.14); }
+}
+/* Count badge after the label: a grey take on the New badge, 9px from the
+   chip's right edge as from its top, like the library page's pills. */
+.cmdk-lib-chip:has(.filter-count) { padding-right: 9px; }
+.cmdk-lib-chip .filter-count {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  margin-left: 6px;
+  padding: 0 6px;
+  border-radius: 50px;
+  background: rgba(0, 0, 0, 0.05);
+  font-size: 11px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(38, 38, 38, 0.55);
+}
+html[data-theme="dark"] .cmdk-lib-chip .filter-count { background: rgba(255, 255, 255, 0.08); color: rgba(251, 251, 251, 0.55); }
+/* With the badges the chips run past the panel, so the row's right edge
+   fades out like the library's narrow-screen strip, and the last chip can
+   scroll fully clear of the fade (14px padding + 22px = 36px). */
+.cmdk-lib-chips {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 36px), transparent);
+}
+.cmdk-lib-chip:last-child { margin-right: 22px; }
+.cmdk-lib-chip:focus-visible { outline: 2px solid var(--text-muted, #6c6c6c); outline-offset: 2px; }
+.cmdk-lib .cmdk-lib-list { max-height: min(60vh, 520px); padding: 0 8px 10px; }
+.cmdk-lib .cmdk-group-label { text-transform: none; letter-spacing: 0; font-size: 12px; }
+.cmdk-lib a.cmdk-item { color: var(--text); text-decoration: none; }
+.cmdk-lib-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 4px; }
+.cmdk-lib .cmdk-lib-item {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 6px;
+  min-height: 0;
+  padding: 6px 6px 8px;
+}
+.cmdk-lib-thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 296 / 260;
+  border-radius: 8px;
+  overflow: hidden;
+  background: var(--stage-bg, #f9f9f9);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.06);
+}
+html[data-theme="dark"] .cmdk-lib-thumb { background: var(--stage-bg, #161616); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.06); }
+.cmdk-lib-thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.cmdk-lib-thumb img.is-dark { display: none; }
+html[data-theme="dark"] .cmdk-lib-thumb img.is-light { display: none; }
+html[data-theme="dark"] .cmdk-lib-thumb img.is-dark { display: block; }
+.cmdk-lib-thumb .card-pro-badge { top: 8px; right: 8px; z-index: 2; }
+.cmdk-lib-thumb iframe.cm-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: 0 0;
+  transition: opacity 200ms ease;
+}
+.cmdk-lib-thumb iframe.cm-frame.is-loaded { opacity: 1; }
+/* Community cards: Skeleton reveal. The placeholder pulses until the preview
+   is fitted, then both cross-fade with a 2px cross-blur (400ms, ease-in-out). */
+.cmdk-skel {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 400ms ease-in-out, filter 400ms ease-in-out;
+}
+.cmdk-skel-stage,
+.cmdk-skel-line {
+  display: block;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.05);
+  animation: cmdk-skel-pulse 1000ms ease-in-out infinite;
+}
+.cmdk-skel-stage { width: 46%; height: 30%; }
+.cmdk-skel-line { width: 56%; height: 10px; margin: 3px 0; border-radius: 4px; }
+html[data-theme="dark"] .cmdk-skel-stage,
+html[data-theme="dark"] .cmdk-skel-line { background: rgba(255, 255, 255, 0.06); }
+@keyframes cmdk-skel-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+.cmdk-lib-live iframe.cm-frame,
+.cmdk-lib-live iframe.cm-frame.is-loaded {
+  opacity: 0;
+  filter: blur(2px);
+  transition: opacity 400ms ease-in-out, filter 400ms ease-in-out;
+}
+.cmdk-lib-live.is-revealed .cmdk-skel { opacity: 0; filter: blur(2px); }
+.cmdk-lib-live.is-revealed .cmdk-skel-stage { animation: none; }
+.cmdk-lib-live.is-revealed iframe.cm-frame.is-loaded { opacity: 1; filter: blur(0); }
+.cmdk-lib-skel { display: flex; width: 100%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .cmdk-skel, .cmdk-lib-live iframe.cm-frame { transition: none !important; }
+  .cmdk-skel-stage, .cmdk-skel-line { animation: none !important; }
+}
+.cmdk-lib-name { padding: 0 2px; font-size: 13px; line-height: 16px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cmdk-lib .cmdk-lib-item:hover, .cmdk-lib .cmdk-lib-item[data-active="true"] { background: rgba(0, 0, 0, 0.01); }
+html[data-theme="dark"] .cmdk-lib .cmdk-lib-item:hover, html[data-theme="dark"] .cmdk-lib .cmdk-lib-item[data-active="true"] { background: rgba(255, 255, 255, 0.01); }
+@media (max-width: 639px) {
+  .cmdk-lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}

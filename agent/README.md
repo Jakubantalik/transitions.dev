@@ -1,5 +1,7 @@
 # transitions-agent
 
+[Website](https://transitions.dev/agent.html) · [Reference for coding agents](https://transitions.dev/llms.txt) · [Live library](https://transitions.dev/library.html) · [Repository](https://github.com/Jakubantalik/transitions.dev) · [Report an issue](https://github.com/Jakubantalik/transitions.dev/issues)
+
 Scan your codebase for missing, janky, or inconsistent UI transitions. Get a motion score (0-100), findings with matching [transitions.dev](https://transitions.dev) recipes, AI-proposed fixes shown as diffs, and an optional pull request. Nothing is ever changed without your explicit confirmation, and nothing is ever pushed to your main branch.
 
 ## Terminal
@@ -25,7 +27,7 @@ The `fix` command sends the affected files to the hosted fix service (your licen
 
 ### What the scan recognizes
 
-The scan reviews a project the way the transitions.dev skill does. It recognizes each UI component the library covers (modals, dropdowns, popovers, tooltips, toasts, drawers, accordions, tabs, toggles, checkboxes, badges, skeletons, and the rest of the 32 free and 11 Pro recipes) from class names, elements, ARIA roles, component names, Tailwind utilities, and Framer Motion props. It reads what each one's motion actually does (open and close timing, easing, scale, travel, exit, animated properties) and compares it with the recipe by usage. Components built from the library's `t-*` hooks are checked against the recipe's tunable defaults.
+The scan reviews a project the way the transitions.dev skill does. It recognizes each UI component the library covers (modals, dropdowns, popovers, tooltips, toasts, drawers, accordions, tabs, toggles, checkboxes, badges, skeletons, and the rest of the 51 free and 15 Pro recipes) from class names, elements, ARIA roles, component names, Tailwind utilities, and Framer Motion props. It reads what each one's motion actually does (open and close timing, easing, scale, travel, exit, animated properties) and compares it with the recipe by usage. Components built from the library's `t-*` hooks are checked against the recipe's tunable defaults.
 
 Findings: `off-scale` (a value off the scale for its usage, with from and to), `recipe-mismatch` (motion built wrong for the component: animates layout, no exit, pops in), `recipe-available` (hand-rolled, the library has a recipe; no score penalty), plus the rules for hover coverage, `transition: all`, slow and hardcoded durations, and reduced motion. `--json` includes the full `components` list.
 

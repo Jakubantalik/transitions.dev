@@ -1,7 +1,7 @@
 {
   "name": "transitions-dev",
-  "version": "0.3.0",
-  "description": "Install transitions.dev UI transitions into your project — CSS, React, and TypeScript. Free transitions work out of the box; Pro recipes and the Pro agent skill unlock after a browser sign-in.",
+  "version": "0.6.0",
+  "description": "Install transitions.dev UI transitions into your project \u2014 CSS, React, and TypeScript. Free transitions work out of the box; Pro recipes and the Pro agent skill unlock after a browser sign-in.",
   "type": "module",
   "bin": {
     "transitions-dev": "bin/transitions-dev.mjs"
@@ -29,5 +29,5 @@
     "url": "git+https://github.com/Jakubantalik/transitions.dev.git",
     "directory": "cli"
   },
-  "homepage": "https://transitions.dev"
+  "homepage": "https://transitions.dev/library.html"
 }

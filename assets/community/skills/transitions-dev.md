@@ -7,7 +7,7 @@ Motion tokens and the 32 library transitions from transitions.dev. Reuse these t
 | Transition | When to use |
 | --- | --- |
 | **Card resize** | Tween a container's width or height when its layout state changes. |
-| **Number pop-in** | Re-enter each digit with a blurred slide when a number updates. |
+| **Number pop-in** | Swap changed digits on a 3D drum with a bounce when a number updates. |
 | **Notification badge** | Slide a small badge onto a trigger and pop the dot. |
 | **Text states swap** | Swap text in place with a blurred up-and-down transition. |
 | **Menu dropdown** | Open an origin-aware dropdown that grows from its trigger. |
@@ -31,16 +31,32 @@ Motion tokens and the 32 library transitions from transitions.dev. Reuse these t
 | **Like button** | Fill a heart with a pop + particle burst on like. |
 | **Learn more hover** | Slide the chevron and spread its arms into an arrow on hover. |
 | **Checkbox check** | Fill the box, then stroke-draw the checkmark. |
-| **Spinning counter** | Spin slot-machine digit reels with vertical motion blur. |
+| **Spinning counter** | Roll digits through the numbers on a 3D drum, landing with a bounce. |
+| **Number subtle change** | Cross-fade changed digits in place, rising or falling with the value. |
 | **Toggle** | Travel the switch thumb with a double-bounce overshoot. |
 | **Thinking states** | Shimmer a status line while it holds, then swap it to the next state. |
 | **Reasoning stream** | Step an agent-reasoning transcript up two lines at a time on a loop. |
 | **Streaming text** | Resolve streamed words one by one through a soft cross-blur. |
 | **Matrix dot loader** | Pulse a 4×4 dot matrix in scan / twinkle / orbit / pulse patterns. |
 | **Banner stacking** | Stack banners like toasts, new ones rise in, older ones push back. |
-| **Text morph** | Keep the letters two labels share and cross-blur only the part that changes, easing its width. |
-| **Text swap soft** | Cross-blur a value into the new one in place, both at once, with no movement. |
-| **Donut chart** | Ring segments with even gaps and rounded corners that morph to new values. |
+| **To-do reorder** | Drag a row to reorder a list, with the rows it passes opening a slot. |
+| **Magnetic slider** | Snap a slider to the nearest stop on release, overshooting slightly. |
+| **Button press and hover** | Dip a button on press and spring it back on release, with a fast hover in and a slower hover out. |
+| **Button loading** | Swap a button label to a spinner and then a check without the button changing width. |
+| **Focus ring** | Show a keyboard-only focus ring that appears and leaves instantly on the control's own edge. |
+| **Floating label** | Lift and shrink an input label on focus or value, and swap the helper line once the value is valid. |
+| **Radio** | Fill the radio circle, then pop the dot in with a small overshoot. |
+| **Drawer / sheet** | Slide a sheet in from its edge and dismiss it with a drag or a flick. |
+| **Progress bar** | Ease a progress fill forward in steps, with a looping sweep for unknown waits. |
+| **Spinner** | Spin a plain ring loader that fades in quickly and leaves even faster. |
+| **Chip add and remove** | Blur chips in and out while the gap beside them opens and folds. |
+| **List row enter and exit** | Open new list rows at the top with a flash, fade and fold removed ones. |
+| **Carousel** | Drag slides with the pointer, then ease to the next one; the active dot stretches. |
+| **Pagination** | Slide one indicator behind the page numbers to the current page. |
+| **File dropzone** | Lift a dropzone on drag over, then fill a file row that ends in a check. |
+| **Rating stars** | Pop newly filled rating stars in order, with a small burst on the last one. |
+| **Copy to clipboard** | Cross-blur a copy icon into a check while the tooltip eases to Copied. |
+| **Table sort reorder** | Glide table rows to their new order on sort with a FLIP translate. |
 
 ## Decision rules
 
@@ -51,12 +67,11 @@ When the user asks for a transition, match against the visible UI element first,
 - **Surface that slides into a region of the page** → panel reveal.
 - **Two screens, list ↔ detail or step 1 ↔ step 2** → page side-by-side.
 - **Element changes width or height** → card resize.
-- **A label changes in place and the old and new text share letters at the start or end** (Copy code to Copied, Follow to Following) → text morph.
-- **Element's text content changes in place and the texts share nothing** (Processing to Done) → text states swap.
-- **Values update in place because the data behind a view changed** (a chart's period, a currency, a unit) → text swap soft for every value that changed.
-- **A donut or ring chart** → donut chart (even gaps, the smallest corner radius, morphs when its data changes).
+- **Element's text content changes in place** → text states swap.
 - **Two icons in the same slot** → icon swap.
-- **A number updates** → number pop-in.
+- **A number updates and the change should be noticed** → number pop-in.
+- **A number updates often and should stay quiet** (live stats, dashboards, tickers) → number subtle change.
+- **A number change is an event** (points, rewards, milestones) → spinning counter.
 - **Confirmation / success / "done" moment** (checkmark, payment processed, file uploaded) → success check.
 - **Hovering an item in a horizontal stack** (avatars, chips, segmented buttons, tag pills) → avatar group hover.
 - **Form validation error / "this is wrong" feedback** (invalid field, wrong PIN, duplicate name) → error state shake.
@@ -69,13 +84,22 @@ When the user asks for a transition, match against the visible UI element first,
 - **Card / tile that should react in 3D to the pointer on hover** (product card, cover art, membership card, with or without a light glare) → card hover tilt.
 - **Circular trigger that becomes the surface it opens** (+ FAB grows into a menu / panel, compose button expands) → plus → menu morph. If the surface is a *separate* popover that merely grows from the trigger, use menu dropdown instead.
 - **Header with a collapsible body that grows / shrinks in height** (settings group, FAQ, filter section, "show more", disclosure) → accordion expand.
+- **Any button that should feel pressable** (primary, secondary, icon button) → button press and hover. **A button that waits on async work** (Save, Submit) → button loading; pair with the press recipe.
+- **Keyboard focus on any control** → focus ring (keyboard only, never animated).
+- **Text input with a label inside the field** → floating label.
+- **Mutually exclusive options** → radio. **Several selectable tags with add / remove** → chip add and remove.
+- **Surface that slides in from a screen edge and can be dragged away** (bottom sheet, side drawer) → drawer / sheet. Use panel reveal for a region of the page that is not an overlay.
+- **Known progress** (uploads, steps) → progress bar. **Unknown short wait** → spinner, with a show delay and minimum show time.
+- **Rows added to or removed from a list or table** → list row enter and exit. **Rows reordered by a column sort** → table sort reorder. **Rows reordered by drag** → to-do reorder.
+- **Horizontally paged slides** → carousel. **Numbered pages** → pagination.
+- **File upload area** → file dropzone. **Star score input** → rating stars. **Copy a value with confirmation** → copy to clipboard.
 - **No clear match** → fall back to `transitions reveal` and let the user pick. Don't guess.
 
 If two transitions could fit, prefer the lower-overhead one (card resize over panel reveal, dropdown over modal, success check over a full modal celebration) unless the design clearly calls for the heavier surface. The success check is animation-only, if you also need to swap from a spinner to the check, pair it with **icon swap**.
 
 ## Motion tokens
 
-The shared motion scale behind the thirty-two transitions, the same tokens the [transitions.dev](https://transitions.dev) Motion tokens tab exposes. They ship at the top of [`_root.css`](./_root.css), so once it's imported you can reference any of them as `var(--…)` (e.g. `transition: transform var(--duration-fast) var(--ease-smooth-out)`).
+The shared motion scale behind the thirty-six transitions, the same tokens the [transitions.dev](https://transitions.dev) Motion tokens tab exposes. They ship at the top of [`_root.css`](./_root.css), so once it's imported you can reference any of them as `var(--…)` (e.g. `transition: transform var(--duration-fast) var(--ease-smooth-out)`).
 
 `transitions refine` maps each existing value to a usage below, then suggests the token to reference. Match on **usage**, not on the raw number, a 300ms modal close still maps to `--duration-quick` (150ms).
 

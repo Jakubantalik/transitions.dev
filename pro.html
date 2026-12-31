@@ -359,14 +359,18 @@
       --p8-fade-ease: cubic-bezier(0.22, 1, 0.36, 1);
 
       /* P9 — Number pop-in */
-      --p9-dur: 500ms;
-      --p9-distance: 8px;
-      --p9-stagger: 70ms;
-      --p9-blur: 2px;
-      --p9-bounce: 1.45;
-      --p9-ease: cubic-bezier(0.34, 1.45, 0.64, 1);
-      --p9-dir-x: 0;
-      --p9-dir-y: 1;
+      /* Number pop-in (the library's Pop): distances in em, blur on a curve
+         of the font size, so the 36px prices and small credit counts match. */
+      --p9-dur: 600ms;
+      --p9-exit-dur: 155ms;
+      --p9-enter-delay: 50ms;
+      --p9-stagger: 40ms;
+      --p9-distance: 0.52em;
+      --p9-exit-distance: 0.52em;
+      --p9-blur: max(0.067em, 0.171em - 2.1px);
+      --p9-lift: 0.125em;
+      --p9-start-scale: 0.7;
+      --p9-peak: 1.03;
 
       /* P10 — Success check (appear / disappear).
          Entry composes 5 sub-transitions in parallel (fade, rotate,
@@ -2377,53 +2381,69 @@
       user-select: none;
       position: relative;
     }
-    .p9-char {
-      display: inline-block;
-      transform: translateY(0);
-      opacity: 1;
-      will-change: transform, opacity;
-    }
+    .p9-slot { position: relative; display: inline-block; }
+    .p9-old { position: absolute; inset: 0; text-align: center; pointer-events: none; }
+    .p9-char { display: inline-block; will-change: transform, opacity, filter; }
     .p9-number.is-animating .p9-char {
-      animation: p9-pop-in var(--p9-dur) var(--p9-ease) both;
+      animation: p9-pop-in var(--p9-dur) linear both;
+      animation-delay: calc(var(--p9-stagger) * var(--digit-i, 0) + var(--p9-enter-delay));
     }
-    .p9-number.is-animating .p9-char[data-stagger="1"] { animation-delay: var(--p9-stagger); }
-    .p9-number.is-animating .p9-char[data-stagger="2"] { animation-delay: calc(var(--p9-stagger) * 2); }
-
-    .p9-number .p9-ghost {
-      position: absolute;
-      inset: 0;
-      display: inline-flex;
-      align-items: baseline;
-      pointer-events: none;
+    .p9-number.is-animating .p9-old {
+      animation: p9-pop-out var(--p9-exit-dur) linear both;
+      animation-delay: calc(var(--p9-stagger) * var(--digit-i, 0));
     }
-    .p9-number .p9-ghost .p9-char {
-      animation: p9-pop-out var(--p9-dur) var(--p9-ease) both;
-    }
-    .p9-number .p9-ghost .p9-char[data-stagger="1"] { animation-delay: var(--p9-stagger); }
-    .p9-number .p9-ghost .p9-char[data-stagger="2"] { animation-delay: calc(var(--p9-stagger) * 2); }
+    .p9-number.is-animating [data-stagger="1"] { --digit-i: 1; }
+    .p9-number.is-animating [data-stagger="2"] { --digit-i: 2; }
+    /* Digits that did not change (the leading ones the old and new number
+       share) stay still; only the digits that changed swap. */
+    .p9-number.is-animating .p9-char[data-same] { animation: none; }
 
     @keyframes p9-pop-in {
-      0%   {
-        transform: translate(
-          calc(var(--p9-distance) * var(--p9-dir-x)),
-          calc(var(--p9-distance) * var(--p9-dir-y))
-        );
-        opacity: 0;
-        filter: blur(var(--p9-blur));
-      }
-      100% { transform: translate(0, 0); opacity: 1; filter: blur(0); }
+      0% { transform: translateY(calc(var(--p9-distance) * 1 + var(--p9-lift) * 0)) scale(var(--p9-start-scale)); opacity: 0; filter: blur(calc(var(--p9-blur) * 1)); }
+      5% { transform: translateY(calc(var(--p9-distance) * 0.941 + var(--p9-lift) * 0.216)) scale(var(--p9-start-scale)); opacity: 0.059; filter: blur(calc(var(--p9-blur) * 1)); }
+      10% { transform: translateY(calc(var(--p9-distance) * 0.755 + var(--p9-lift) * 0.648)) scale(var(--p9-start-scale)); opacity: 0.245; filter: blur(calc(var(--p9-blur) * 1)); }
+      15% { transform: translateY(calc(var(--p9-distance) * 0.475 + var(--p9-lift) * 0.972)) scale(var(--p9-start-scale)); opacity: 0.525; filter: blur(calc(var(--p9-blur) * 1)); }
+      20% { transform: translateY(calc(var(--p9-distance) * 0.206 + var(--p9-lift) * 0.792)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.792)); opacity: 0.794; filter: blur(calc(var(--p9-blur) * 0.9)); }
+      25% { transform: translateY(calc(var(--p9-distance) * 0.041 + var(--p9-lift) * 0.392)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.392)); opacity: 0.959; filter: blur(calc(var(--p9-blur) * 0.75)); }
+      30% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0.033)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.033)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.6)); }
+      35% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * -0.194)) scale(calc(1 + (var(--p9-peak) - 1) * 0.711)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.45)); }
+      40% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * -0.272)) scale(calc(1 + (var(--p9-peak) - 1) * 0.997)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.3)); }
+      45% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * -0.238)) scale(calc(1 + (var(--p9-peak) - 1) * 0.87)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.15)); }
+      50% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * -0.146)) scale(calc(1 + (var(--p9-peak) - 1) * 0.535)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      55% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * -0.05)) scale(calc(1 + (var(--p9-peak) - 1) * 0.183)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      60% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0.019)) scale(calc(1 + (var(--p9-peak) - 1) * -0.069)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      65% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0.05)) scale(calc(1 + (var(--p9-peak) - 1) * -0.185)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      70% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0.051)) scale(calc(1 + (var(--p9-peak) - 1) * -0.187)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      75% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0.035)) scale(calc(1 + (var(--p9-peak) - 1) * -0.128)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      80% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0.016)) scale(calc(1 + (var(--p9-peak) - 1) * -0.057)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      85% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0.002)) scale(calc(1 + (var(--p9-peak) - 1) * -0.007)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      90% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * -0.004)) scale(calc(1 + (var(--p9-peak) - 1) * 0.013)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      95% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * -0.003)) scale(calc(1 + (var(--p9-peak) - 1) * 0.011)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      100% { transform: translateY(calc(var(--p9-distance) * 0 + var(--p9-lift) * 0)) scale(1); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
     }
     @keyframes p9-pop-out {
-      0%   { transform: translate(0, 0); opacity: 1; filter: blur(0); }
-      100% {
-        transform: translate(
-          calc(var(--p9-distance) * var(--p9-dir-x) * -1),
-          calc(var(--p9-distance) * var(--p9-dir-y) * -1)
-        );
-        opacity: 0;
-        filter: blur(var(--p9-blur));
-      }
+      0% { transform: translateY(calc(var(--p9-exit-distance) * 0)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0)); }
+      10% { transform: translateY(calc(var(--p9-exit-distance) * -0.009)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.009)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.009)); }
+      20% { transform: translateY(calc(var(--p9-exit-distance) * -0.042)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.042)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.042)); }
+      30% { transform: translateY(calc(var(--p9-exit-distance) * -0.112)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.112)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.112)); }
+      40% { transform: translateY(calc(var(--p9-exit-distance) * -0.252)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.252)); opacity: 1; filter: blur(calc(var(--p9-blur) * 0.252)); }
+      50% { transform: translateY(calc(var(--p9-exit-distance) * -0.5)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.5)); opacity: 0.833; filter: blur(calc(var(--p9-blur) * 0.5)); }
+      60% { transform: translateY(calc(var(--p9-exit-distance) * -0.748)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.748)); opacity: 0.42; filter: blur(calc(var(--p9-blur) * 0.748)); }
+      70% { transform: translateY(calc(var(--p9-exit-distance) * -0.888)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.888)); opacity: 0.187; filter: blur(calc(var(--p9-blur) * 0.888)); }
+      80% { transform: translateY(calc(var(--p9-exit-distance) * -0.958)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.958)); opacity: 0.069; filter: blur(calc(var(--p9-blur) * 0.958)); }
+      90% { transform: translateY(calc(var(--p9-exit-distance) * -0.991)) scale(calc(1 + (var(--p9-start-scale) - 1) * 0.991)); opacity: 0.015; filter: blur(calc(var(--p9-blur) * 0.991)); }
+      100% { transform: translateY(calc(var(--p9-exit-distance) * -1)) scale(calc(1 + (var(--p9-start-scale) - 1) * 1)); opacity: 0; filter: blur(calc(var(--p9-blur) * 1)); }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      .p9-number .p9-char { animation: none !important; }
+      .p9-number .p9-old { display: none; }
+    }
+    /* A digit that is gone (the number got shorter) leaves from where it
+       was: its slot takes no width and the old digit, still on the text
+       baseline, hangs off its left edge. */
+    .p9-slot.is-gone { width: 0; white-space: nowrap; }
+    .p9-slot.is-gone .p9-old { position: static; display: inline-block; }
 
     /* ─── Prototype 10 — Success check appear / disappear ────── */
     /* Geometry mirrors Figma node 358:786: 48×48 disc made by the
@@ -4269,9 +4289,8 @@
       width: 100%;
     }
     .pro-price-grid .pro-price-card { width: auto; }
-    /* Cards stretch to the tallest sibling; the CTA pins to the bottom so
-       all three buttons sit on one line. */
-    .pro-price-grid .pro-price-cta { margin-top: auto; }
+    /* Cards stretch to the tallest sibling; the CTA sits under the plan
+       pills, above the features, so it shows without scrolling the list. */
     /* "New" badge on the Business card (Figma 1673:35894): a light pill
        with a hairline ring, the label filled with the Figma wash and
        animated with the agent title's colour drift and hue turn
@@ -4426,8 +4445,7 @@
     .plan-credits svg { width: 16px; height: 16px; flex: none; }
     .plan-credits-label { display: inline-flex; align-items: baseline; white-space: pre; }
     .plan-credits .p9-number { font: inherit; color: inherit; }
-    .plan-credits .p9-digits { position: relative; display: inline-flex; align-items: baseline; clip-path: inset(-8px 0 -8px 0); }
-    .plan-credits .p9-digits .p9-ghost { inset: auto; left: 0; top: 0; }
+    .plan-credits .p9-digits { position: relative; display: inline-flex; align-items: baseline; }
     /* The credit menus are the 3-dot menu (tl-menu + t-dropdown), opening
        down from the pill's left edge. */
     .plan-credits-menu.tl-menu { left: 0; right: auto; width: auto; min-width: 220px; transform-origin: top left; z-index: 40; }
@@ -4662,19 +4680,12 @@
       display: inline-flex;
       align-items: baseline;
     }
-    /* Natural-width ghost pinned to the start, so old digits pop out
-       from their real positions instead of being stretched to fill the
-       new (wider/narrower) wrapper box. */
-    .pro-price-value .p9-digits .p9-ghost {
-      inset: auto;
-      left: 0;
-      top: 0;
-    }
     .pro-price-seat { font-size: 13px; line-height: 18px; color: var(--text-muted); }
     /* Figma node 2361:84310 — hairline fades in from the left edge,
        peaks at center, fades out to the right (not a flat rule). */
-    /* 36px below the plan pills: the card's 24px gap plus 12px. */
-    .pro-feature-list { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+    .pro-feature-link { color: inherit; text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 35%, transparent); }
+    .pro-feature-link:hover { text-decoration-color: currentColor; }
+    .pro-feature-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
     /* Balanced wrapping: two-line features break at even widths instead of
        leaving a one-word orphan on the second line. */
     .pro-feature { display: flex; align-items: center; gap: 8px; font-size: 13px; line-height: 20px; color: var(--text); text-wrap: balance; }
@@ -4725,6 +4736,13 @@
     }
     html[data-theme="dark"] .pro-price-cta:hover { background: #e8e8e8; }
     html[data-theme="dark"] .pro-price-cta:active { background: #d8d8d8; }
+    /* Free is the quiet option: the site's secondary button (.skill-btn--secondary). */
+    .pro-price-cta.pro-price-cta--secondary { background: #f5f5f5; color: #17181c; box-shadow: none; }
+    .pro-price-cta.pro-price-cta--secondary:hover { background: #ececec; }
+    .pro-price-cta.pro-price-cta--secondary:active { background: #e0e0e0; }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary { background: rgba(255, 255, 255, 0.08); color: #ededed; }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary:hover { background: rgba(255, 255, 255, 0.12); }
+    html[data-theme="dark"] .pro-price-cta.pro-price-cta--secondary:active { background: rgba(255, 255, 255, 0.14); }
 
     /* ── Purchasing-power-parity bar (Figma 2361:84298) — an informational gray
           bar below the pricing card; the discount auto-applies at checkout. ─── */
@@ -5435,6 +5453,8 @@
   <!-- Analytics: GoatCounter (privacy-friendly, no cookies). -->
   <script data-goatcounter="https://jakub.goatcounter.com/count"
           async src="//gc.zgo.at/count.js"></script>
+  <!-- Analytics: PostHog web analytics, page views only, no cookies (assets/posthog.js). -->
+  <script src="/assets/posthog.js" async></script>
   <style>
     /* Five nav pills: between the phone breakpoint and ~820px the top bar
        drops the wordmark beside the mark so the pills clear the right
@@ -5463,6 +5483,7 @@
     }
   </style>
   <link rel="stylesheet" href="assets/nav-products.css?v=15" />
+  <link rel="stylesheet" href="assets/cmdk-search.css?v=5" />
 </head>
 <body>
   <a href="#main" class="skip-link">Skip to content</a>
@@ -5487,7 +5508,8 @@
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/library.html"><span class="nav-products-name">Library</span><span class="nav-products-hint">Production-ready UI transitions</span></a>
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/builder.html"><span class="nav-products-name">Builder</span><span class="nav-products-hint">Build components with the AI agent</span></a>
               <a class="tl-menu-item nav-products-item" role="menuitem" href="/agent.html"><span class="nav-products-name">Motion Agent</span><span class="nav-products-hint">Find and fix janky motion in your app</span></a>
-              <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html"><span class="nav-products-name">Motion Skill</span><span class="nav-products-hint">Teach your coding agent the transitions</span></a>
+              <a class="tl-menu-item nav-products-item" role="menuitem" href="/skill.html"><span class="nav-products-name">Motion skills</span><span class="nav-products-hint">Teach your coding agent the transitions</span></a>
+              <a class="tl-menu-item nav-products-item" role="menuitem" href="/mcp.html"><span class="nav-products-name">MCP</span><span class="nav-products-hint">The Builder&#39;s agent in your coding agent</span></a>
             </div>
           </div>
           <a class="nav-pill" href="/community.html" data-nav="community">Community</a>
@@ -5619,10 +5641,11 @@
           <li><a class="mobile-menu-link mobile-menu-link--1" href="/library.html">Library</a></li>
           <li><a class="mobile-menu-link mobile-menu-link--2" href="/builder.html">Builder</a></li>
           <li><a class="mobile-menu-link mobile-menu-link--3" href="/agent.html">Motion Agent</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--4" href="/skill.html">Motion Skill</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--5" href="/community.html">Community</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--6" href="/detail.html?doc=introduction">Docs</a></li>
-          <li><a class="mobile-menu-link mobile-menu-link--7 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--4" href="/skill.html">Motion skills</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--5" href="/mcp.html">MCP</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--6" href="/community.html">Community</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--7" href="/detail.html?doc=introduction">Docs</a></li>
+          <li><a class="mobile-menu-link mobile-menu-link--8 mobile-menu-link--pro" href="/pro.html">Get Pro</a></li>
         </ul>
         <button type="button" class="mobile-menu-cta" id="mobile-signin">Sign in</button>
       </nav>
@@ -5631,7 +5654,7 @@
     <header class="header">
       <h1 class="title">Pricing</h1>
       <p class="subtitle">
-        43+ production-ready transitions, the <a href="/skill.html">Pro skill</a> for your agent,
+        66 production-ready transitions, the <a href="/skill.html">Pro skill</a> for your agent,
         the <a href="/builder.html">Builder</a> that makes components with AI credits every month,
         and the <a href="/agent.html">Transitions Motion Agent</a> that scans your app and fixes its motion.
       </p>
@@ -5697,6 +5720,7 @@
               <button type="button" class="plan-pill" data-cmp="agent">Free Motion Agent</button>
             </div>
           </div>
+          <a class="pro-price-cta pro-price-cta--secondary" href="#" data-plan="free">Start free</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Core transitions library with copy-ready snippets</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Free Transitions skill for Claude Code, Cursor and Codex</li>
@@ -5704,7 +5728,6 @@
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Free Motion Agent for personal use</span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Builder with 100 AI credits/mo to build and remix components<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="What are Builder credits?" aria-describedby="tip-builder-1">i</button><span class="cmp-tip" id="tip-builder-1" role="tooltip">About 5 new components or edits a month (about 20 credits each).</span></span></span></li>
           </ul>
-          <a class="pro-price-cta" href="#" data-plan="free">Start free</a>
         </div>
 
         <div class="pro-price-card" data-plan-card="solo">
@@ -5728,17 +5751,17 @@
               <button type="button" class="plan-pill" data-cmp="agent">Free Motion Agent</button>
             </div>
           </div>
+          <a class="pro-price-cta" href="#" data-plan="solo">Get Pro</a>
           <ul class="pro-feature-list">
-            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>License for solo builders and freelancers</li>
-            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>43+ production-ready transitions ready for React, Next.js, Typescript</li>
+            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Solo and freelance license</li>
+            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>66 production-ready transitions ready for React, Next.js, Typescript</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Pro Transitions skill with React, Next.js, Typescript compatibility</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Free Motion Agent included<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="What is the free Agent?" aria-describedby="tip-free-agent-2">i</button><span class="cmp-tip" id="tip-free-agent-2" role="tooltip">Unlimited scans, a score on every pull request, and 10 polish fixes a month.</span></span></span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Builder with <span data-credits-text>600</span> AI credits<span data-credits-per data-monthly="/mo" data-once=" once">/mo</span>, private drafts and publishing<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="What are Builder credits?" aria-describedby="tip-builder-2">i</button><span class="cmp-tip" id="tip-builder-2" role="tooltip">About <span data-tip-sonnet>30</span> builds or edits with Sonnet (about 20 credits each), or <span data-tip-opus>6</span> with Opus (about 100).</span></span></span></li>
-            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Transitions UI in Claude Code, Codex and Cursor</li>
+            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span>Builder <a class="pro-feature-link" href="/mcp.html">MCP</a> for Claude Code, Codex and Cursor</span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Every future transition, free</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Commercial license, unlimited projects</li>
           </ul>
-          <a class="pro-price-cta" href="#" data-plan="solo">Get Pro</a>
         </div>
 
         <div class="pro-price-card" data-plan-card="team">
@@ -5762,18 +5785,17 @@
               <button type="button" class="plan-pill plan-pill--accent" data-cmp="agent">Full Motion Agent</button>
             </div>
           </div>
+          <a class="pro-price-cta" href="#" data-plan="team">Get Business</a>
           <ul class="pro-feature-list">
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>License for companies and teams</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Everything in Pro, for 5 seats, +$<span data-seat-price>12</span>/mo per extra seat</span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Full Motion Agent included: 200 hosted fixes/mo<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="What is the full Agent?" aria-describedby="tip-full-agent">i</button><span class="cmp-tip" id="tip-full-agent" role="tooltip">200 fixes a month, polish and revamp modes, and fix pull requests from CI.</span></span></span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Polish + revamp modes, grounded in the Pro recipes</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span class="pro-feature-text">Builder with <span data-credits-text>900</span> AI credits/mo for every seat<span class="cmp-info"><button type="button" class="cmp-info-btn" aria-label="What are Builder credits?" aria-describedby="tip-builder-3">i</button><span class="cmp-tip" id="tip-builder-3" role="tooltip">Per seat: about <span data-tip-sonnet>45</span> builds or edits with Sonnet (about 20 credits each), or <span data-tip-opus>9</span> with Opus (about 100).</span></span></span></li>
-            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Transitions UI in Claude Code, Codex and Cursor</li>
-            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>GitHub Action with pull-request motion gate</li>
+            <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span><span>Builder <a class="pro-feature-link" href="/mcp.html">MCP</a> for Claude Code, Codex and Cursor</span></li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Commercial license for the whole team</li>
             <li class="pro-feature"><span class="pro-feature-check" aria-hidden="true"><svg viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span>Priority support</li>
           </ul>
-          <a class="pro-price-cta" href="#" data-plan="team">Get Business</a>
         </div>
 
       </div>
@@ -5827,7 +5849,7 @@
         <div data-cmp-panel="library">
           <table class="plan-cmp">
             <tr><th></th><th>Free library</th><th>Pro library</th></tr>
-            <tr><td>Transitions</td><td>Core set</td><td>All 43+</td></tr>
+            <tr><td>Transitions</td><td>Core set</td><td>All 66</td></tr>
             <tr><td>Pro transitions, like Gooey plus menu and Smoky dissolve</td><td class="cmp-no">&#8212;</td><td class="cmp-yes"><span class="cmp-check" role="img" aria-label="Included"><svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span></td></tr>
             <tr><td>Code</td><td>Copy-ready snippets</td><td>CSS, React and TypeScript recipes</td></tr>
             <tr><td>Remix in the Builder</td><td>Core set</td><td>Every transition</td></tr>
@@ -5839,7 +5861,7 @@
         <div data-cmp-panel="skill">
           <table class="plan-cmp">
             <tr><th></th><th>Free skill</th><th>Pro skill</th></tr>
-            <tr><td>Transitions included</td><td>Core set</td><td>All 43+</td></tr>
+            <tr><td>Transitions included</td><td>Core set</td><td>All 66</td></tr>
             <tr><td>Variants</td><td>CSS</td><td>CSS + React + TypeScript</td></tr>
             <tr><td>Every future transition</td><td class="cmp-no">&#8212;</td><td class="cmp-yes"><span class="cmp-check" role="img" aria-label="Included"><svg viewBox="0 0 10 10" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 5L4 7L8 3" /></svg></span></td></tr>
             <tr><td>Works with</td><td colspan="2">Claude Code, Cursor and Codex</td></tr>
@@ -5860,9 +5882,9 @@
       <div class="pro-customers-row">
         <img class="pro-customer-logo" src="assets/customers/higgsfield.png" alt="Higgsfield" style="--logo-h: 26px" loading="lazy" decoding="async" />
         <img class="pro-customer-logo" src="assets/customers/expedia-group.svg" alt="Expedia Group" style="--logo-h: 24px" loading="lazy" decoding="async">
-        <img class="pro-customer-logo" src="assets/customers/mercado-libre.png" alt="Mercado Libre" style="--logo-h: 34px" loading="lazy" decoding="async" />
+        <img class="pro-customer-logo" src="assets/customers/google.svg" alt="Google" style="--logo-h: 29px" loading="lazy" decoding="async" />
         <img class="pro-customer-logo" src="assets/customers/cathay-hospital.png" alt="Cathay General Hospital" style="--logo-h: 34px" loading="lazy" decoding="async" />
-        <img class="pro-customer-logo" src="assets/customers/asu.svg" alt="Arizona State University" style="--logo-h: 24px" loading="lazy" decoding="async" />
+        <img class="pro-customer-logo" src="assets/customers/xtb.svg" alt="XTB" style="--logo-h: 23.8px" loading="lazy" decoding="async" />
       </div>
     </section>
 
@@ -5918,7 +5940,7 @@
       <div class="pro-bento">
         <div class="pro-bento-card pro-bento-card--tall">
           <h3 class="pro-bento-title">Full library access</h3>
-          <p class="pro-bento-desc">43+ polished transitions <span class="dim">ready to drop into any project: modals, dropdowns, panels, badges, and more. Every one includes React and TypeScript snippets, in the Skill and the npm package.</span></p>
+          <p class="pro-bento-desc">66 polished transitions <span class="dim">ready to drop into any project: modals, dropdowns, panels, badges, and more. Every one includes React and TypeScript snippets, in the Skill and the npm package.</span></p>
           <!-- Live mini-cards (Figma 2332:3194): each is a real homepage
                card scaled 0.709×, meta text removed so the stage sits
                with an equal 12px pad on every side. Card stack fully
@@ -6035,7 +6057,7 @@ description: Production-ready CSS
             <span class="t-acc-chevron" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4 6.5L8 10.5L12 6.5" /></svg></span>
           </button>
           <div class="t-acc-panel"><div class="t-acc-panel-inner">
-            <p>Transitions Pro is a collection of the most essential UI transitions for web apps: 43+ polished, production-ready recipes, each with React and TypeScript variants. Copy and paste the CSS into any project, or let your AI agent apply them through the Pro skill. It also unlocks the Refine tool wired to the Pro recipes.</p>
+            <p>Transitions Pro is a collection of the most essential UI transitions for web apps: 66 polished, production-ready recipes, each with React and TypeScript variants. Copy and paste the CSS into any project, or let your AI agent apply them through the Pro skill. It also unlocks the Refine tool wired to the Pro recipes.</p>
             <p>For teams there is <strong>Business</strong>: $59/mo for 5 Pro seats in one organization, plus the Full Transitions Motion Agent. It scans and fixes your motion with 200 hosted fixes a month, in both polish and revamp modes, and can gate pull requests on GitHub.</p>
           </div></div>
         </div>
@@ -6104,7 +6126,7 @@ description: Production-ready CSS
             </span>
             <span class="brand-word"><span class="brand-word-strong">Transitions</span><span class="brand-word-dim">.dev</span></span>
           </a>
-          <p class="footer-tagline">Better UI motion and craft start here.</p>
+          <p class="footer-tagline">UI motion for coding agents.</p>
         </div>
         <nav class="footer-cols" aria-label="Footer">
           <div class="footer-col">
@@ -6525,141 +6547,8 @@ description: Production-ready CSS
         "Input clear with dissolve", "Skeleton loader and reveal", "Texts reveal", "Tabs sliding",
         "Shimmer text", "Tooltip open/close", "3D tilt", "Dropdown menu morph", "Accordion"
       ];
-      var CMD_ITEMS = [
-        { group: "Pages", label: "Home", hint: "Transitions.dev", href: "/", ic: "grid" },
-        { group: "Pages", label: "Library", hint: "Every transition, filterable", href: "/library.html", ic: "grid" },
-        { group: "Pages", label: "Community", hint: "Components built by the community", href: "/community.html", ic: "grid" },
-        { group: "Pages", label: "Builder", hint: "Build a component with the AI agent", href: "/builder.html", ic: "wand" },
-        { group: "Pages", label: "Projects", hint: "Your saved and published components", href: "/projects.html", ic: "grid" },
-        { group: "Pages", label: "Studio", hint: "Build or remix a component", href: "/studio.html", ic: "wand" },
-        { group: "Pages", label: "Docs", hint: "Introduction, installation, accessibility", href: "/detail.html?doc=introduction", ic: "spark" },
-        { group: "Pages", label: "Motion Skill", hint: "Agent skill", href: "/skill.html", ic: "spark" },
-        { group: "Pages", label: "Transitions Pro", hint: "Pricing", href: "/pro.html", ic: "pro" }
-      ].concat(TRANSITION_NAMES.map(function (n) {
-        var slug = n.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-        return { group: "Transitions", label: n, hint: "Transition", href: "detail.html?t=" + slug, ic: "motion" };
-      })).concat([
-        { group: "Actions", label: "Get Pro access", href: "mailto:jakubja@gmail.com?subject=Transitions%20Pro%20access", ic: "pro" },
-        { group: "Actions", label: "View on GitHub", href: "https://github.com/Jakubantalik/transitions.dev", ext: true, ic: "github" },
-        { group: "Actions", label: "Contact support", href: "mailto:jakubja@gmail.com", ic: "mail" },
-        { group: "Actions", label: "Toggle dark mode", action: "theme", ic: "moon" }
-      ]);
-      var CMD_IC = {
-        grid: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.33333 8L7.76149 11.2141C7.84894 11.2578 7.89267 11.2797 7.93853 11.2883C7.97916 11.2959 8.02084 11.2959 8.06147 11.2883C8.10733 11.2797 8.15106 11.2578 8.23851 11.2141L14.6667 8M1.33333 11.3333L7.76149 14.5474C7.84894 14.5911 7.89267 14.613 7.93853 14.6216C7.97916 14.6292 8.02084 14.6292 8.06147 14.6216C8.10733 14.613 8.15106 14.5911 8.23851 14.5474L14.6667 11.3333M7.76149 7.88074L2.76442 5.38221C2.30381 5.1519 2.07351 5.03675 1.9996 4.88093C1.93529 4.74533 1.93529 4.58801 1.9996 4.4524C2.07351 4.29658 2.30381 4.18143 2.76442 3.95112L7.76149 1.45259C7.84894 1.40886 7.89267 1.387 7.93853 1.37839C7.97916 1.37077 8.02084 1.37077 8.06147 1.37839C8.10733 1.387 8.15106 1.40886 8.23851 1.45259L13.2356 3.95112C13.6962 4.18143 13.9265 4.29658 14.0004 4.4524C14.0647 4.58801 14.0647 4.74533 14.0004 4.88093C13.9265 5.03675 13.6962 5.1519 13.2356 5.38221L8.23851 7.88074C8.15106 7.92447 8.10733 7.94633 8.06147 7.95494C8.02084 7.96256 7.97916 7.96256 7.93853 7.95494C7.89267 7.94633 7.84894 7.92447 7.76149 7.88074Z"/></svg>',
-        spark: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M11.196 8.86766L11.5622 8.77611C12.4742 8.54812 12.9302 8.43412 13.0364 8.25291C13.128 8.09674 13.128 7.90326 13.0364 7.74709C12.9302 7.56588 12.4742 7.45188 11.5622 7.22389L11.196 7.13233C10.5188 6.96302 10.1801 6.87837 9.90461 6.70206C9.66088 6.5461 9.4539 6.33912 9.29794 6.09539C9.12163 5.81985 9.03697 5.48123 8.86766 4.80399L8.77611 4.43779C8.54812 3.52581 8.43412 3.06982 8.25291 2.96357C8.09674 2.87199 7.90326 2.87199 7.74709 2.96357C7.56588 3.06982 7.45188 3.52581 7.22389 4.43779L7.13233 4.80399C6.96302 5.48123 6.87837 5.81985 6.70206 6.09539C6.5461 6.33912 6.33912 6.5461 6.09539 6.70206C5.81985 6.87837 5.48123 6.96303 4.80399 7.13233L4.43779 7.22389C3.52581 7.45188 3.06982 7.56588 2.96357 7.74709C2.87199 7.90326 2.87199 8.09674 2.96357 8.25291C3.06982 8.43412 3.52581 8.54812 4.43779 8.77611L4.80399 8.86766C5.48123 9.03697 5.81985 9.12163 6.09539 9.29794C6.33912 9.4539 6.5461 9.66088 6.70206 9.90461C6.87837 10.1801 6.96303 10.5188 7.13233 11.196L7.22389 11.5622C7.45188 12.4742 7.56588 12.9302 7.74709 13.0364C7.90326 13.128 8.09674 13.128 8.25291 13.0364C8.43412 12.9302 8.54812 12.4742 8.77611 11.5622L8.86766 11.196C9.03697 10.5188 9.12163 10.1801 9.29794 9.90461C9.4539 9.66088 9.66088 9.4539 9.90461 9.29794C10.1801 9.12163 10.5188 9.03697 11.196 8.86766Z"/></svg>',
-        wand: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8.66667 9.33333L6.66667 7.33333M10.0069 2.33333V1.33333M12.6331 3.37377L13.3402 2.66667M12.6331 8.66667L13.3402 9.37377M7.34023 3.37377L6.63313 2.66667M13.6736 6H14.6736M4.08758 13.9124L10.2458 7.75425C10.5098 7.49024 10.6418 7.35823 10.6912 7.20601C10.7347 7.07212 10.7347 6.92788 10.6912 6.79399C10.6418 6.64177 10.5098 6.50976 10.2458 6.24575L9.75425 5.75425C9.49024 5.49024 9.35823 5.35823 9.20601 5.30877C9.07212 5.26527 8.92788 5.26527 8.79399 5.30877C8.64177 5.35823 8.50976 5.49024 8.24575 5.75425L2.08758 11.9124C1.82357 12.1764 1.69156 12.3084 1.6421 12.4607C1.5986 12.5946 1.5986 12.7388 1.6421 12.8727C1.69156 13.0249 1.82357 13.1569 2.08758 13.4209L2.57909 13.9124C2.8431 14.1764 2.9751 14.3084 3.12732 14.3579C3.26122 14.4014 3.40545 14.4014 3.53934 14.3579C3.69156 14.3084 3.82357 14.1764 4.08758 13.9124Z"/></svg>',
-        pro: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7.52176 2.3022C7.67541 1.99091 7.75224 1.83526 7.85654 1.78553C7.94729 1.74227 8.05271 1.74227 8.14346 1.78553C8.24776 1.83526 8.32459 1.99091 8.47824 2.3022L9.93603 5.25551C9.98139 5.34742 10.0041 5.39337 10.0372 5.42904C10.0666 5.46063 10.1018 5.48623 10.1409 5.50441C10.185 5.52494 10.2357 5.53235 10.3371 5.54717L13.598 6.0238C13.9414 6.07399 14.1131 6.09908 14.1925 6.18295C14.2616 6.25592 14.2942 6.35619 14.281 6.45584C14.2659 6.57038 14.1416 6.69145 13.893 6.93358L11.5343 9.23094C11.4608 9.30255 11.424 9.33836 11.4003 9.38097C11.3793 9.41869 11.3658 9.46013 11.3606 9.503C11.3547 9.55141 11.3634 9.60199 11.3808 9.70315L11.9373 12.9481C11.996 13.2903 12.0253 13.4614 11.9702 13.563C11.9222 13.6513 11.8369 13.7133 11.738 13.7316C11.6244 13.7527 11.4707 13.6719 11.1634 13.5103L8.24824 11.9772C8.15741 11.9294 8.112 11.9056 8.06415 11.8962C8.02179 11.8879 7.97821 11.8879 7.93585 11.8962C7.888 11.9056 7.84259 11.9294 7.75176 11.9772L4.8366 13.5103C4.52927 13.6719 4.3756 13.7527 4.26197 13.7316C4.16311 13.7133 4.0778 13.6513 4.02981 13.563C3.97466 13.4614 4.00401 13.2903 4.06271 12.9481L4.61925 9.70315C4.6366 9.60199 4.64527 9.55141 4.6394 9.503C4.6342 9.46013 4.62073 9.41869 4.59973 9.38097C4.576 9.33836 4.53924 9.30255 4.46571 9.23094L2.10703 6.93358C1.85843 6.69145 1.73413 6.57038 1.71901 6.45584C1.70585 6.35619 1.73836 6.25592 1.80749 6.18295C1.88695 6.09908 2.05864 6.07399 2.40202 6.0238L5.66286 5.54717C5.76427 5.53235 5.81498 5.52494 5.85913 5.50441C5.89823 5.48623 5.93343 5.46063 5.96278 5.42904C5.99593 5.39337 6.01861 5.34742 6.06397 5.25551L7.52176 2.3022Z"/></svg>',
-        github: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>',
-        mail: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M1.33333 4.66667L6.77661 8.47696C7.21739 8.78551 7.43778 8.93978 7.67751 8.99954C7.88926 9.05232 8.11074 9.05232 8.32249 8.99954C8.56222 8.93978 8.78261 8.78551 9.22339 8.47696L14.6667 4.66667M4.53333 13.3333H11.4667C12.5868 13.3333 13.1468 13.3333 13.5746 13.1153C13.951 12.9236 14.2569 12.6176 14.4487 12.2413C14.6667 11.8135 14.6667 11.2534 14.6667 10.1333V5.86667C14.6667 4.74656 14.6667 4.18651 14.4487 3.75869C14.2569 3.38236 13.951 3.0764 13.5746 2.88465C13.1468 2.66667 12.5868 2.66667 11.4667 2.66667H4.53333C3.41323 2.66667 2.85318 2.66667 2.42535 2.88465C2.04903 3.0764 1.74307 3.38236 1.55132 3.75869C1.33333 4.18651 1.33333 4.74656 1.33333 5.86667V10.1333C1.33333 11.2534 1.33333 11.8135 1.55132 12.2413C1.74307 12.6176 2.04903 12.9236 2.42535 13.1153C2.85318 13.3333 3.41323 13.3333 4.53333 13.3333Z"/></svg>',
-        moon: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M13 9.5A5.5 5.5 0 016.5 3a5.5 5.5 0 106.5 6.5z"/></svg>',
-        motion: '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M13.6666 4.85183L7.99998 7.99998M7.99998 7.99998L2.33331 4.85183M7.99998 7.99998L8 14.3333M14 10.7057V5.2943C14 5.06587 14 4.95165 13.9663 4.84979C13.9366 4.75967 13.8879 4.67695 13.8236 4.60716C13.7509 4.52827 13.651 4.4728 13.4514 4.36186L8.51802 1.62112C8.32895 1.51608 8.23442 1.46356 8.1343 1.44297C8.0457 1.42475 7.95431 1.42475 7.8657 1.44297C7.76559 1.46356 7.67105 1.51608 7.48198 1.62112L2.54865 4.36186C2.34896 4.4728 2.24912 4.52827 2.17642 4.60716C2.11211 4.67695 2.06343 4.75967 2.03366 4.84979C2 4.95166 2 5.06587 2 5.2943V10.7057C2 10.9341 2 11.0483 2.03366 11.1502C2.06343 11.2403 2.11211 11.3231 2.17642 11.3928C2.24912 11.4717 2.34897 11.5272 2.54865 11.6381L7.48198 14.3789C7.67105 14.4839 7.76559 14.5364 7.8657 14.557C7.95431 14.5752 8.0457 14.5752 8.1343 14.557C8.23442 14.5364 8.32895 14.4839 8.51802 14.3789L13.4514 11.6381C13.651 11.5272 13.7509 11.4717 13.8236 11.3928C13.8879 11.3231 13.9366 11.2403 13.9663 11.1502C14 11.0483 14 10.9341 14 10.7057Z"/></svg>'
-      };
-
-      var overlay = document.createElement("div");
-      overlay.className = "cmdk-overlay";
-      overlay.setAttribute("data-open", "false");
-      overlay.setAttribute("role", "dialog");
-      overlay.setAttribute("aria-modal", "true");
-      overlay.setAttribute("aria-label", "Search");
-      overlay.innerHTML =
-        '<div class="cmdk-panel">' +
-          '<div class="cmdk-search">' +
-            '<svg aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="7" cy="7" r="5"/><path d="M14 14l-3.5-3.5"/></svg>' +
-            '<input class="cmdk-input" type="text" placeholder="Search pages and actions…" aria-label="Search" autocomplete="off" spellcheck="false" />' +
-            '<span class="cmdk-esc">esc</span>' +
-          '</div>' +
-          '<div class="cmdk-list" role="listbox"></div>' +
-        '</div>';
-      document.body.appendChild(overlay);
-      var cmdInput = overlay.querySelector(".cmdk-input");
-      var cmdList = overlay.querySelector(".cmdk-list");
-      var cmdActive = 0;
-      var cmdFiltered = [];
-
-      function cmdRender() {
-        var q = (cmdInput.value || "").trim().toLowerCase();
-        cmdFiltered = CMD_ITEMS.filter(function (it) {
-          return !q || (it.label + " " + (it.hint || "") + " " + it.group).toLowerCase().indexOf(q) >= 0;
-        });
-        if (cmdActive >= cmdFiltered.length) cmdActive = 0;
-        if (!cmdFiltered.length) {
-          cmdList.innerHTML = '<div class="cmdk-empty">No results</div>';
-          return;
-        }
-        var htmlStr = "", lastGroup = null;
-        cmdFiltered.forEach(function (it, i) {
-          if (it.group !== lastGroup) {
-            htmlStr += '<div class="cmdk-group-label">' + it.group + '</div>';
-            lastGroup = it.group;
-          }
-          htmlStr +=
-            '<button type="button" class="cmdk-item" role="option" data-i="' + i + '" data-active="' + (i === cmdActive ? "true" : "false") + '">' +
-              '<span class="cmdk-item-ic">' + (CMD_IC[it.ic] || "") + '</span>' +
-              '<span class="cmdk-item-label">' + it.label + '</span>' +
-              (it.hint ? '<span class="cmdk-item-hint">' + it.hint + '</span>' : '') +
-            '</button>';
-        });
-        cmdList.innerHTML = htmlStr;
-      }
-
-      function cmdSetActive(i) {
-        cmdActive = (i + cmdFiltered.length) % cmdFiltered.length;
-        cmdList.querySelectorAll(".cmdk-item").forEach(function (el) {
-          var on = parseInt(el.getAttribute("data-i"), 10) === cmdActive;
-          el.setAttribute("data-active", on ? "true" : "false");
-          if (on) el.scrollIntoView({ block: "nearest" });
-        });
-      }
-
-      function cmdRun(it) {
-        if (!it) return;
-        cmdClose();
-        if (it.action === "theme") {
-          var cur = currentPref();
-          var isDark = cur === "dark" || (cur === "system" && systemDark());
-          setThemePref(isDark ? "light" : "dark");
-          return;
-        }
-        if (it.ext) { window.open(it.href, "_blank", "noopener"); return; }
-        window.location.href = it.href;
-      }
-
-      function cmdOpen() {
-        overlay.setAttribute("data-open", "true");
-        cmdInput.value = "";
-        cmdActive = 0;
-        cmdRender();
-        setTimeout(function () { cmdInput.focus(); }, 20);
-      }
-      function cmdClose() {
-        overlay.setAttribute("data-open", "false");
-        if (searchBtn) searchBtn.blur();
-      }
-
-      if (searchBtn) searchBtn.addEventListener("click", cmdOpen);
-      overlay.addEventListener("click", function (e) { if (e.target === overlay) cmdClose(); });
-      cmdInput.addEventListener("input", function () { cmdActive = 0; cmdRender(); });
-      cmdInput.addEventListener("keydown", function (e) {
-        if (e.key === "ArrowDown") { e.preventDefault(); cmdSetActive(cmdActive + 1); }
-        else if (e.key === "ArrowUp") { e.preventDefault(); cmdSetActive(cmdActive - 1); }
-        else if (e.key === "Enter") { e.preventDefault(); cmdRun(cmdFiltered[cmdActive]); }
-        else if (e.key === "Escape") { e.preventDefault(); cmdClose(); }
-      });
-      cmdList.addEventListener("click", function (e) {
-        var item = e.target.closest(".cmdk-item");
-        if (!item) return;
-        cmdRun(cmdFiltered[parseInt(item.getAttribute("data-i"), 10)]);
-      });
-      cmdList.addEventListener("mousemove", function (e) {
-        var item = e.target.closest(".cmdk-item");
-        if (item) cmdSetActive(parseInt(item.getAttribute("data-i"), 10));
-      });
-      document.addEventListener("keydown", function (e) {
-        if ((e.metaKey || e.ctrlKey) && (e.key === "k" || e.key === "K")) {
-          e.preventDefault();
-          if (overlay.getAttribute("data-open") === "true") cmdClose(); else cmdOpen();
-        }
-      });
+      /* The palette itself: assets/cmdk-search.js. */
+      window.tdevToggleTheme = function () { var cur = currentPref(); var isDark = cur === "dark" || (cur === "system" && systemDark()); setThemePref(isDark ? "light" : "dark"); };
 
       /* ── Pricing: billing (Monthly/Annual/Lifetime) × three cards ──
          Card keys stay "solo"/"team" internally (pro-client.js and the
@@ -6703,13 +6592,13 @@ description: Production-ready CSS
       var curBilling = "monthly";
       var priceReady = false;
 
-      // Number pop-in (skills/transitions-dev/02-number-pop-in.md): old
-      // chars snapshot into a .p9-ghost that pops out while fresh .p9-char
-      // spans pop in, so the price re-enters instead of flashing.
+      // Number pop-in (skills/transitions-dev/02-number-pop-in.md): only the
+      // digits that change swap. Each gets a slot with the old digit (leaves
+      // upward) and the new one (rises 50ms later, pulls back, springs past
+      // 100%); digits that stay the same do not move. Old and new line up
+      // from the left ($12 to $120: "12" stays, "0" rises in).
       function setPriceNumber(el, str, animate) {
-        // The leading "$" never changes value, so it shouldn't re-enter
-        // with the digits — split it into a static prefix and only
-        // animate the numeric part.
+        // The leading "$" never changes, so it is a static prefix.
         var m = str.match(/^(\D*)(.*)$/);
         var prefix = m[1], digits = m[2];
         var staticEl = el.querySelector(".p9-static");
@@ -6719,83 +6608,73 @@ description: Production-ready CSS
           el.insertBefore(staticEl, el.firstChild);
         }
         staticEl.textContent = prefix;
-
-        // Digits live in their own positioned wrapper so the ghost's
-        // inset:0 overlay only covers the digits, not the static "$"
-        // (it used to overlay the whole value, making "$" look like it
-        // was fading with the animation even though it never changes).
+        // Digits live in their own wrapper so its width can glide ($59 to
+        // $590 carries "/mo" along instead of jumping it).
         var digitsEl = el.querySelector(".p9-digits");
         if (!digitsEl) {
           digitsEl = document.createElement("span");
           digitsEl.className = "p9-digits";
           el.appendChild(digitsEl);
         }
-        // Same number: nothing to pop.
-        var liveNow = Array.prototype.map.call(digitsEl.querySelectorAll(":scope > .p9-char"), function (n) { return n.textContent; }).join("");
-        if (liveNow === digits) return false;
+        var prev = digitsEl.getAttribute("data-value");
+        if (prev === null) {
+          prev = Array.prototype.map.call(digitsEl.querySelectorAll(".p9-char"), function (n) { return n.textContent; }).join("");
+        }
+        if (prev === digits) return false;
+        digitsEl.setAttribute("data-value", digits);
 
-        var cs = getComputedStyle(el);
-        var dur = parseFloat(cs.getPropertyValue("--p9-dur")) || 500;
-        var stag = parseFloat(cs.getPropertyValue("--p9-stagger")) || 70;
-        var life = dur + stag * 2 + 50;
-
-        var chars = digits.split("");
-        var len = chars.length;
-
-        // Width of the digits before the swap — we tween the wrapper from
-        // this to the new width so "/mo" glides across instead of hard-
-        // jumping when the digit count changes ($9 → $90).
         var oldW = digitsEl.offsetWidth;
-
-        if (animate) {
-          var oldGhost = digitsEl.querySelector(".p9-ghost");
-          if (oldGhost) oldGhost.remove();
-          var liveChars = digitsEl.querySelectorAll(":scope > .p9-char");
-          if (liveChars.length) {
-            var ghost = document.createElement("span");
-            ghost.className = "p9-ghost";
-            liveChars.forEach(function (ch) { ghost.appendChild(ch.cloneNode(true)); });
-            digitsEl.appendChild(ghost);
-            window.setTimeout(function () {
-              if (ghost.parentNode) ghost.parentNode.removeChild(ghost);
-            }, life);
-          }
-        }
         el.classList.remove("is-animating");
-        digitsEl.querySelectorAll(":scope > .p9-char").forEach(function (n) { n.remove(); });
-        chars.forEach(function (ch, i) {
-          var span = document.createElement("span");
-          span.className = "p9-char";
-          span.textContent = ch;
-          if (len > 1) {
-            if (i === len - 2) span.setAttribute("data-stagger", "1");
-            else if (i === len - 1) span.setAttribute("data-stagger", "2");
+        digitsEl.textContent = "";
+        var k = 0;
+        var addSlot = function (oldCh, newCh) {
+          var slot = document.createElement("span");
+          slot.className = "p9-slot";
+          slot.style.setProperty("--digit-i", String(k++));
+          if (oldCh) {
+            var old = document.createElement("span");
+            old.className = "p9-old";
+            old.setAttribute("aria-hidden", "true");
+            old.textContent = oldCh;
+            slot.appendChild(old);
           }
-          var ghostEl = digitsEl.querySelector(".p9-ghost");
-          if (ghostEl) digitsEl.insertBefore(span, ghostEl);
-          else digitsEl.appendChild(span);
-        });
-        if (animate) {
-          // Restart the digit pop-in on the fresh chars.
-          void el.offsetHeight;
-          el.classList.add("is-animating");
-          // Glide the wrapper from the old digit width to the new one so
-          // "/mo" follows smoothly instead of hard-jumping when the digit
-          // count changes ($9 → $90). Web Animations API is used because a
-          // plain CSS width transition doesn't interpolate reliably on this
-          // content-sized inline-flex box. Settles back to natural width.
-          // Uses --ease-smooth-out (not the bouncy --p9-ease the digits
-          // pop with) — "/mo" is just following along, it shouldn't spring.
-          var newW = digitsEl.offsetWidth;
-          if (digitsEl.animate && Math.abs(newW - oldW) > 0.5) {
-            digitsEl.animate(
-              [{ width: oldW + "px" }, { width: newW + "px" }],
-              { duration: dur, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
-            );
+          if (newCh) {
+            var fresh = document.createElement("span");
+            fresh.className = "p9-char";
+            fresh.textContent = newCh;
+            slot.appendChild(fresh);
+          } else {
+            slot.classList.add("is-gone");
           }
-          return newW < oldW;
+          digitsEl.appendChild(slot);
+        };
+        for (var i = 0; i < Math.max(digits.length, prev.length); i++) {
+          var ch = digits[i], was = prev[i];
+          if (ch !== undefined && (ch === was || !animate)) {
+            var still = document.createElement("span");
+            still.className = "p9-char";
+            still.setAttribute("data-same", "");
+            still.textContent = ch;
+            digitsEl.appendChild(still);
+          } else if (animate) {
+            addSlot(was, ch);
+          }
         }
-        return false;
+        if (!animate) return false;
+        void el.offsetHeight;
+        el.classList.add("is-animating");
+        // Glide the wrapper from the old width to the new one (Web
+        // Animations: a CSS width transition does not interpolate on this
+        // content-sized box), on a smooth curve so "/mo" follows, not springs.
+        var newW = digitsEl.offsetWidth;
+        if (digitsEl.animate && Math.abs(newW - oldW) > 0.5) {
+          var dur = parseFloat(getComputedStyle(el).getPropertyValue("--p9-dur")) || 600;
+          digitsEl.animate(
+            [{ width: oldW + "px" }, { width: newW + "px" }],
+            { duration: dur * 0.6, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+          );
+        }
+        return newW < oldW;
       }
 
       // Text states swap (skills/transitions-dev/04-text-states-swap.md):
@@ -7097,7 +6976,8 @@ description: Production-ready CSS
     })();
   </script>
   <!-- Pro platform client: wires Get access / Sign in / account state to the API. -->
-  <script src="assets/pro-client.js?v=70" defer></script>
+  <script src="assets/pro-client.js?v=82" defer></script>
+  <script src="assets/cmdk-search.js?v=6" defer></script>
 
   <!-- Plan comparison modal behavior (recipe: skill 06-modal state dance). -->
   <script>
